@@ -1,5 +1,6 @@
 import type { Choice, Link, LinkId } from "../../llm/types.ts";
 import type { Group } from "../../designs.ts";
+import { FEWEST, MANIEST } from "../../make/types.ts";
 import type { Card, DeckView, JobView, SampleView } from "../jobs.ts";
 
 type State = { links: Link[]; choice: Choice | null; chrome: boolean; decks: DeckView[]; kinds: string[]; /** the largest upload, in bytes */ most: number };
@@ -87,10 +88,13 @@ let files: File[] = [];
 /** why a file could not be read, when it was tried */
 const faults = new WeakMap<File, string>();
 let words = sessionStorage.getItem("words") ?? "";
+/** how many slides the person wants, 0: as many as suit the material */
+let count = Number(sessionStorage.getItem("count")) || 0;
 let job: JobView | null = null;
 let listening: AbortController | null = null;
 
 const note = (now: string) => sessionStorage.setItem("words", (words = now));
+const many = (now: number) => sessionStorage.setItem("count", String((count = now)));
 const running = () => !!job && ["reading", "planning", "making"].includes(job.phase);
 
 /** The link that the server will use, ready or not: no other one may be named. */
@@ -155,6 +159,28 @@ document.body.append(picker);
 const MANY = 12;
 let all = false;
 
+const COUNTS = [10, 15, 20, 30];
+/** How many slides: left to the material, one of the usual numbers, or one's own. */
+function counter(id: string, now: number, set: (n: number) => unknown) {
+  const own = !!now && !COUNTS.includes(now);
+  const pill = (n: number, name: string) => button(name, () => (($<HTMLInputElement>(id).value = ""), set(n)), "", { "aria-pressed": n === now });
+  const typed = (e: Event) => {
+    const box = e.currentTarget as HTMLInputElement;
+    const n = Math.round(Number(box.value));
+    if (!(n > 0)) return set(0);
+    const fits = Math.min(MANIEST, Math.max(FEWEST, n));
+    if (fits !== n) (box.value = String(fits)), toast(`${FEWEST}장부터 ${MANIEST}장까지 만들 수 있습니다.`);
+    return set(fits);
+  };
+  return h(
+    "div",
+    { className: "pick count", role: "group", "aria-label": "몇 장으로 만들까요?" },
+    pill(0, "자료에 맞게"),
+    ...COUNTS.map((n) => pill(n, `${n}장`)),
+    h("label", { className: own ? "on" : "" }, h("input", { id, type: "number", min: String(FEWEST), max: String(MANIEST), value: own ? String(now) : "", placeholder: "직접", "aria-label": "장수 직접 적기", onchange: typed }), "장"),
+  );
+}
+
 function first() {
   const link = chosen();
   const total = files.reduce((n, f) => n + f.size, 0);
@@ -196,6 +222,7 @@ function first() {
         { className: "wish" },
         h("label", { htmlFor: "words" }, "누구에게, 왜 하는 발표인가요?", h("small", {}, "안 적어도 됩니다")),
         h("textarea", { id: "words", value: words, placeholder: "본부장님께 10분 동안 보고하고 예산 승인을 받으려고 합니다. 비용 이야기를 앞에 두고 싶어요.", oninput: (e: Event) => note((e.currentTarget as HTMLTextAreaElement).value) }),
+        h("div", { className: "sized" }, h("b", {}, "몇 장으로 만들까요?"), counter("count", count, (n) => (many(n), first())), h("p", { className: "where" }, "‘자료에 맞게’는 자료의 양을 보고 정합니다. 장수가 많으면 그만큼 오래 걸리고 LLM 사용량도 늘어납니다.")),
         usable(link) ? button("샘플 5개 보기", () => begin(), "go", { disabled: !files.length || heavy || !state.chrome, "aria-describedby": heavy ? "over" : null }) : button(link ? "LLM 연결 살펴보기" : "LLM 연결하고 시작하기", settings, "go"),
         link && !usable(link) && h("p", { className: "where stuck" }, `${short(link)}: ${link.note} `, button("다시 확인", () => recheck(link.id), "quiet")),
         h("p", { className: "where" }, link ? (link.by === "local" ? "자료는 연결한 주소로만 보냅니다." : `발표를 쓰려고 자료의 글과 그림을 연결한 LLM(${short(link)})에 보냅니다. 그 밖의 곳으로는 보내지 않습니다.`) : "구독 중인 ChatGPT나 Claude를 연결해 씁니다. API 키도 됩니다."),
@@ -230,6 +257,7 @@ async function begin(instead = false): Promise<void> {
     form.append("file", f);
   }
   form.append("words", words);
+  form.append("slides", String(count));
   form.append("link", chosen()!.id);
   if (instead) form.append("instead", "1");
   try {
@@ -289,6 +317,7 @@ function afresh() {
   leave();
   files = [];
   note("");
+  many(0);
 }
 const tell = (what: string) => call(`jobs/${job!.id}/${what}`, {});
 
@@ -435,7 +464,7 @@ let only = "all";
 let depth = 0;
 
 const sampled = (v: JobView) => [...v.samples, ...v.tried];
-const ownShot = (id: string, no: number) => at(`jobs/${job!.id}/sample/${id}/${no}`);
+const ownShot = (id: string, no: number) => at(`jobs/${job!.id}/sample/${id}/${no}?v=${job!.round}`);
 /** What can be paged through: slides with the person's own words first, then the sample as it comes. */
 const pagesOf = (id: string, name: string, own: number[]): Page[] => [
   ...own.map((no) => ({ src: ownShot(id, no), name: `${name} · 내 자료로 쓴 ${no}번째 장` })),
@@ -545,12 +574,19 @@ function choosing(v: JobView) {
       h("ol", {}, ...v.plan!.slides.map((s) => h("li", {}, s.title, h("small", {}, s.shows)))),
       h("p", { className: "where" }, `듣는 사람: ${v.plan!.audience || "정하지 않음"} · ${v.plan!.minutes}분. 생각한 것과 다르면 바라는 것을 고쳐 적고 다시 시작하세요. `, button("바라는 것 고치기", () => home(() => $("words").focus()), "quiet")),
     ),
+    h("div", { className: "sized resize" }, h("b", {}, "장수 바꾸기"), counter("recount", v.count, (n) => recount(n)), v.count > 0 && v.plan!.slides.length !== v.count && h("p", { className: "where" }, `${v.count}장을 골랐는데 LLM이 ${v.plan!.slides.length}장으로 짰습니다.${v.plan!.slides.length < v.count ? " 자료가 모자라면 지어내서 채우지 않습니다." : ""}`)),
     v.cut ? h("p", { className: "lead", style: "margin-bottom:18px" }, v.cut) : null,
     v.tried.length > 0 && h("section", { className: "chosen" }, h("h2", {}, "내가 고른 샘플"), h("ul", { className: "samples" }, ...v.tried.map(beside)), h("h2", {}, "추천 샘플")),
     h("ul", { className: "samples five" }, ...v.samples.map(beside)),
     h("div", { className: "more" }, h("p", {}, "마음에 드는 것이 없으면 전체에서 골라 보세요. 원하는 것만 내 자료로 바꿔 볼 수 있습니다."), button("다른 샘플 보러 가기", toAll, "plain", { "aria-label": "전체 샘플에서 고르기" })),
   );
   if (!busy && v.samples.some((s) => s.own.length)) tellAloud("샘플을 내 자료로 다 썼습니다.");
+}
+
+/** Another number of slides is another order, and the samples are written anew. */
+function recount(n: number) {
+  if (n === job!.count) return;
+  ask(n ? `${n}장으로 다시 짤까요?` : "자료에 맞는 장수로 다시 짤까요?", "자료는 다시 올리지 않아도 됩니다. 발표 순서와 샘플을 새로 쓰기 때문에 LLM을 그만큼 더 씁니다.", "다시 짜기", () => (pressed.clear(), many(n), tell(`count/${n}`)), "그대로 두기");
 }
 
 const DOING = { waiting: "차례를 기다림", writing: "쓰는 중", looking: "살펴보는 중", mending: "고치는 중", done: "" };

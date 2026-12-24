@@ -57,6 +57,13 @@ a.plain,a.go{text-decoration:none}a.plain{color:inherit}
 .wish label{font-weight:700}
 .wish label small{font-weight:400;color:var(--soft);font-size:14px;margin-left:6px}
 textarea{width:100%;flex:1;min-height:150px;resize:vertical;border:1px solid #cdc2b2;border-radius:10px;background:var(--sheet);padding:14px 16px;line-height:1.6}
+.sized{display:grid;gap:8px}
+.sized .pick{min-width:0}
+.count label{display:inline-flex;align-items:center;gap:4px;font-size:14px;font-weight:600;padding:0 11px 0 4px;border:1px solid var(--line);border-radius:99px;background:var(--sheet)}
+.count label.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.count input{width:58px;border:0;background:none;padding:5px 0 5px 8px;border-radius:99px;font-variant-numeric:tabular-nums}
+.resize{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-bottom:22px}
+.resize .pick{flex:none}
 .where{font-size:14px;color:var(--soft)}
 .where .quiet{font-size:14px}
 .stuck{color:var(--deep)}

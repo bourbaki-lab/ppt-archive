@@ -99,7 +99,7 @@ async function open({ url = app.url, state, job, before }: Setup = {}): Promise<
 }
 const VIEW: JobView = {
   id: "stand-in", phase: "choosing", model: "내 서버 · stand-in", files: [{ name: "야간 개방.md", size: "글자 40자", missed: [] }], cut: null,
-  plan: { title: TITLE, audience: "운영위원회", minutes: 5, slides: [{ title: TITLE, shows: "글" }] },
+  plan: { title: TITLE, audience: "운영위원회", minutes: 5, slides: [{ title: TITLE, shows: "글" }] }, count: 0, round: 1,
   samples: TEN.slice(0, 5).map((id) => ({ id, name: designs().find((d) => d.id === id)!.name, fits: "", why: "또렷합니다.", photos: false, own: [], busy: true })),
   tried: [], also: TEN.slice(5).map((id) => ({ id, why: "" })), paints: true, design: null, steps: [], deck: null, error: null,
 };
@@ -409,6 +409,37 @@ describe.skipIf(!findChrome())("화면", () => {
     expect(await focused(page)).toBe("작은 것.md 빼기");
     expect(await page.locator(".over").count()).toBe(0);
     expect(await page.getByRole("button", { name: "샘플 5개 보기" }).isDisabled()).toBe(false);
+    await page.close();
+  });
+
+  test("장수를 고르면 그대로 보내고, 샘플을 보다가도 바꾼다", async () => {
+    const sent: string[] = [];
+    let count = 0;
+    const page = await open({
+      job: () => ({ count, plan: { ...VIEW.plan!, slides: Array.from({ length: 9 }, () => ({ title: TITLE, shows: "글" })) } }),
+      before: async (page) => {
+        await page.addInitScript(() => sessionStorage.removeItem("job"));
+        await page.route("**/api/jobs", (route) => (sent.push(route.request().postDataBuffer()!.toString().match(/name="slides"\r\n\r\n(\d+)/)![1]), route.fulfill({ json: { id: "stand-in" } })));
+      },
+    });
+    const on = (within: string) => page.locator(`${within} [aria-pressed=true]`).allInnerTexts();
+    await attach(page, file("야간 개방.md"));
+    expect(await on(".wish")).toEqual(["자료에 맞게"]);
+    await press(page, "20장", ".wish");
+    expect(await on(".wish")).toEqual(["20장"]);
+    await page.fill("#count", "200");
+    await press(page, "샘플 5개 보기"); // leaving the box is enough
+    await page.waitForSelector(".samples");
+    expect(sent).toEqual(["60"]);
+
+    const asked = page.waitForRequest("**/api/jobs/stand-in/count/15");
+    await press(page, "15장", ".resize");
+    expect(await text(page, "#ask")).toContain("15장으로 다시 짤까요?");
+    count = 15;
+    await press(page, "다시 짜기", "#ask");
+    await asked;
+    await until(page, ".resize", "15장을 골랐는데 LLM이 9장으로 짰습니다. 자료가 모자라면");
+    expect(await on(".resize")).toEqual(["15장"]);
     await page.close();
   });
 

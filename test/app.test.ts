@@ -41,15 +41,22 @@ const PLAN = {
   slides: ["야간 개방을 이어 가자", "석 달 동안 4,812명이 왔다", "달마다 늘었다", "비용은 월 630만 원이다"].map((title, i) => ({ title, say: title, facts: [NOTE], shows: i === 2 ? "column" : "words", pictures: [] })),
   designs: TEN.map((id) => ({ id, why: "숫자가 또렷이 보입니다." })),
 };
+/** How many slides it plans when it is told to make that many. */
+let plans = (count: number) => count;
+/** The order it was asked for: as long as the question says, or as it comes. */
+const order = (words: string) => {
+  const count = +(words.match(/^장수: 꼭 (\d+)장이다/m)?.[1] ?? 0);
+  return { title, ...PLAN, slides: count ? Array.from({ length: plans(count) }, (_, i) => PLAN.slides[i] ?? { ...PLAN.slides[3], title: `${i + 1}번째 이야기` }) : PLAN.slides };
+};
 const plain = (content: unknown) => (typeof content === "string" ? content : (content as { text?: string }[]).map((c) => c.text ?? "").join("\n"));
 async function answer(words: string): Promise<string> {
-  if (/"designs":\[/.test(words)) return JSON.stringify({ title, ...PLAN });
+  if (/"designs":\[/.test(words)) return JSON.stringify(order(words));
   if (!words.includes("# 네가 쓸 장")) return "좋음";
   const name = words.match(/^# 디자인: (.+)$/m)![1];
   const numbers = writing(words);
   const { slides } = await sampleOf(designs().find((d) => d.name === name)!.id);
   // A model that was talked into mischief: its script, its address and its form must not reach the deck.
-  return numbers.map((n) => twist(slides[n - 1], n).replace(/data-edit-id="s\d+"/, `data-edit-id="s${n}"`).replace("</section>", `<script>window.mischief=1</script><img src="https://mischief.example/a.png" onerror="mischief()"><form action="https://mischief.example"></form></section>`)).join("\n");
+  return numbers.map((n) => twist(slides[(n - 1) % slides.length], n).replace(/data-edit-id="s\d+"/, `data-edit-id="s${n}"`).replace("</section>", `<script>window.mischief=1</script><img src="https://mischief.example/a.png" onerror="mischief()"><form action="https://mischief.example"></form></section>`)).join("\n");
 }
 const model = Bun.serve({
   port: 0,
@@ -209,6 +216,47 @@ describe.skipIf(!findChrome())("자료에서 발표까지", () => {
     expect(await (await call(`decks/${deck!.id}/pptx`)).text()).toBe("고친 것");
     await call(`decks/${deck!.id}`, { method: "DELETE" });
     expect((await call(`decks/${deck!.id}/html`)).status).toBe(404);
+  });
+
+  test("고른 장수대로 만들고, 다시 올리지 않고 장수를 바꾼다", async () => {
+    asked.length = 0;
+    const lengths = [14, 24]; // the first answer is too short, and it is told so
+    plans = (count) => lengths.shift() ?? count;
+    const { id } = await send({ instead: "1", slides: "24" });
+    const long = await until(id, (v) => v.phase === "choosing");
+    expect([long.count, long.round, long.plan!.slides.length]).toEqual([24, 1, 24]);
+    expect(asked.map((a) => a.words.includes("24장으로 짜야 하는데 14장입니다."))).toEqual([false, true]);
+    await post(`jobs/${id}/own/${long.samples[0].id}`);
+    await until(id, (v) => v.samples[0].own.length > 0);
+
+    // A model that will not: what there is, is shown.
+    plans = () => 9;
+    await post(`jobs/${id}/count/12`);
+    const short = await until(id, (v) => v.round === 2 && v.phase === "choosing");
+    expect([short.count, short.plan!.slides.length, short.samples[0].own]).toEqual([12, 9, []]); // the sample was one of another order
+    plans = (count) => count;
+    // When no new order comes, the one before is still there.
+    refuse = () => true;
+    await post(`jobs/${id}/count/30`);
+    expect((await until(id, (v) => v.phase === "failed")).error!.why).toBe("limit");
+    refuse = () => false;
+    await post(`jobs/${id}/back`);
+    expect(await until(id, (v) => v.phase === "choosing")).toMatchObject({ count: 12, round: 2, plan: { slides: { length: 9 } } });
+    await post(`jobs/${id}/count/999`);
+    expect((await until(id, (v) => v.round === 3 && v.phase === "choosing")).plan!.slides).toHaveLength(60);
+    asked.length = 0;
+    await post(`jobs/${id}/count/0`);
+    expect((await until(id, (v) => v.round === 4 && v.phase === "choosing")).plan!.slides).toHaveLength(4);
+    expect(asked[0].words).toContain("이 자료에는 표지를 넣어 5장 안팎이 알맞다.");
+
+    await post(`jobs/${id}/count/24`);
+    const again = await until(id, (v) => v.round === 5 && v.phase === "choosing");
+    await post(`jobs/${id}/pick/${again.samples[0].id}`);
+    const { deck, steps } = await until(id, (v) => v.phase === "done" || v.phase === "failed");
+    expect([deck!.slides, steps.length]).toEqual([24, 24]);
+    const parts = unzip(Buffer.from(await (await call(`decks/${deck!.id}/pptx`)).arrayBuffer()));
+    expect([...parts.keys()].filter((n) => /^ppt\/slides\/slide\d+\.xml$/.test(n))).toHaveLength(24);
+    await call(`decks/${deck!.id}`, { method: "DELETE" });
   });
 
   test("사진이 많은 330MB짜리 회사소개서로도 샘플을 보여 준다", async () => {

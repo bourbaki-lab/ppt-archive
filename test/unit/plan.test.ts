@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { designs } from "../../src/designs.ts";
 import { batches, forPeople } from "../../src/make/build.ts";
-import { checkPlan, filled, spread } from "../../src/make/plan.ts";
+import { checkPlan, filled, spread, suited } from "../../src/make/plan.ts";
 
 const by = new Map(designs().map((d) => [d.id, d]));
 const list = (ids: string[]) => ids.map((id) => ({ id, why: "" }));
@@ -31,6 +31,26 @@ test("계획의 사실을 객체로 적거나 디자인을 적게 골라도 쓸 
   expect(plan.slides[0].facts).toEqual(["저녁 48건 [3쪽]", "낮 31건 [3쪽]"]);
   expect(plan.designs.map((d) => d.id)).toEqual(["swiss"]);
   expect(() => checkPlan({ title: "제목", slides, designs: [] }, { sources: [], pictures: new Map() })).toThrow("designs");
+});
+
+test("장수를 고르면 그 수를 지키고, 고르지 않으면 자료를 따른다", () => {
+  const none = { sources: [], pictures: new Map() };
+  const plan = (n: number) => ({ title: "제목", slides: Array.from({ length: n }, (_, i) => ({ title: `${i + 1}장` })), designs: [{ id: "swiss", why: "" }] });
+  expect(checkPlan(plan(60), none, 60).slides).toHaveLength(60);
+  expect(() => checkPlan(plan(14), none, 20)).toThrow("20장으로 짜야 하는데 14장입니다.");
+  expect(checkPlan(plan(14), none).slides).toHaveLength(14);
+  expect(() => checkPlan(plan(61), none)).toThrow("60장을 넘길 수 없습니다.");
+
+  const of = (name: string, size: string, letters: number) => ({ name, size, text: "가".repeat(letters), pictures: [], scans: [], missed: [] });
+  const count = (...sources: ReturnType<typeof of>[]) => suited({ sources, pictures: new Map() });
+  expect(count(of("회사소개서.pdf", "19쪽", 5616))).toBe(19); // it is a presentation already
+  expect(count(of("분기 보고.pptx", "24장", 30_000))).toBe(24);
+  expect(count(of("두꺼운 소개서.pdf", "80쪽", 20_000))).toBe(30);
+  expect(count(of("메모.md", "글자 120자", 120))).toBe(5);
+  expect(count(of("보고서.docx", "6쪽", 5000))).toBe(10);
+  expect(count(of("책.pdf", "300쪽", 400_000))).toBe(20);
+  expect(count(of("매출.xlsx", "시트 3개", 300_000))).toBe(11);
+  expect(count(of("분기 보고.pptx", "12장", 4000), of("메모.md", "글자 600자", 600))).toBe(14);
 });
 
 test("사람에게 하는 말에는 HTML 이야기가 없다", () => {

@@ -21,7 +21,10 @@ export type Plan = {
   telling: number;
   designs: Suggestion[];
 };
-/** What the person said along with the files. */
-export type Wish = { words: string };
+/** How few and how many slides a deck may have. */
+export const FEWEST = 3;
+export const MANIEST = 60;
+/** What the person said along with the files. `slides` is how many they want, 0 when that is left to the material. */
+export type Wish = { words: string; slides: number };
 
 export type Slide = { html: string; css: string };

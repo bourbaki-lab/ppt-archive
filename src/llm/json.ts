@@ -58,8 +58,8 @@ export function* found(answer: string): Generator<unknown> {
   }
 }
 
-/** Ask for JSON and get it checked. What is wrong with the first answer is told once, and then it has to be right. */
-export async function askJson<T>(model: Model, ask: Ask, check: (value: unknown) => T): Promise<T> {
+/** Ask for JSON and get it checked. What is wrong with the first answer is told once, and then it has to be right. `last` is the time after that: what can be lived with is let through. */
+export async function askJson<T>(model: Model, ask: Ask, check: (value: unknown, last: boolean) => T): Promise<T> {
   let problem = "";
   let prompt = ask.prompt;
   for (let round = 0; round < 2; round++) {
@@ -67,7 +67,7 @@ export async function askJson<T>(model: Model, ask: Ask, check: (value: unknown)
     problem = "";
     for (const value of found(answer))
       try {
-        return check(value);
+        return check(value, round > 0);
       } catch (e) {
         problem ||= (e as Error).message; // the first one found is most likely the one that was meant
       }

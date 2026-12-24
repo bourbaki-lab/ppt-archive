@@ -4,7 +4,7 @@ import type { Model } from "../llm/types.ts";
 import type { Material } from "../material/index.ts";
 import { catalogue, drawn, frames, knowsShow, SHOWS, skill } from "./guide.ts";
 import { fenced } from "./material.ts";
-import type { Plan, SlidePlan, Suggestion, Wish } from "./types.ts";
+import { MANIEST, type Plan, type SlidePlan, type Suggestion, type Wish } from "./types.ts";
 
 export const SHOWN = 5;
 
@@ -13,7 +13,7 @@ const SYSTEM = () => `너는 발표 자료를 짜는 편집자다. 사람이 올
 ## 순서 짜기
 - 자료를 줄이는 일이 아니라 발표를 짜는 일이다. 듣는 사람이 무엇을 알고 무엇을 하게 할지 먼저 정하고, 거기에 필요한 것만 고른다.
 - 사람이 바라는 것(듣는 사람, 시간, 장수, 강조할 것)을 적었으면 그대로 따른다. 적지 않았으면 자료를 보고 가장 그럴듯한 쪽으로 정한다.
-- 장수: 바라는 것이 없으면 표지를 넣어 8장에서 12장. 시간이 있으면 1분에 한 장쯤. 자료가 짧으면 더 적게.
+- 장수는 '바라는 것'의 끝에 적힌 대로 한다. 많으면 이야기를 몇 부분으로 나누고 한 장에 한 가지씩 담는다. 같은 말을 되풀이하거나 자료에 없는 것을 지어내서 채우지 않는다.
 - 제목은 낱말이 아니라 결론 문장이다. 제목만 이어 읽어도 이야기가 되어야 한다. 서른네 글자를 넘기지 않는다. 첫 장은 표지다. 마지막 장은 듣는 사람이 할 일이나 정할 것이다. "감사합니다"나 "목차"만 있는 장은 만들지 않는다.
 - 자료가 한국어가 아니어도, 사람이 다른 말로 해 달라고 하지 않았으면 한국어로 쓴다.
 - 쉬운 말로 쓴다. 번역투와 과장, 줄표(—)를 쓰지 않는다.
@@ -41,19 +41,37 @@ ${Object.entries(SHOWS).map(([id, name]) => `${id}(${name})`).join(", ")}, ${dra
 - \`why\`는 고르는 사람에게 하는 말이다. 이 자료의 무엇이 이 디자인에서 어떻게 보이는지 마흔 글자 안쪽 한 문장으로 쓴다. 존댓말로 쓴다.
 
 ## 답하는 꼴
-{"title":"발표 제목","audience":"듣는 사람","minutes":10,"aim":"듣고 나서 하게 할 일","slides":[{"title":"","say":"이 장에서 알아듣게 할 것 한두 문장","facts":["저녁 주문 48건 [3쪽]"],"shows":"column","pictures":[]}],"telling":4,"designs":[{"id":"consulting","why":""}]}
+{"title":"발표 제목","audience":"듣는 사람","minutes":10,"aim":"듣고 나서 하게 할 일","slides":[{"no":1,"title":"","say":"이 장에서 알아듣게 할 것 한두 문장","facts":["저녁 주문 48건 [3쪽]"],"shows":"column","pictures":[]}],"telling":4,"designs":[{"id":"consulting","why":""}]}
 \`telling\`은 이 발표의 모습을 가장 잘 보여 줄 장의 번호다. 표지가 아니고, 그림이나 표가 있는 장으로 고른다.`;
+
+const SHEET = /\.(xls[xm]?|csv|tsv)$/i;
+/** How many slides suit the material when the person does not say. What is a presentation already keeps its length, and long writing does not get longer without end. */
+export function suited({ sources }: Material): number {
+  let [slides, letters] = [0, 0];
+  for (const { name, size, text } of sources) {
+    const long = text.replace(/\s/g, "").length;
+    const pages = Number(size.match(/^(\d+)(?:쪽|장)$/)?.[1] ?? 0);
+    // Pages of a report hold twice as much as this, and those of a brochure half as much.
+    if (/\.pptx?$/i.test(name) || (pages && !/\.docx?$/i.test(name) && long / pages < 600)) slides += pages;
+    else letters += Math.min(long, SHEET.test(name) ? 8000 : 40_000); // most of a sheet is rows, and rows are one chart
+  }
+  return Math.round(Math.min(30, Math.max(4, slides + Math.sqrt(letters / 150) + (slides ? 0 : 4))));
+}
+const wished = (wish: Wish, material: Material) =>
+  wish.slides
+    ? `장수: 꼭 ${wish.slides}장이다. 표지와 마지막 장도 센다.`
+    : `장수: 위에 장수나 시간을 적었으면 그대로 따른다(1분에 한 장쯤). 적지 않았으면 이 자료에는 표지를 넣어 ${suited(material)}장 안팎이 알맞다.`;
 
 export async function makePlan(model: Model, material: Material, text: string, wish: Wish, signal?: AbortSignal): Promise<Plan> {
   const pictures = [...material.pictures].map(([name, p]) => `- ${name}: ${p.about || "설명 없음"} (${p.w}×${p.h})`);
   const prompt = [
-    `# 바라는 것\n${wish.words.trim() || "따로 적은 것이 없다. 자료를 보고 정한다."}`,
+    `# 바라는 것\n${wish.words.trim() || "따로 적은 것이 없다. 자료를 보고 정한다."}\n\n${wished(wish, material)}`,
     `# 디자인 목록\n이름 | 한국어 이름 | 갈래 | 어울리는 발표 | 느낌${model.room < 60_000 ? "" : " | 생김새"} | 바탕\n${catalogue(model.room < 60_000, text)}`,
     ...(pictures.length ? [`# 자료에 든 그림\n${pictures.slice(0, 60).join("\n")}`] : []),
     `# 자료\n${fenced("자료", text)}`,
     "이 자료로 할 발표를 짜서 JSON으로 답한다.",
   ].join("\n\n");
-  const plan = await askJson(model, { system: SYSTEM(), prompt, effort: "medium", signal }, (v) => checkPlan(v, material));
+  const plan = await askJson(model, { system: SYSTEM(), prompt, effort: "medium", signal }, (v, last) => checkPlan(v, material, last ? 0 : wish.slides));
   return { ...plan, designs: spread(filled(plan.designs)) };
 }
 
@@ -64,10 +82,12 @@ const text = (v: unknown, what: string): string => {
 /** Some models write {"fact":"저녁 48건","place":"3쪽"} where one sentence was asked for. */
 const said = (v: unknown): string => (v && typeof v === "object" ? Object.values(v).map(said).filter(Boolean).join(" ") : String(v ?? "")).trim();
 
-export function checkPlan(v: unknown, material: Material): Plan {
+/** With `count` the plan must have exactly as many slides. */
+export function checkPlan(v: unknown, material: Material, count = 0): Plan {
   const o = v as Record<string, unknown>;
   if (!o || !Array.isArray(o.slides) || o.slides.length < 3) throw new Error("slides에 장이 셋 넘게 있어야 합니다.");
-  if (o.slides.length > 40) throw new Error("장이 마흔을 넘습니다.");
+  if (o.slides.length > MANIEST) throw new Error(`장이 ${o.slides.length}개입니다. ${MANIEST}장을 넘길 수 없습니다.`);
+  if (count && o.slides.length !== count) throw new Error(`${count}장으로 짜야 하는데 ${o.slides.length}장입니다. 한 장에 담은 것을 나누거나 합쳐 ${count}장으로 맞추세요. 자료가 모자라면 지어내지 말고 채울 수 있는 데까지만 짜세요.`);
   const slides = o.slides.map((s: Record<string, unknown>, i): SlidePlan => {
     const shows = String(s.shows ?? "words");
     if (!knowsShow(shows)) throw new Error(`${i + 1}장의 shows '${shows}'는 없는 이름입니다.`);

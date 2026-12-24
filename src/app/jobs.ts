@@ -26,6 +26,10 @@ export type JobView = {
   /** said when the material was too long to be read word for word */
   cut: string | null;
   plan: { title: string; audience: string; minutes: number; slides: { title: string; shows: string }[] } | null;
+  /** how many slides the person asked for, 0: as many as suit the material */
+  count: number;
+  /** counts the plans that were made, so that the pictures of an earlier one are not taken for those of the next */
+  round: number;
   /** the five that suit best */
   samples: SampleView[];
   /** those the person wanted to see with their own material, out of all there are */
@@ -167,6 +171,8 @@ export class Job {
   private stopper = new AbortController();
   private material!: Material;
   private text = "";
+  /** how much the model can hold that the text was made to fit */
+  private room = 0;
   private plan!: Plan;
   private model!: Model;
   private link: LinkId | undefined;
@@ -178,8 +184,8 @@ export class Job {
   private readonly tried = new Set<string>();
   private again: (() => Promise<void>) | null = null;
 
-  constructor(private readonly files: Attached[], private readonly wish: Wish) {
-    this.view = { id: this.id, phase: "reading", model: "", files: files.map((f) => ({ name: f.name, size: "", missed: [] })), cut: null, plan: null, samples: [], tried: [], also: [], paints: true, design: null, steps: [], deck: null, error: null };
+  constructor(private readonly files: Attached[], private wish: Wish) {
+    this.view = { id: this.id, phase: "reading", model: "", files: files.map((f) => ({ name: f.name, size: "", missed: [] })), cut: null, plan: null, count: wish.slides, round: 0, samples: [], tried: [], also: [], paints: true, design: null, steps: [], deck: null, error: null };
   }
 
   watch(listener: (v: JobView) => void): () => void {
@@ -250,15 +256,30 @@ export class Job {
       }
       if (!sources.length) throw this.files.length === 1 ? failed[0] : new Unreadable("읽을 수 있는 파일이 없습니다. 파일마다 적힌 까닭을 보고 다시 올려 주세요.");
       this.material = gather(sources);
-      this.tell({ phase: "planning" });
-      const { text, cut } = await fitted(this.material, this.model, signal);
-      this.text = text;
-      this.plan = await makePlan(this.model, this.material, text, this.wish, signal);
-      signal.throwIfAborted();
-      const { title, audience, minutes, slides } = this.plan;
-      this.tell({ cut, plan: { title, audience, minutes, slides: slides.map((s) => ({ title: s.title, shows: showName(s.shows) })) } });
-      await this.samples(); // the person may have chosen another model in the meantime
+      this.room = 0;
+      await this.arrange(this.wish, signal);
     });
+  }
+  /** Put the order together and choose the designs. What was made for an earlier order goes only when the new one is there. */
+  private async arrange(wish: Wish, signal: AbortSignal): Promise<void> {
+    this.tell({ phase: "planning" });
+    if (this.room !== this.model.room) {
+      const { text, cut } = await fitted(this.material, this.model, signal);
+      [this.text, this.room, this.view.cut] = [text, this.model.room, cut];
+    }
+    const plan = await makePlan(this.model, this.material, this.text, wish, signal);
+    signal.throwIfAborted();
+    [this.plan, this.wish] = [plan, wish];
+    for (const old of [this.painted, this.written, this.wanted, this.tried]) old.clear();
+    const { title, audience, minutes, slides } = plan;
+    this.tell({ count: wish.slides, round: this.view.round + 1, plan: { title, audience, minutes, slides: slides.map((s) => ({ title: s.title, shows: showName(s.shows) })) } });
+    await this.samples(); // the person may have chosen another model in the meantime
+  }
+  /** The same material with another number of slides, 0 for as many as suit it. */
+  async resize(slides: number): Promise<void> {
+    if (!this.plan || this.view.phase !== "choosing") return;
+    this.stop();
+    await this.part((signal) => this.arrange({ ...this.wish, slides }, signal));
   }
 
   private work(signal: AbortSignal, chrome: Browser) {
