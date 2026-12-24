@@ -4,16 +4,20 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Browser } from "playwright-core";
 import { checkDeck } from "../check.ts";
+import { hexFromLab, labOf } from "../color.ts";
+import { deckOf } from "../designs.ts";
 import { drawDeck, hasDrawings, KIND, type Dropped } from "../draw.ts";
 import { deckToPptx, type Exported } from "../export.ts";
 import { Trouble, type Model } from "../llm/types.ts";
-import { wholeText, type Material } from "../material/index.ts";
+import { everyWord, type Material } from "../material/index.ts";
 import type { Clean } from "../page/clean.ts";
 import { putSlides } from "../put.ts";
+import { recolorDeck } from "../recolor.ts";
 import { seal } from "../seal.ts";
-import { sampleOf, type Sample } from "./guide.ts";
+import { sampleFrom, sampleOf, type Sample } from "./guide.ts";
 import { inTime, inTurn } from "./material.ts";
 import { knownNumbers, strangers, type Known } from "./numbers.ts";
+import { series, type Original } from "./original.ts";
 import type { Plan, Wish } from "./types.ts";
 import { mendSlides, writeSlides, type Remarks } from "./write.ts";
 
@@ -25,6 +29,8 @@ export type Work = {
   material: Material;
   text: string;
   plan: Plan;
+  /** the presentation that is to stay the same one */
+  original?: Original | null;
   wish: Wish;
   signal?: AbortSignal;
   onStep?: (step: Step) => void;
@@ -32,6 +38,10 @@ export type Work = {
   onWritten?: (slides: Written[]) => void;
   /** the model refused to go on, but some of the slides it was asked for had come */
   onTrouble?: (why: unknown) => void;
+  /** slides of the same frame that are finished: by the number of the slide that is to follow one */
+  like?: Map<number, Written>;
+  /** and by the number of such a slide, those that will follow it */
+  led?: Map<number, number[]>;
   /** clears a Chrome away that no longer answers, so that the next question finds a new one */
   shut?: () => unknown;
 };
@@ -161,26 +171,70 @@ export function batches(numbers: number[], hands: number): number[][] {
   return Array.from({ length: count }, (_, i) => numbers.slice(Math.floor((i * numbers.length) / count), Math.floor(((i + 1) * numbers.length) / count))).filter((b) => b.length);
 }
 
-export const known = (m: Material, wish: Wish) => knownNumbers(`${wholeText(m)}\n${wish.words}`);
+export const known = (m: Material, wish: Wish) => knownNumbers(`${everyWord(m)}\n${wish.words}`);
+
+const dressed = new Map<string, Promise<Sample>>();
+/** A company has its colour, and greys beside it. The other colours of a design would only quarrel with it. */
+const beside = (hex: string, L: number) => {
+  const { a, b } = labOf(hex);
+  const much = 0.012 / (Math.hypot(a, b) || 1);
+  return hexFromLab({ L, a: a * much, b: b * much });
+};
+/** The design in the colour of whoever's presentation it is going to be. */
+export function sampleFor(browser: Browser, id: string, color: string | null | undefined, eyes: Eyes): Promise<Sample> {
+  if (!color) return sampleOf(id);
+  const key = `${id} ${color}`;
+  let sample = dressed.get(key);
+  if (!sample) {
+    sample = (async () => {
+      const plain = await sampleOf(id);
+      const { html, weak } = await eyes(() => recolorDeck(browser, deckOf(id), { primary: color, accent: beside(color, 0.35), alert: beside(color, 0.5) }));
+      return weak.length ? plain : sampleFrom(plain.design, html); // better its own colours than words nobody can read
+    })();
+    dressed.set(key, sample);
+    if (dressed.size > 20) dressed.delete(dressed.keys().next().value!);
+    sample.catch(() => dressed.delete(key));
+  }
+  return sample;
+}
 
 /** The whole deck. `ready` are slides that were already written for the sample the person picked. */
 export async function build(work: Work, design: string, eyes: Eyes, ready: Written[] = []): Promise<Finished> {
   const { model, browser, plan, onStep, signal } = work;
-  const sample = await sampleOf(design);
+  const sample = await sampleFor(browser, design, work.original?.color, eyes);
+  signal?.throwIfAborted();
   const facts = known(work.material, work.wish);
   for (const s of ready) onStep?.({ no: s.no, state: "done", shot: s.shot });
   const rest = plan.slides.map((_, i) => i + 1).filter((n) => !ready.some((r) => r.no === n));
   const made: Written[] = [];
   let trouble: { why: unknown } | undefined;
   const onTrouble = (why: unknown) => void (trouble ??= { why });
-  await inTurn(batches(rest, model.hands), model.hands, async (numbers) => {
+  // What had one frame in the original gets one here: a slide goes first, and the others follow it.
+  const [like, led, heads] = [new Map<number, Written>(), new Map<number, number[]>(), new Map<number, Promise<unknown>>()];
+  for (const group of work.original ? series(plan.slides, work.original, work.material.pictures) : []) {
+    const done = ready.find((r) => group.includes(r.no));
+    const head = done?.no ?? group[0];
+    led.set(head, group.filter((n) => n !== head && rest.includes(n)));
+    if (done) for (const n of led.get(head)!) like.set(n, done);
+  }
+  const waits = [...led.values()].flat();
+  const first = [...led.keys()].filter((n) => rest.includes(n)).map((n) => [n]);
+  const groups = [...first, ...batches(rest.filter((n) => !waits.includes(n) && !led.has(n)), model.hands), ...[...led.values()].flatMap((g) => batches(g, model.hands))];
+  await inTurn(groups, model.hands, async (numbers) => {
+    const head = [...led].find(([, g]) => g.includes(numbers[0]))?.[0];
+    if (head) await heads.get(head);
     if (trouble) return;
+    let ended = () => {};
+    if (led.has(numbers[0])) heads.set(numbers[0], new Promise<void>((done) => (ended = done)));
     try {
-      const slides = await make({ ...work, onTrouble }, sample, numbers, eyes, facts);
+      const slides = await make({ ...work, onTrouble, like, led }, sample, numbers, eyes, facts);
+      for (const s of slides) for (const n of led.get(s.no) ?? []) like.set(n, s);
       made.push(...slides);
       work.onWritten?.(slides);
     } catch (e) {
       onTrouble(e); // the others that are being written are paid for: they are waited for and kept
+    } finally {
+      ended();
     }
   });
   signal?.throwIfAborted();
@@ -205,6 +259,7 @@ export function forPeople(m: string): string | null {
   if (/hanjang draw|이름표가 두 번|스크립트 오류|콘솔 오류|외부 요청|data-keep|제목\(h1/.test(m)) return null; // nothing that could be seen or changed there
   return m
     .replace(/^<img>에는 자료의.*$/, "자료에 없는 그림을 뺐음")
+    .replace(/^크기를 정하지 않은 그림.*$/, "그림이 너무 크게 들어감")
     .replace(/: 위에 <.*$/, "")
     .replace(/이 x?[aA]xis\.(?:max|min) \S+에 걸려 잘림.*$/, "이(가) 차트의 축을 벗어나 잘림")
     .replace(/: 0\.48처럼 쓰거나.*$/, "")

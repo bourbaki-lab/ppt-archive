@@ -99,7 +99,7 @@ async function open({ url = app.url, state, job, before }: Setup = {}): Promise<
 }
 const VIEW: JobView = {
   id: "stand-in", phase: "choosing", model: "내 서버 · stand-in", files: [{ name: "야간 개방.md", size: "글자 40자", missed: [] }], cut: null,
-  plan: { title: TITLE, audience: "운영위원회", minutes: 5, slides: [{ title: TITLE, shows: "글" }] }, count: 0, round: 1,
+  plan: { title: TITLE, audience: "운영위원회", minutes: 5, slides: [{ title: TITLE, shows: "글" }] }, count: 0, original: null, round: 1,
   samples: TEN.slice(0, 5).map((id) => ({ id, name: designs().find((d) => d.id === id)!.name, fits: "", why: "또렷합니다.", photos: false, own: [], busy: true })),
   tried: [], also: TEN.slice(5).map((id) => ({ id, why: "" })), paints: true, design: null, steps: [], deck: null, error: null,
 };
@@ -440,6 +440,48 @@ describe.skipIf(!findChrome())("화면", () => {
     await asked;
     await until(page, ".resize", "15장을 골랐는데 LLM이 9장으로 짰습니다. 자료가 모자라면");
     expect(await on(".resize")).toEqual(["15장"]);
+    await page.close();
+  });
+
+  test("발표 자료를 올리면 원본을 살릴지 새로 짤지 고르고, 샘플을 보다가도 바꾼다", async () => {
+    let sent = "";
+    let original: JobView["original"] = { kept: false, pages: 19, pictures: 62, logo: true, color: "#d6246e" };
+    const page = await open({
+      job: () => ({ original }),
+      before: async (page) => {
+        await page.addInitScript(() => sessionStorage.removeItem("job"));
+        await page.route("**/api/jobs", (route) => ((sent = route.request().postDataBuffer()!.toString()), route.fulfill({ json: { id: "stand-in" } })));
+      },
+    });
+    const on = () => page.locator(".way [aria-pressed=true]").allInnerTexts();
+    await attach(page, file("메모.md"));
+    expect(await page.locator(".way").count()).toBe(0); // notes have no look to keep
+    await press(page, "메모.md 빼기");
+    await attach(page, file("회사소개서.pdf"));
+    expect(await on()).toEqual(["원본 살리기"]);
+    expect(await text(page, ".way")).toContain("디자인만 새로 합니다.");
+    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/first.png` });
+    await press(page, "새 발표로 짜기", ".way");
+    expect(await focused(page)).toBe("새 발표로 짜기");
+    expect(await text(page, ".way")).toContain("이야기를 새로 짭니다.");
+    await press(page, "샘플 5개 보기");
+    await page.waitForSelector(".samples");
+    expect(sent).toMatch(/name="anew"\s+1\s/);
+
+    expect(await on()).toEqual(["새 발표로 짜기"]);
+    const asked = page.waitForRequest("**/api/jobs/stand-in/anew/0");
+    await press(page, "원본 살리기", ".way");
+    expect(await text(page, "#ask")).toContain("원본을 살려 다시 짤까요?");
+    original = { ...original, kept: true };
+    await press(page, "다시 짜기", "#ask");
+    await asked;
+    await until(page, ".way", "원본 19쪽의 순서와 글, 사진 62장, 로고, 회사 색을 살립니다.");
+    expect(await on()).toEqual(["원본 살리기"]);
+    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/choosing.png` });
+    for (const width of [900, 390]) {
+      await page.setViewportSize({ width, height: 800 });
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+    }
     await page.close();
   });
 

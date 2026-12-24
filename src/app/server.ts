@@ -96,7 +96,7 @@ export async function serve(port = 0) {
         if (form.get("instead") !== "1" && [...jobs.values()].some((j) => j.running)) return refuse("만들고 있는 발표가 있습니다.", 409, { why: "running" });
         for (const old of jobs.values()) old.replaced();
         jobs.clear(); // one person, one job at a time: the material of the last one is let go
-        const job = new Job(files, { words: String(form.get("words") ?? "").slice(0, 2000), slides: countOf(form.get("slides")) });
+        const job = new Job(files, { words: String(form.get("words") ?? "").slice(0, 2000), slides: countOf(form.get("slides")), anew: form.get("anew") === "1" });
         jobs.set(job.id, job);
         void job.start();
         return json({ id: job.id });
@@ -109,7 +109,8 @@ export async function serve(port = 0) {
       if (!post) return refuse("아직 없는 그림입니다.", 404);
       if (act === "pick") void job.pick(a);
       else if (act === "own") job.convert(a);
-      else if (act === "count") void job.resize(countOf(a));
+      else if (act === "count") void job.rearrange({ slides: countOf(a) });
+      else if (act === "anew") void job.rearrange({ anew: a === "1" });
       else if (act === "back") void job.back();
       else if (act === "retry") void job.retry();
       else if (act === "stop") job.stop(), jobs.delete(id);

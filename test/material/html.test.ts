@@ -276,9 +276,9 @@ describe.skipIf(!chrome)("다 읽지 못했을 때", () => {
     expect(text).toContain("지점별 실적");
     expect(missed).toEqual(["페이지 안의 프로그램이 멈추지 않아 끄고 읽었습니다. 프로그램이 채우는 글과 숫자는 빠졌을 수 있습니다. 브라우저에서 PDF로 저장해 올리면 보이는 대로 읽습니다."]);
   });
-  test("그림은 앞의 40개만 가져오고, 그렇다고 말한다", async () => {
-    const { pictures, missed } = await read(`${LONG}<div id="all"></div>`, `<script>addEventListener("DOMContentLoaded", () => { for (let n = 0; n < 45; n++) { const c = Object.assign(document.createElement("canvas"), { width: 200, height: 150 }), pen = c.getContext("2d"); pen.fillStyle = "hsl(" + n * 8 + " 60% 50%)"; pen.fillRect(0, 0, 200, 150); all.append(Object.assign(new Image(), { src: c.toDataURL() })); } })</script>`);
-    expect([pictures.length, missed]).toEqual([40, ["그림이 많아 앞의 40개만 가져왔습니다."]]);
+  test("그림은 앞의 150개만 가져오고, 그렇다고 말한다", async () => {
+    const { pictures, missed } = await read(`${LONG}<div id="all"></div>`, `<script>addEventListener("DOMContentLoaded", () => { for (let n = 0; n < 155; n++) { const c = Object.assign(document.createElement("canvas"), { width: 200, height: 150 }), pen = c.getContext("2d"); pen.fillStyle = "hsl(" + n * 2.3 + " 60% 50%)"; pen.fillRect(0, 0, 200, 150); all.append(Object.assign(new Image(), { src: c.toDataURL() })); } })</script>`);
+    expect([pictures.length, missed]).toEqual([150, ["그림이 많아 앞의 150개만 가져왔습니다."]]);
   });
   test("점이 아주 많은 차트는 앞부분만 옮기고, 그렇다고 말한다", async () => {
     const { text, missed } = await read(`${LONG}<div id="chart" style="width:400px;height:300px"></div>`, `<script>addEventListener("DOMContentLoaded", () => { window.Highcharts = { charts: [{ renderTo: chart, title: { textStr: "방문" }, xAxis: [{}], series: [{ name: "명", data: Array.from({ length: 1500 }, (_, i) => ({ x: i, y: i * 3 })) }] }] }; })</script>`);

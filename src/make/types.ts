@@ -7,8 +7,10 @@ export type SlidePlan = {
   facts: string[];
   /** a chart or diagram of guide/charts.json, or one of SHOWS */
   shows: string;
-  /** names of pictures from the material: 그림1 */
+  /** names of pictures from the material: 그림1, 로고2 */
   pictures: string[];
+  /** when an original is kept: its pages that stand here */
+  pages?: number[];
 };
 export type Suggestion = { id: string; why: string };
 export type Plan = {
@@ -25,6 +27,6 @@ export type Plan = {
 export const FEWEST = 3;
 export const MANIEST = 60;
 /** What the person said along with the files. `slides` is how many they want, 0 when that is left to the material. */
-export type Wish = { words: string; slides: number };
+export type Wish = { words: string; slides: number; /** what is a presentation already is told anew, instead of being kept as it is */ anew?: boolean };
 
 export type Slide = { html: string; css: string };

@@ -1,8 +1,8 @@
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import type { Page } from "playwright-core";
-import { closedRoom, merged, PICTURES, PIECE, ROOM, sayCut, sayPictures, sayPlaces, shorten, table, underLock, within, type Taken } from "./html.ts";
-import { Unreadable, type Picture, type Read, type Reader, type Scan } from "./types.ts";
+import { closedRoom, LEAVES, merged, PICTURES, PIECE, ROOM, sayCut, sayPictures, sayPlaces, shorten, table, underLock, within, type Taken } from "./html.ts";
+import { isShow, Unreadable, type Leaf, type Picture, type Read, type Reader, type Scan } from "./types.ts";
 
 /**
  * pdf.js runs inside Chrome: a worker of its own keeps a heavy file from stopping this program, Chrome's walls keep a
@@ -14,7 +14,7 @@ const PARTS = /^\/(legacy\/build|cmaps|standard_fonts|wasm|iccs)\/[\w.-]+$/;
 
 const SCANS = 40;
 /** Long enough for a thick report on a slow computer. `pictures`: for all of them together. */
-const PATIENCE = { open: 60_000, page: 30_000, all: 240_000, pictures: 45_000 };
+const PATIENCE = { open: 60_000, page: 30_000, all: 240_000, pictures: 90_000, leaves: 120_000 };
 
 export const readPdf: Reader = async (bytes, browser, signal) => {
   if (!bytes.subarray(0, 2048).includes("%PDF-")) throw new Unreadable(underLock(bytes) ?? "PDF 파일이 아닙니다. 파일을 다시 받거나, 원래 프로그램에서 PDF로 다시 저장해 올려 주세요.");
@@ -87,7 +87,20 @@ async function readAll(page: Page, size: number, signal?: AbortSignal): Promise<
   const text = kept === pages.length && kept < count ? `${short.text}\n\n${note(kept)}` : short.text;
   missed.push(...sayCut(short, (i) => `${i + 1}쪽의`));
   if (kept < count) missed.push(`글이 길어 ${kept}쪽까지만 읽었습니다. 뒤쪽 ${count - kept}쪽은 빠졌습니다. 필요한 부분만 따로 저장해 올리면 모두 읽습니다.`);
-  return { size: `${count}쪽`, text: pages.some((p) => p.text) ? text : "", pictures, scans, missed };
+  const leaves = count >= 3 && isShow(text.replace(/\s/g, "").length, count) ? await takeLeaves(page, Math.min(count, LEAVES), signal) : [];
+  return { size: `${count}쪽`, text: pages.some((p) => p.text) ? text : "", pictures, scans, ...(leaves.length ? { leaves } : {}), missed };
+}
+
+/** The pages as they look, for whoever has to make the same presentation again. One that will not be drawn is left out. */
+async function takeLeaves(page: Page, count: number, signal?: AbortSignal): Promise<Leaf[]> {
+  const until = Date.now() + PATIENCE.leaves;
+  const out: Leaf[] = [];
+  for (let no = 1; no <= count && Date.now() < until; no++) {
+    const leaf = await within(PATIENCE.page, page.evaluate(press, no)).catch(() => null);
+    signal?.throwIfAborted();
+    if (leaf) out.push({ no, ext: "jpeg", bytes: Buffer.from(leaf.small, "base64"), fine: Buffer.from(leaf.large, "base64") });
+  }
+  return out;
 }
 
 async function open(page: Page, size: number): Promise<number> {
@@ -411,6 +424,24 @@ async function photograph([no, part]: Aim): Promise<{ data: string; w: number; h
   }
   if (!part) page.cleanup();
   return { data: canvas.toDataURL("image/jpeg", 0.85).split(",")[1], w: canvas.width, h: canvas.height, ext: "jpeg", paper: white / 40_000, blank: ink < 40 };
+}
+
+/** Runs in the page: a whole page in two sizes. */
+async function press(no: number): Promise<{ small: string; large: string }> {
+  const page = await kept.doc.getPage(no);
+  const size = page.getViewport({ scale: 1 });
+  const viewport = page.getViewport({ scale: 2600 / Math.max(size.width, size.height) });
+  const large = document.createElement("canvas");
+  [large.width, large.height] = [Math.round(viewport.width), Math.round(viewport.height)];
+  await page.render({ canvas: large, canvasContext: large.getContext("2d"), viewport, background: "#fff" }).promise;
+  page.cleanup();
+  const small = document.createElement("canvas");
+  [small.width, small.height] = [Math.round(large.width / 2), Math.round(large.height / 2)];
+  const pen = small.getContext("2d")!;
+  pen.imageSmoothingQuality = "high";
+  pen.drawImage(large, 0, 0, small.width, small.height);
+  const data = (c: HTMLCanvasElement, quality: number) => c.toDataURL("image/jpeg", quality).split(",")[1];
+  return { small: data(small, 0.82), large: data(large, 0.94) };
 }
 
 /** Runs in the page: one picture as it is stored, no longer than 1600 pixels. */
@@ -1695,7 +1726,7 @@ async function takePictures(page: Page, sheets: Sheet[], laid: Laid[], signal?: 
       if (out.length >= PICTURES) return { pictures: out, lost, over: true };
       const near = laid[i].rows.filter((r) => r.x1 > p.x0 && r.x0 < p.x1 && (Math.abs(r.y0 - p.y1) < 30 || Math.abs(p.y0 - r.y1) < 24));
       const caption = near.find((r) => CAPTION.test(r.t))?.t;
-      out.push({ name: `${i + 1}쪽 그림 ${out.length + 1}`, bytes: Buffer.from(image.data, "base64"), ext: image.ext, w: image.w, h: image.h, about: `${i + 1}쪽.${caption ? ` ${caption}` : ""}` });
+      out.push({ name: `${i + 1}쪽 그림 ${out.length + 1}`, bytes: Buffer.from(image.data, "base64"), ext: image.ext, w: image.w, h: image.h, about: `${i + 1}쪽.${caption ? ` ${caption}` : ""}`, on: { page: i + 1, box: [p.x0 / s.w, p.y0 / s.h, p.x1 / s.w, p.y1 / s.h] } });
     }
   }
   return { pictures: out, lost, over: false };

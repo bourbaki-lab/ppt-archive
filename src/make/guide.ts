@@ -35,6 +35,15 @@ export function drawingHelp(ids: string[]): string {
   return parts.join("\n\n");
 }
 
+/** What a slide draws already, by its names in the guide, whatever the plan had in mind for it. */
+export function drawnIn(html: string): string[] {
+  return [...html.matchAll(/data-(chart|diagram)=(["'])([\s\S]*?)\2/g)].flatMap(([, kind, , spec]) => {
+    const type = spec.replace(/&quot;/g, '"').match(/"type"\s*:\s*"([\w-]+)"/)?.[1];
+    const like = drawn().filter((c) => (kind === "chart" ? c.chart : c.diagram));
+    return (like.find((c) => (c.chart ?? c.diagram)!.type === type) ?? (kind === "chart" ? like[0] : undefined))?.id ?? [];
+  });
+}
+
 const SHELL = /^\s*(?:\.is-deck|\.hud|@keyframes (?:hud|slide-in)|@media|html,body\{|\.deck,\.is-deck|\.scene,\.is-deck|\.notes,\.hud|\*\{box-sizing|\/\* (?:스크립트가 없으면|발표 모드 \*))/;
 
 export type Sample = { design: Design; html: string; css: string; slides: string[] };
@@ -43,7 +52,11 @@ export type Sample = { design: Design; html: string; css: string; slides: string
 export async function sampleOf(id: string): Promise<Sample> {
   const design = designs().find((d) => d.id === id);
   if (!design) throw new Error(`없는 디자인입니다: ${id}`);
-  const html = await Bun.file(deckOf(id)).text();
+  return sampleFrom(design, await Bun.file(deckOf(id)).text());
+}
+
+/** The same from a deck of this design that was changed, in its colours for one. */
+export function sampleFrom(design: Design, html: string): Sample {
   const css = [...html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/g)].map((m) => m[1]).join("\n").split("\n").filter((l) => l.trim() && !SHELL.test(l)).join("\n");
   const slides = html.split(/(?=<section\b[^>]*\sclass="(?:[^"]*\s)?scene[\s"])/).slice(1).map((s, i) => fold(s.slice(0, s.lastIndexOf("</section>") + 10), i));
   return { design, html, css, slides };

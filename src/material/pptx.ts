@@ -8,13 +8,13 @@ import { Unreadable, type Reader } from "./types.ts";
 export const readPptx: Reader = async (bytes, browser, signal) => {
   const held: Held[] = [];
   const deck = convert(bytes, held);
-  const seen = await readPage(browser, deck.html, signal, held);
+  const seen = await readPage(browser, deck.html, signal, held, true);
   const { texts, still } = unseen(bytes, deck);
   const slides = seen.text.split(/\n\n(?=\[\d+장\])/).map((s, i) => [s, ...(texts.get(i + 1) ?? [])].join("\n\n"));
   const short = shorten(slides, ROOM, (n) => `(여기서 끊었습니다. ${n + 1}장부터는 글이 길어 넣지 않았습니다.)`);
   const missed = [...still, ...seen.missed, ...sayCut(short, (at) => `${at + 1}장의`)];
   if (short.kept < slides.length) missed.push(`글이 길어 ${short.kept}장까지만 읽었습니다. 뒤쪽 ${slides.length - short.kept}장은 빠졌습니다.`);
-  return { size: `${deck.slides}장`, text: short.text, pictures: seen.pictures, scans: [], missed };
+  return { size: `${deck.slides}장`, text: short.text, pictures: seen.pictures, scans: [], ...(seen.leaves ? { leaves: seen.leaves } : {}), missed };
 };
 
 function convert(bytes: Buffer, held: Held[]): Converted {

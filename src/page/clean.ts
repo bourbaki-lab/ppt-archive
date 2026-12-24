@@ -85,11 +85,34 @@ export function cleanSlides({ answer, numbers, sample, pictures }: Asked): Clean
   const placed = new Map(found.filter((f) => numbers.includes(f.said)).map((f) => [f.said, f]));
   const spare = found.filter((f) => (placed.size ? !f.said : true));
   for (const no of numbers) if (!placed.has(no) && spare.length) placed.set(no, spare.shift()!);
-  return numbers.flatMap((no) => (placed.has(no) ? [clean(placed.get(no)!.el, no, placed.get(no)!.css, scenes, from, pictures)] : []));
+  const slides = [...placed].map(([no, { el, css }]) => ({ no, el, css }));
+  const lent = lending(slides, from);
+  return slides.sort((a, b) => a.no - b.no).map((s) => clean(s.el, s.no, s.css + lent(s), slides.filter((o) => o !== s).map((o) => o.no), scenes, from, pictures));
 }
 
-function clean(section: HTMLElement, no: number, before: string, scenes: Element[], from: Document, pictures: Record<string, string>): Clean {
+type Come = { no: number; el: HTMLElement; css: string };
+
+/** The <style> of the first slide of an answer often speaks for the others too: of classes that only it explains, and of a slide by its number. The others borrow those rules. */
+function lending(slides: Come[], from: Document): (slide: Come) => string {
+  const styles = (el: ParentNode) => [...el.querySelectorAll("style")].map((s) => s.textContent).join("\n");
+  const [design, own] = [styles(from), new Map(slides.map((s) => [s, s.css + styles(s.el)]))];
+  const speaksOf = (css: string, name: string) => new RegExp(`\\.${name}(?![\\w-])`).test(css);
+  return (slide) => {
+    const unknown = [...new Set([...slide.el.querySelectorAll("[class]")].flatMap((e) => [...e.classList]))].filter((c) => /^[\w-]+$/.test(c) && !speaksOf(design, c) && !speaksOf(own.get(slide)!, c));
+    const names = [`[data-edit-id="s${slide.no}"]`, ...(slide.el.id ? ["#" + CSS.escape(slide.el.id)] : [])];
+    const forIt = (selector: string) => unknown.some((c) => speaksOf(selector, c)) || names.some((n) => selector.split(n).slice(1).some((after) => !/^[\w-]/.test(after)));
+    const rules = slides.filter((s) => s !== slide).flatMap((s) => {
+      const sheet = new CSSStyleSheet();
+      sheet.replaceSync(own.get(s)!);
+      return [...sheet.cssRules].flatMap((r) => (r instanceof CSSStyleRule && forIt(r.selectorText) ? [r.cssText] : []));
+    });
+    return [...new Set(rules)].map((r) => r + "\n").join("");
+  };
+}
+
+function clean(section: HTMLElement, no: number, before: string, others: number[], scenes: Element[], from: Document, pictures: Record<string, string>): Clean {
   const problems: string[] = [];
+  const self = section.id;
   let css = before;
   for (const style of section.querySelectorAll("style")) (css += style.textContent + "\n"), style.remove();
   const written = `${css.trim() ? `<style>\n${css.trim()}\n</style>\n` : ""}${section.outerHTML}`;
@@ -177,7 +200,7 @@ function clean(section: HTMLElement, no: number, before: string, scenes: Element
   const html = readable(section);
   const twice = read(html);
   if (!twice || twice.outerHTML !== section.outerHTML || sweep(twice).length) return emptied();
-  return { no, html, css: scoped(css, no, own, refs), written, words: wordsOf(section), notes, title, problems };
+  return { no, html, css: scoped(css, no, self, others, own, refs), written, words: wordsOf(section), notes, title, problems };
 }
 
 /** The source of a slide, with the numbers of its charts and diagrams in single quotes so that a person can read them. */
@@ -326,7 +349,7 @@ function tame(style: CSSStyleDeclaration): string[] {
 type Owner = { cssRules: CSSRuleList; deleteRule(i: number): void };
 
 /** Rules a slide brought along work on that slide alone. What goes into the deck is what the browser understood of them. */
-function scoped(css: string, no: number, own: Set<string>, refs: (s: string) => string): string {
+function scoped(css: string, no: number, self: string, others: number[], own: Set<string>, refs: (s: string) => string): string {
   const prune = (owner: Owner) => {
     for (let i = owner.cssRules.length; i--; ) {
       const rule = owner.cssRules[i];
@@ -335,8 +358,8 @@ function scoped(css: string, no: number, own: Set<string>, refs: (s: string) => 
         rule.selectorText = rule.selectorText
           .replace(/(^|,\s*)(?:(?::root|html|body|\.deck)[\s>]+)+(?=[^\s,]*\.scene(?![\w-]))/g, "$1")
           .replace(/(^|,\s*)(?:(?::root|html|body|\.deck)[\s>]+)*(?::root|html|body|\.deck)(?=[\s,>]|$)/g, "$1:scope")
-          .replace(/\.scene(?![\w-])|\[data-edit-id="s\d+"\]/g, ":scope")
-          .replace(/#((?:[\w-]|[^\x00-\x7f])+)/g, (whole, id) => (own.has(id) ? `#s${no}-${id}` : whole));
+          .replace(/\.scene(?![\w-])|\[data-edit-id="s(\d+)"\]/g, (whole, said) => (others.includes(+said) ? whole : ":scope"))
+          .replace(/#((?:[\w-]|[^\x00-\x7f])+)/g, (whole, id) => (own.has(id) ? `#s${no}-${id}` : id === self ? ":scope" : whole));
       } else if (!(rule instanceof CSSMediaRule || rule instanceof CSSSupportsRule || rule instanceof CSSNestedDeclarations)) {
         owner.deleteRule(i);
         continue;

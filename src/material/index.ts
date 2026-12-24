@@ -8,7 +8,7 @@ import { readPptx } from "./pptx.ts";
 import { Unreadable, type Picture, type Read, type Reader } from "./types.ts";
 
 export type Attached = { name: string; bytes: Buffer };
-export type Source = Read & { name: string };
+export type Source = Read & { name: string; /** the words as the file gave them, once somebody has written them anew */ heard?: string };
 /** Everything the person attached. Pictures are known by a short name a model can write down: 그림1. */
 export type Material = { sources: Source[]; pictures: Map<string, Picture> };
 
@@ -57,6 +57,9 @@ export function gather(sources: Source[]): Material {
   const pictures = sources.flatMap((s) => s.pictures.map((p) => ({ ...p, about: sources.length > 1 ? `${s.name}, ${p.about}` : p.about })));
   return { sources, pictures: new Map(pictures.map((p, i) => [`그림${i + 1}`, p])) };
 }
+
+/** All words there are, to look a number up in. */
+export const everyWord = (m: Material) => m.sources.map((s) => `${s.text}\n${s.heard ?? ""}`).join("\n");
 
 /** The material as one text, each file under its own name. */
 export const wholeText = (m: Material) => m.sources.map((s) => (m.sources.length > 1 ? `[파일: ${s.name}]\n${s.text}` : s.text)).join("\n\n");

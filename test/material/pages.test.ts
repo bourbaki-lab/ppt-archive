@@ -184,7 +184,10 @@ describe.skipIf(!chrome)("HTML", () => {
 
 describe.skipIf(!chrome)("PPTX", () => {
   test("발표 자료를 장마다 제목, 글, 차트 숫자, 표, 노트까지 읽는다", async () => {
-    const { size, text, missed } = await readPptx(await oldPitch(browser), browser);
+    const { size, text, missed, leaves } = await readPptx(await oldPitch(browser), browser);
+    // Every slide is photographed as it looks, for when the same presentation gets a new design.
+    expect(leaves!.map((l) => l.no)).toEqual([1, 2, 3, 4, 5, 6, 7]);
+    expect(new Set(leaves!.map((l) => Bun.hash(l.bytes))).size).toBe(7);
     expect({ size, missed }).toEqual({ size: "7장", missed: [] });
     inOrder(text, ["[1장]\n\n## 동네세탁 온누리", "발표자 노트: 인사하고", "[2장]", "1,120곳에서 640곳", "78%", "2.6번", "[3장]", "1,900원", "8,500원", "[4장]", "1.2억 원", "4.9억 원", "분기 매출"]);
     expect(text).toContain("| 25년 1분기 | 1.2 |\n| 2분기 | 1.7 |\n| 3분기 | 2.3 |\n| 4분기 | 2.9 |\n| 26년 1분기 | 3.8 |\n| 2분기 | 4.9 |");

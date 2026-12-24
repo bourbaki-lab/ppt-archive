@@ -63,7 +63,9 @@ textarea{width:100%;flex:1;min-height:150px;resize:vertical;border:1px solid #cd
 .count label.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
 .count input{width:58px;border:0;background:none;padding:5px 0 5px 8px;border-radius:99px;font-variant-numeric:tabular-nums}
 .resize{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-bottom:22px}
-.resize .pick{flex:none}
+.resize .pick{flex:none;max-width:100%}
+.way .pick button{flex:none}
+.dye{display:inline-block;width:12px;height:12px;border-radius:3px;margin-left:6px;vertical-align:-1px;border:1px solid var(--line)}
 .where{font-size:14px;color:var(--soft)}
 .where .quiet{font-size:14px}
 .stuck{color:var(--deep)}

@@ -91,6 +91,7 @@ export async function auditSlide(index: number, ground: string, shown?: string, 
   for (const el of scene.querySelectorAll<HTMLElement>("[data-chart]")) for (const m of chartTrouble(el)) warnings.add(m);
   for (const el of scene.querySelectorAll<HTMLElement>("[data-chart],[data-diagram]")) if (bare(el.dataset.chart ?? el.dataset.diagram!)) warnings.add(`그림의 큰 숫자에 쉼표가 없음: format을 #,##0"명"처럼 바꾸기`);
   if (scene.querySelector("[data-diagram]:not([aria-label])")) warnings.add("설명(aria-label)이 없는 인포그래픽");
+  for (const el of scene.querySelectorAll("img")) if (sizeless(el, box)) errors.add(`크기를 정하지 않은 그림 ${short(el.alt)}: width와 height를 적기`);
   for (const el of scene.querySelectorAll("img:not([alt])")) warnings.add(`설명(alt)이 없는 그림 ${el.getAttribute("src")?.slice(0, 40)}`);
   const silent = [...scene.querySelectorAll("svg:not(svg svg,[data-diagram-key])")].filter((s) => !s.closest("[aria-hidden=true],[aria-label]:not(.scene)") && !s.querySelector(":scope > title"));
   if (silent.length) warnings.add(`설명(aria-label)도 꾸밈 표시(aria-hidden)도 없는 그림 ${silent.length}개`);
@@ -98,6 +99,13 @@ export async function auditSlide(index: number, ground: string, shown?: string, 
   if (!titleOf(scene)) warnings.add("제목이 없음: h1~h3으로 적거나, 보이지 않게 할 장이면 aria-label에 적기");
 
   return { label: scene.getAttribute("aria-label") ?? "", title, words: words.map((w) => w.text.trim().replace(/\s+/g, " ")), errors: [...errors], warnings: [...warnings], pairs, holds: holdsOf(scene, box), areas: areasOf(picture) };
+}
+
+/** A picture as large as its file happens to be, spread over the slide. */
+function sizeless(img: HTMLImageElement, box: DOMRect): boolean {
+  const set = img.computedStyleMap();
+  const r = img.getBoundingClientRect();
+  return ["width", "height"].every((k) => String(set.get(k)) === "auto") && String(set.get("max-height")) === "none" && r.width * r.height > 0.3 * box.width * box.height && Math.abs(r.width / r.height / (img.naturalWidth / img.naturalHeight) - 1) < 0.02;
 }
 
 /** Small signs and plain decoration do not count: a slide that has only those is a slide of words. */

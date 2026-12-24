@@ -34,7 +34,7 @@ bun src/cli.ts app
 
 The screen opens in your browser. On a Mac, `bun app/build.ts --install` makes an app of it. That needs Apple silicon, macOS 13.3 or later and Apple's developer tools (`xcode-select --install`); on an Intel Mac, use the browser. The screen is in Korean.
 
-1. **Attach.** Several files at once are fine. Say who will listen and why, and the deck follows that.
+1. **Attach.** Several files at once are fine. Say who will listen and why, and the deck follows that. A file that is a presentation already, such as a company profile or an old PowerPoint, **stays the same presentation**: its order, words, photographs, logos and company colour are kept, and only the design is new. Choose "새 발표로 짜기" to have a new talk made from its contents instead.
 2. **Pick.** It plans the talk and shows five samples. After a while the cover and one slide of each are written from your own material. You need not wait. "다른 샘플 보러 가기" opens all 93: click a picture to page through that sample, and press "내 자료로 바꾸기" to have just that one written from your material. A model running on your own computer is slow, so with one the first five are written only when you press the button too.
 3. **Take it.** Each slide is written, photographed and mended, where words burst out or a number is not in your material. You get PPTX and HTML, and a list of what could not be mended.
 
@@ -61,6 +61,8 @@ Google AI Pro and Ultra subscriptions cannot be connected: Google [does not allo
 
 
 Words, tables, the numbers in charts, speaker notes and pictures are read. Scanned PDFs are read by an LLM that can see. `.doc`, `.xls`, `.ppt` and Hangul files are not read; save them in a new format or as PDF.
+
+To keep an original, an LLM that can see looks at every page and reads the names that stand there only as logos, and which words belong to which photograph. This happens with a single file of up to 60 pages that is a PPTX, or a PDF with fewer than 600 letters to a page. Anything else becomes a new talk. A model without eyes keeps the order, words and photographs, but not the logos and the colour. Up to 150 pictures are taken. If words or photographs of the original are missing from a finished slide, you are told which.
 
 ## A picture that fits
 

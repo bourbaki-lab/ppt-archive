@@ -301,6 +301,7 @@ describe.skipIf(!browser)("검사기가 잡아내는 것", () => {
   test.each([
     ["화면 밖", title + at("left:1200px;top:300px;white-space:nowrap", "오른쪽으로 길게 나가는 글"), "화면 밖으로 나간 글자"],
     ["잘린 글자", title + `<div style="width:200px;height:40px;overflow:hidden;white-space:nowrap">상자보다 훨씬 긴 글이 여기에 있다</div>`, "상자에 잘린 글자"],
+    ["크기를 적지 않은 그림", title + `<img alt="상표" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1100' height='500'/%3E">`, "크기를 정하지 않은 그림 '상표'"],
     ["작은 글자", title + at("left:80px;top:300px;font-size:11px", "작은 글"), "너무 작은 글자"],
     ["<use>로 그린 작은 글자", title + `<svg aria-hidden="true" width="0" height="0"><defs><g id="u"><text y="20" font-size="11">이름표</text></g></defs></svg><svg role="img" aria-label="문" width="200" height="90"><use href="#u" x="40" y="40"/></svg>`, "너무 작은 글자"],
     ["CSS가 넣은 흐린 글자", title + `<style>.n::before{content:"7";color:#d4d4d4}</style><p class="n">단계</p>`, "글자가 바탕과 비슷함 1.5:1(3 이상) '7'"],

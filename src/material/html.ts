@@ -1,11 +1,13 @@
 import type { Browser, Page } from "playwright-core";
 import { asShare, chartName, formatNumber, formatOf, isHidden, parseChart, type ChartSpec } from "../chart/spec.ts";
 import { DIAGRAM_NAMES, parseDiagram, type DiagramSpec } from "../diagram/spec.ts";
-import { Unreadable, type Picture, type Reader } from "./types.ts";
+import { Unreadable, type Box, type Leaf, type Picture, type Reader } from "./types.ts";
 
 /** letters of one file, and pictures: more than this no model reads with care */
 export const ROOM = 200_000;
-export const PICTURES = 40;
+export const PICTURES = 150;
+/** Pages that are photographed: as many as a deck may have slides. */
+export const LEAVES = 60;
 /** Chrome hangs up on whoever hands it more than 100 MB in one go, and bytes grow by a third on their way. */
 export const PIECE = 16 << 20;
 
@@ -23,9 +25,9 @@ export const readHtml: Reader = async (bytes, browser, signal) => {
 type Served = { type: string; body: string | Buffer } | null;
 
 /** A page that reaches nothing: every address is answered by `serve` or not at all. `signal` shuts it at once. */
-export async function closedRoom(browser: Browser, serve: (path: string) => Served, { scripts = true, signal }: { scripts?: boolean; signal?: AbortSignal } = {}) {
+export async function closedRoom(browser: Browser, serve: (path: string) => Served, { scripts = true, signal, scale = 1 }: { scripts?: boolean; signal?: AbortSignal; scale?: number } = {}) {
   const home = "https://hanjang.invalid/";
-  const context = await browser.newContext({ javaScriptEnabled: scripts, acceptDownloads: false, serviceWorkers: "block", viewport: { width: 1280, height: 900 }, reducedMotion: "reduce", locale: "ko-KR" });
+  const context = await browser.newContext({ javaScriptEnabled: scripts, acceptDownloads: false, serviceWorkers: "block", viewport: { width: 1280, height: 900 }, deviceScaleFactor: scale, reducedMotion: "reduce", locale: "ko-KR" });
   const barred: string[] = [];
   // One answer at a time: many heavy ones at once take ten times as long.
   let sent: Promise<void> = Promise.resolve();
@@ -236,10 +238,10 @@ function lighten(html: string, held: Held[]): string {
     .replace(/<meta[^>]+http-equiv\s*=\s*["']?content-security-policy[^>]*>/gi, "");
 }
 
-export type Seen = { slides: number; text: string; pictures: Picture[]; missed: string[]; /** something it wanted from the network */ barred: boolean };
+export type Seen = { slides: number; text: string; pictures: Picture[]; missed: string[]; /** something it wanted from the network */ barred: boolean; leaves?: Leaf[] };
 
-/** Opens a page behind closed doors and reads what it shows. A page whose scripts run away is read without them. `held`: pictures it knows by their address. */
-export async function readPage(browser: Browser, html: string, signal?: AbortSignal, held: Held[] = []): Promise<Seen> {
+/** Opens a page behind closed doors and reads what it shows. A page whose scripts run away is read without them. `held`: pictures it knows by their address. `show`: it is a deck, and every slide is photographed too. */
+export async function readPage(browser: Browser, html: string, signal?: AbortSignal, held: Held[] = [], show = false): Promise<Seen> {
   const wild = /<meta[^>]+http-equiv\s*=\s*["']?refresh[^>]*>/gi;
   const body = lighten(html, held).replace(wild, "");
   // All its photographs are on their way before a page counts as loaded.
@@ -252,7 +254,7 @@ export async function readPage(browser: Browser, html: string, signal?: AbortSig
       if (path !== "/" || served) return null; // a page that loads itself again stays as it is
       served = true;
       return { type: "text/html; charset=utf-8", body };
-    }, { scripts, signal });
+    }, { scripts, signal, scale: show ? 2 : 1 });
     try {
       // A page that tries to go elsewhere is never done loading, yet it can be read. One that answers nothing at all cannot.
       await within(load + 2000, room.page.goto(room.home, { waitUntil: "load", timeout: load })).catch((e) => {
@@ -269,7 +271,8 @@ export async function readPage(browser: Browser, html: string, signal?: AbortSig
       const walked = await within(30_000, room.page.evaluate(walk));
       if (new URL(room.page.url()).href.split("#")[0] !== room.home) throw new Error("다른 곳으로 감");
       const taken = await takePictures(room.page, walked.shots, held.map((p) => p.body), signal);
-      return finish(walked, taken, room.barred, !scripts && /<script/i.test(html));
+      const leaves = show && scripts && walked.slides >= 3 ? await takeSlides(room.page, Math.min(walked.slides, LEAVES), signal) : [];
+      return { ...finish(walked, taken, room.barred, !scripts && /<script/i.test(html)), ...(leaves.length ? { leaves } : {}) };
     } catch (e) {
       signal?.throwIfAborted();
       if (!scripts) throw new Unreadable("HTML 파일을 여는 데 너무 오래 걸려 멈췄습니다. 브라우저에서 PDF로 저장해 올려 주세요.", { cause: e });
@@ -278,6 +281,28 @@ export async function readPage(browser: Browser, html: string, signal?: AbortSig
     }
   }
   throw new Error("닿지 않는 곳");
+}
+
+/** The slides as they look. What will not be photographed is left out: the words are there already. */
+async function takeSlides(page: Page, count: number, signal?: AbortSignal): Promise<Leaf[]> {
+  const until = Date.now() + 120_000;
+  const out: Leaf[] = [];
+  try {
+    const [width, height] = await page.evaluate(() => (document.querySelector<HTMLElement>(".deck")?.dataset.size ?? "1280x720").split("x").map(Number));
+    await page.setViewportSize({ width, height });
+    await page.addStyleTag({ content: ".hud{display:none!important}" });
+    for (let no = 1; no <= count && Date.now() < until; no++) {
+      await within(5000, page.evaluate((n) => void (location.hash = `#${n}`), no));
+      await Bun.sleep(80);
+      const fine = await page.screenshot({ type: "jpeg", quality: 92, timeout: 15_000 });
+      out.push({ no, ext: "jpeg", fine, bytes: await page.screenshot({ type: "jpeg", quality: 82, scale: "css", timeout: 15_000 }) });
+      signal?.throwIfAborted();
+    }
+  } catch (e) {
+    signal?.throwIfAborted();
+    console.error(e);
+  }
+  return out;
 }
 
 /** `muted`: its scripts had to be turned off. */
@@ -326,7 +351,7 @@ async function takePictures(page: Page, shots: Walked["shots"], held: Buffer[], 
     const bytes = image && (image.held === undefined ? Buffer.from(image.data, "base64") : held[image.held]);
     if (!image || !bytes) continue;
     if (pictures.length >= PICTURES) return { pictures, lost, over: true };
-    pictures.push({ name: `그림 ${pictures.length + 1}`, bytes, ext: image.ext, w: image.w, h: image.h, about: shot.about });
+    pictures.push({ name: `그림 ${pictures.length + 1}`, bytes, ext: image.ext, w: image.w, h: image.h, about: shot.about, ...(shot.on ? { on: shot.on } : {}) });
   }
   return { pictures, lost, over: false };
 }
@@ -411,11 +436,12 @@ export function diagramWords(spec: DiagramSpec, name: string): string {
 // ---- inside Chrome ----------------------------------------------------------------------------------------------
 
 /** `parts`: the text, slide by slide in a deck. \u0001n\u0001 stands for the nth thing in `drawn`. */
+type Shot = { about: string; on?: Picture["on"] };
 type Walked = {
   slides: number;
   parts: string[];
   drawn: Drawn[];
-  shots: { about: string }[];
+  shots: Shot[];
   /** pictures at outside addresses, pictures saved beside the file, charts that are only a picture, charts left empty, frames left empty, charts with too many points */
   remote: number;
   apart: number;
@@ -551,7 +577,7 @@ async function develop(at: number): Promise<{ data: string; /** it never left ou
 /** Runs in the page: everything it says, as Markdown. Nothing from outside this function can be used in here. */
 function walk(): Walked {
   const drawn: Drawn[] = [];
-  const shots: { about: string }[] = [];
+  const shots: Shot[] = [];
   const taken: Element[] = [];
   Object.assign(globalThis, { hanjangShots: taken });
   const count = { remote: 0, apart: 0, blind: 0, empty: 0, frames: 0, endless: 0, rows: 0, columns: 0 };
@@ -954,7 +980,11 @@ function walk(): Walked {
     if (src && sources.has(src)) return;
     sources.add(src);
     taken.push(el);
-    shots.push({ about: about(alt) });
+    const scene = el.closest(".deck > .scene");
+    const [r, s] = [el.getBoundingClientRect(), scene?.getBoundingClientRect()];
+    const part = (n: number) => Math.min(1, Math.max(0, n));
+    const on = scene && s && s.width > 0 && r.width > 0 ? { page: [...document.querySelectorAll(".deck > .scene")].indexOf(scene) + 1, box: [part((r.left - s.left) / s.width), part((r.top - s.top) / s.height), part((r.right - s.left) / s.width), part((r.bottom - s.top) / s.height)] as Box } : undefined;
+    shots.push({ about: about(alt), ...(on ? { on } : {}) });
   };
 
   /** Charts and diagrams that carry their own numbers. */

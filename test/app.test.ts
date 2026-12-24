@@ -48,9 +48,18 @@ const order = (words: string) => {
   const count = +(words.match(/^장수: 꼭 (\d+)장이다/m)?.[1] ?? 0);
   return { title, ...PLAN, slides: count ? Array.from({ length: plans(count) }, (_, i) => PLAN.slides[i] ?? { ...PLAN.slides[3], title: `${i + 1}번째 이야기` }) : PLAN.slides };
 };
+/** What it answers when a presentation is kept: a slide for each page. */
+const kept = (words: string) => {
+  const count = +(words.match(/원본은 (\d+)쪽이다/)?.[1] ?? 0);
+  return { title, ...PLAN, slides: Array.from({ length: count }, (_, i) => ({ title: `${i + 1}쪽의 제목`, pages: [i + 1], say: "", facts: [`Store ${i + 1} grew by 21 percent`], shows: "picture", pictures: [] })) };
+};
 const plain = (content: unknown) => (typeof content === "string" ? content : (content as { text?: string }[]).map((c) => c.text ?? "").join("\n"));
 async function answer(words: string): Promise<string> {
-  if (/"designs":\[/.test(words)) return JSON.stringify(order(words));
+  if (words.includes('"logos":[')) {
+    const page = (n: number) => ({ page: n, title: `${n}쪽의 제목`, words: `Store ${n} grew by 21 percent`, pictures: [...words.matchAll(new RegExp(`^# ${n}쪽\\n그림:\\n((?:- .+\\n)+)`, "gm"))].flatMap((m) => [...m[1].matchAll(/그림\d+/g)].map(([name]) => ({ name, shows: "가게", beside: `${n}호점` }))), logos: [] });
+    return JSON.stringify({ pages: [...words.matchAll(/^# (\d+)쪽$/gm)].map((m) => page(+m[1])) });
+  }
+  if (/"designs":\[/.test(words)) return JSON.stringify(words.includes("새 디자인으로 옮길 순서") ? kept(words) : order(words));
   if (!words.includes("# 네가 쓸 장")) return "좋음";
   const name = words.match(/^# 디자인: (.+)$/m)![1];
   const numbers = writing(words);
@@ -267,6 +276,42 @@ describe.skipIf(!findChrome())("자료에서 발표까지", () => {
     expect(samples).toHaveLength(5);
     expect(asked[0].words).toContain("Store 12 grew by 21 percent");
     await post(`jobs/${id}/stop`);
+  });
+
+  test("발표 자료를 올리면 원본을 살리고, 다시 올리지 않고 새로 짜게 바꿀 수 있다", async () => {
+    await post("choice", { link: "openai" });
+    try {
+      asked.length = 0;
+      const id = await attach("회사소개서.pdf", heavyPdf(4, 4));
+      const seen = (words: string) => words.includes('"logos":[');
+      const first = await until(id, (v) => v.phase === "choosing" || v.phase === "failed");
+      expect(first.original).toEqual({ kept: true, pages: 4, pictures: 4, logo: false, color: null });
+      expect(first.plan!.slides.map((s) => s.title)).toEqual([1, 2, 3, 4].map((n) => `${n}쪽의 제목`));
+      expect(asked.filter((a) => seen(a.words)).map((a) => a.words.match(/^# \d+쪽$/gm)!.join()).sort()).toEqual(["# 1쪽,# 2쪽,# 3쪽", "# 4쪽"]);
+      expect(asked.find((a) => a.words.includes('"designs":['))!.words).toContain("딸린 글: 4호점"); // what was seen is what the order is made from
+
+      await post(`jobs/${id}/anew/1`);
+      const anew = await until(id, (v) => v.round === 2 && v.phase === "choosing");
+      expect([anew.original!.kept, anew.original!.pages]).toEqual([false, 4]);
+      expect(asked.findLast((a) => a.words.includes('"designs":['))!.words).not.toContain("호점");
+
+      // The pages are not looked at a second time.
+      asked.length = 0;
+      await post(`jobs/${id}/anew/0`);
+      const back = await until(id, (v) => v.round === 3 && v.phase === "choosing");
+      expect([back.original!.kept, asked.some((a) => seen(a.words))]).toEqual([true, false]);
+
+      // The stand-in leaves the photographs out: the person is told on which slide.
+      await post(`jobs/${id}/pick/${back.samples[0].id}`);
+      const { deck } = await until(id, (v) => v.phase === "done" || v.phase === "failed");
+      expect(asked.some((a) => /^## 1장 · 표지 · 원본 1쪽$/m.test(a.words))).toBe(true);
+      for (const no of [1, 2, 3, 4]) expect(deck!.look.some((l) => l.no === no && l.what.startsWith("원본에 있던 그림이 빠짐: 그림"))).toBe(true);
+      await call(`decks/${deck!.id}`, { method: "DELETE" });
+    } finally {
+      await custom();
+    }
+    // Notes are no presentation: there is nothing to keep.
+    expect((await until(await attach(), (v) => v.phase === "choosing")).original).toBeNull();
   });
 
   test("전체 샘플에서 누른 것만 내 자료로 바꾸고, 만들다가 돌아와도 그대로 있다", async () => {

@@ -46,9 +46,9 @@ describe.skipIf(!chrome)("PDF의 그림", () => {
     expect(Date.now() - started).toBeLessThan(25_000);
   });
 
-  test("그림이 마흔 개를 넘으면 앞의 것만 가져오고 그렇다고 말한다", async () => {
-    const { pictures, missed } = await read(page(`<p>지점마다 사진을 한 장씩 모았다. 모두 42장이고, 2026년 3월에 찍었다.</p>${Array.from({ length: 42 }, (_, i) => `<img data-size="${170 + i},130">`).join("")}`, "img{width:100pt;height:75pt;margin:8pt}"));
-    expect([pictures.length, missed]).toEqual([40, ["그림이 많아 앞의 40개만 가져왔습니다."]]);
+  test("그림이 백오십 개를 넘으면 앞의 것만 가져오고 그렇다고 말한다", async () => {
+    const { pictures, missed } = await read(page(`<p>지점마다 사진을 한 장씩 모았다. 모두 152장이고, 2026년 3월에 찍었다.</p>${Array.from({ length: 152 }, (_, i) => `<img data-size="${170 + i},130">`).join("")}`, "img{width:100pt;height:75pt;margin:8pt}"));
+    expect([pictures.length, missed]).toEqual([150, ["그림이 많아 앞의 150개만 가져왔습니다."]]);
   });
 
   test("그림에 덧칠한 곳은 덧칠한 채로 가져온다", async () => {

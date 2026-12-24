@@ -95,11 +95,33 @@ describe.skipIf(!browser)("LLM이 쓴 장", () => {
     // The number may stand in the label alone.
     expect(await titles(`<section class="scene" aria-label="7장 · 가"><h1>일곱</h1></section>` + said(6, "여섯"), [6, 7])).toEqual(["6 여섯", "7 일곱"]);
   });
+  test("장에 붙인 이름으로 적은 스타일도 그 장에 먹는다", async () => {
+    const [s] = await clean(`<style>#slide-s1 .t th,#slide-s1{color:red} #other .t{color:blue}</style><section id="slide-s1" class="scene" data-edit-id="s1"><h1>제목</h1><table class="t"><tr><th>가</th></tr></table></section>`);
+    expect(s.css).toContain(":scope .t th, :scope { color: red; }");
+  });
+  test("첫 장 앞에 한 번 적은 스타일을 함께 쓰는 장이 빌려 쓴다", async () => {
+    const [one, two, three] = await clean(`<style>.logo{width:90px} .one{color:red} .scene{color:green}</style>${slide('<p class="logo one">가</p>')}<style>.own{color:blue}</style>${slide('<p class="logo own">나</p>', 2)}${slide('<p class="nobody">다</p>', 3)}`, [1, 2, 3]);
+    expect(one.css).toContain("red");
+    expect(two.css).toContain(".logo { width: 90px; }");
+    expect(two.css).toContain("blue");
+    expect(two.css).not.toMatch(/red|green/); // what was meant for the first slide alone stays there
+    expect(two.written).toContain(".logo { width: 90px; }"); // whoever mends it sees it too
+    expect(three.css).toBe("");
+  });
   test("같은 장을 두 번 쓰면 나중에 고쳐 쓴 것을 쓴다", async () => {
     expect(await titles(said(2, "처음") + said(3, "셋") + said(2, "나중"), [2, 3])).toEqual(["2 나중", "3 셋"]);
     const [s] = await clean(`<style>.x{color:red}</style>${said(1, "처음")}<style>.x{color:blue}</style>${said(1, "나중")}`);
     expect(s.css).toContain("blue");
     expect(s.css).not.toContain("red");
+  });
+  test("한 장이 다른 장의 번호로 적은 스타일은 그 장으로 간다", async () => {
+    const style = `#s1,#s2,#s12{background:rgb(1,2,3)} #s1 .cap{top:1px} #s2 .cap{top:2px} [data-edit-id="s12"] .cap{top:12px}`;
+    const slides = await clean(`<style>${style}</style>${[1, 2, 12].map((n) => `<section class="scene" id="s${n}" data-edit-id="s${n}"><p class="cap">${n}</p></section>`).join("")}`, [1, 2, 12]);
+    const view = await browser!.newPage();
+    await view.setContent(`<!doctype html><style>.cap{position:absolute;top:0} ${slides.map((s) => s.css).join("\n")}</style><main class="deck">${slides.map((s) => s.html).join("")}</main>`);
+    const seen = await view.evaluate(() => [...document.querySelectorAll(".scene")].map((s) => `${getComputedStyle(s).backgroundColor} ${getComputedStyle(s.querySelector(".cap")!).top}`));
+    await view.close();
+    expect(seen).toEqual(["rgb(1, 2, 3) 1px", "rgb(1, 2, 3) 2px", "rgb(1, 2, 3) 12px"]);
   });
   test("번호가 없는 장은 남은 자리를 차례로 채운다", async () => {
     expect(await titles(said("", "가") + said("", "나") + said("", "다"), [4, 5])).toEqual(["4 가", "5 나"]);

@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { designs } from "../../src/designs.ts";
 import { batches, forPeople } from "../../src/make/build.ts";
+import { drawingHelp, drawnIn } from "../../src/make/guide.ts";
 import { checkPlan, filled, spread, suited } from "../../src/make/plan.ts";
 
 const by = new Map(designs().map((d) => [d.id, d]));
@@ -65,4 +66,11 @@ test("장은 두세 장씩 묶고, 한꺼번에 묻는 수를 넘기지 않아�
   expect(batches([1, 2, 3, 4, 5, 6, 7, 8, 9], 4).map((b) => b.length)).toEqual([2, 2, 2, 3]);
   expect(batches([1, 2], 4)).toEqual([[1, 2]]);
   for (const n of [1, 5, 12, 40]) for (const hands of [1, 3, 8]) expect(batches(Array.from({ length: n }, (_, i) => i), hands).flat()).toHaveLength(n);
+});
+
+test("장에 이미 그려 넣은 그림은 계획에 없던 것이어도 적는 법을 찾는다", () => {
+  const html = `<figure data-diagram='{"type":"steps","items":["신청","지급"]}'></figure><figure data-chart="{&quot;type&quot;:&quot;column&quot;}"></figure><figure data-diagram='{"type":"없는그림"}'></figure>`;
+  expect(drawnIn(html)).toEqual(["steps", "column"]);
+  expect(drawingHelp(drawnIn(html))).toContain('{"type":"steps","items":[{"name":"신청"');
+  expect(drawingHelp(drawnIn("<p>글뿐</p>"))).toBe("");
 });

@@ -90,10 +90,13 @@ const faults = new WeakMap<File, string>();
 let words = sessionStorage.getItem("words") ?? "";
 /** how many slides the person wants, 0: as many as suit the material */
 let count = Number(sessionStorage.getItem("count")) || 0;
+/** what is a presentation already is told anew, instead of getting only a new look */
+let anew = sessionStorage.getItem("anew") === "1";
 let job: JobView | null = null;
 let listening: AbortController | null = null;
 
 const note = (now: string) => sessionStorage.setItem("words", (words = now));
+const retell = (now: boolean) => sessionStorage.setItem("anew", (anew = now) ? "1" : "");
 const many = (now: number) => sessionStorage.setItem("count", String((count = now)));
 const running = () => !!job && ["reading", "planning", "making"].includes(job.phase);
 
@@ -181,6 +184,11 @@ function counter(id: string, now: number, set: (n: number) => unknown) {
   );
 }
 
+/** Files that may be a presentation already. Only what is read out of them tells for sure. */
+const SHOWS = /\.(pdf|ppt[xm])$/i;
+const ways = (now: boolean, set: (anew: boolean) => unknown) =>
+  h("div", { className: "pick", role: "group", "aria-label": "원본을 어떻게 할까요?" }, button("원본 살리기", () => set(false), "", { "aria-pressed": !now }), button("새 발표로 짜기", () => set(true), "", { "aria-pressed": now }));
+
 function first() {
   const link = chosen();
   const total = files.reduce((n, f) => n + f.size, 0);
@@ -222,6 +230,7 @@ function first() {
         { className: "wish" },
         h("label", { htmlFor: "words" }, "누구에게, 왜 하는 발표인가요?", h("small", {}, "안 적어도 됩니다")),
         h("textarea", { id: "words", value: words, placeholder: "본부장님께 10분 동안 보고하고 예산 승인을 받으려고 합니다. 비용 이야기를 앞에 두고 싶어요.", oninput: (e: Event) => note((e.currentTarget as HTMLTextAreaElement).value) }),
+        files.length === 1 && SHOWS.test(files[0].name) && h("div", { className: "sized way" }, h("b", {}, "회사소개서나 발표 자료인가요?"), ways(anew, (n) => (retell(n), first())), h("p", { className: "where" }, anew ? "내용만 가져와 이야기를 새로 짭니다. 순서와 제목이 달라지고 사진은 일부만 들어갑니다." : "순서, 글, 사진, 로고, 회사 색은 두고 디자인만 새로 합니다. 글이 많은 보고서와 60쪽이 넘는 자료는 발표로 새로 짭니다.")),
         h("div", { className: "sized" }, h("b", {}, "몇 장으로 만들까요?"), counter("count", count, (n) => (many(n), first())), h("p", { className: "where" }, "‘자료에 맞게’는 자료의 양을 보고 정합니다. 장수가 많으면 그만큼 오래 걸리고 LLM 사용량도 늘어납니다.")),
         usable(link) ? button("샘플 5개 보기", () => begin(), "go", { disabled: !files.length || heavy || !state.chrome, "aria-describedby": heavy ? "over" : null }) : button(link ? "LLM 연결 살펴보기" : "LLM 연결하고 시작하기", settings, "go"),
         link && !usable(link) && h("p", { className: "where stuck" }, `${short(link)}: ${link.note} `, button("다시 확인", () => recheck(link.id), "quiet")),
@@ -258,6 +267,7 @@ async function begin(instead = false): Promise<void> {
   }
   form.append("words", words);
   form.append("slides", String(count));
+  if (anew) form.append("anew", "1");
   form.append("link", chosen()!.id);
   if (instead) form.append("instead", "1");
   try {
@@ -392,7 +402,7 @@ const unread = (v: JobView) => v.files.flatMap((f) => [...(f.error ? [`${f.name}
 
 function reading(v: JobView) {
   const title = v.phase === "reading" ? "자료를 읽고 있습니다" : "발표 순서를 짜고 어울리는 디자인을 고르고 있습니다";
-  render("reading", h("div", { className: "reading" }, h("h1", {}, title), h("p", { className: "lead" }, v.phase === "reading" ? "글과 표, 차트의 숫자를 꺼냅니다." : `${v.model}에 물어보고 있습니다. 보통 1분쯤 걸리고, 자료가 길면 더 걸립니다.`), h("div", { className: "bar" }, h("i")), fileList(v), h("p", { style: "margin-top:20px" }, button("그만두기", () => (leave(), first()), "quiet"))));
+  render("reading", h("div", { className: "reading" }, h("h1", {}, title), h("p", { className: "lead" }, v.phase === "reading" ? "글과 표, 차트의 숫자를 꺼냅니다." : `${v.model}에 물어보고 있습니다. 보통 1분쯤 걸리고, 자료가 길거나 사진이 많으면 몇 분 걸립니다.`), h("div", { className: "bar" }, h("i")), fileList(v), h("p", { style: "margin-top:20px" }, button("그만두기", () => (leave(), first()), "quiet"))));
   if (v.phase === "planning") tellAloud(title);
 }
 
@@ -574,6 +584,15 @@ function choosing(v: JobView) {
       h("ol", {}, ...v.plan!.slides.map((s) => h("li", {}, s.title, h("small", {}, s.shows)))),
       h("p", { className: "where" }, `듣는 사람: ${v.plan!.audience || "정하지 않음"} · ${v.plan!.minutes}분. 생각한 것과 다르면 바라는 것을 고쳐 적고 다시 시작하세요. `, button("바라는 것 고치기", () => home(() => $("words").focus()), "quiet")),
     ),
+    !v.original && !anew && v.files.length === 1 && SHOWS.test(v.files[0].name) && h("p", { className: "where", style: "margin-bottom:14px" }, "글이 많거나 60쪽이 넘는 자료라, 원본을 살리지 않고 발표로 새로 짰습니다."),
+    v.original &&
+      h(
+        "div",
+        { className: "sized resize way" },
+        h("b", {}, "원본"),
+        ways(!v.original.kept, (n) => rethink(n)),
+        h("p", { className: "where" }, v.original.kept ? `원본 ${v.original.pages}쪽의 순서와 글${v.original.pictures ? `, 사진 ${v.original.pictures}장` : ""}${v.original.logo ? ", 로고" : ""}${v.original.color ? ", 회사 색" : ""}을 살립니다.` : "내용만 가져와 이야기를 새로 짰습니다. 원본의 순서와 사진을 살리려면 ‘원본 살리기’를 누르세요.", v.original.kept && v.original.color && h("i", { className: "dye", style: `background:${v.original.color}`, "aria-hidden": "true" })),
+      ),
     h("div", { className: "sized resize" }, h("b", {}, "장수 바꾸기"), counter("recount", v.count, (n) => recount(n)), v.count > 0 && v.plan!.slides.length !== v.count && h("p", { className: "where" }, `${v.count}장을 골랐는데 LLM이 ${v.plan!.slides.length}장으로 짰습니다.${v.plan!.slides.length < v.count ? " 자료가 모자라면 지어내서 채우지 않습니다." : ""}`)),
     v.cut ? h("p", { className: "lead", style: "margin-bottom:18px" }, v.cut) : null,
     v.tried.length > 0 && h("section", { className: "chosen" }, h("h2", {}, "내가 고른 샘플"), h("ul", { className: "samples" }, ...v.tried.map(beside)), h("h2", {}, "추천 샘플")),
@@ -587,6 +606,12 @@ function choosing(v: JobView) {
 function recount(n: number) {
   if (n === job!.count) return;
   ask(n ? `${n}장으로 다시 짤까요?` : "자료에 맞는 장수로 다시 짤까요?", "자료는 다시 올리지 않아도 됩니다. 발표 순서와 샘플을 새로 쓰기 때문에 LLM을 그만큼 더 씁니다.", "다시 짜기", () => (pressed.clear(), many(n), tell(`count/${n}`)), "그대로 두기");
+}
+
+/** The other way with the same file. */
+function rethink(now: boolean) {
+  if (now === !job!.original?.kept) return;
+  ask(now ? "새 발표로 다시 짤까요?" : "원본을 살려 다시 짤까요?", `자료는 다시 올리지 않아도 됩니다. ${now ? "내용만 가져와 이야기를 새로 짭니다." : "원본의 순서, 글, 사진, 로고, 색을 살립니다."} 샘플을 새로 쓰기 때문에 LLM을 그만큼 더 씁니다.`, "다시 짜기", () => (pressed.clear(), retell(now), tell(`anew/${now ? 1 : 0}`)), "그대로 두기");
 }
 
 const DOING = { waiting: "차례를 기다림", writing: "쓰는 중", looking: "살펴보는 중", mending: "고치는 중", done: "" };

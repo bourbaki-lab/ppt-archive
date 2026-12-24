@@ -8,9 +8,10 @@ import { deckOf, designs, groups, type Group } from "../designs.ts";
 import { choice, dataHome, modelFor } from "../llm/index.ts";
 import { orStop } from "../llm/store.ts";
 import { Trouble, type LinkId, type Model, type Why } from "../llm/types.ts";
-import { build, known, make, oneByOne, type State, type Written } from "../make/build.ts";
+import { build, known, make, oneByOne, sampleFor, type State, type Written } from "../make/build.ts";
 import { sampleOf, showName } from "../make/guide.ts";
 import { fitted, mustHold, readScans } from "../make/material.ts";
+import { showOf, study, unseen, type Original } from "../make/original.ts";
 import { makePlan, SHOWN } from "../make/plan.ts";
 import type { Plan, Suggestion, Wish } from "../make/types.ts";
 import { gather, readFile, type Attached, type Material, type Source } from "../material/index.ts";
@@ -28,6 +29,8 @@ export type JobView = {
   plan: { title: string; audience: string; minutes: number; slides: { title: string; shows: string }[] } | null;
   /** how many slides the person asked for, 0: as many as suit the material */
   count: number;
+  /** what came is a presentation already. kept: it stays the same one, and what of it came along */
+  original: { kept: boolean; pages: number; pictures: number; logo: boolean; color: string | null } | null;
   /** counts the plans that were made, so that the pictures of an earlier one are not taken for those of the next */
   round: number;
   /** the five that suit best */
@@ -169,11 +172,16 @@ export class Job {
   private readonly shots = new Map<number, Buffer>();
   private pictures = 0; // counted through the whole job, so that no address is ever used for two pictures
   private stopper = new AbortController();
+  /** as it was read, and as the models get it */
+  private gathered!: Material;
   private material!: Material;
   private text = "";
   /** how much the model can hold that the text was made to fit */
   private room = 0;
   private plan!: Plan;
+  /** the presentation that was looked at, with what was found on its pages */
+  private studied: { material: Material; original: Original | null; sees: boolean } | null = null;
+  private original: Original | null = null;
   private model!: Model;
   private link: LinkId | undefined;
   /** the model can be asked: nothing went wrong when it was looked up */
@@ -185,7 +193,7 @@ export class Job {
   private again: (() => Promise<void>) | null = null;
 
   constructor(private readonly files: Attached[], private wish: Wish) {
-    this.view = { id: this.id, phase: "reading", model: "", files: files.map((f) => ({ name: f.name, size: "", missed: [] })), cut: null, plan: null, count: wish.slides, round: 0, samples: [], tried: [], also: [], paints: true, design: null, steps: [], deck: null, error: null };
+    this.view = { id: this.id, phase: "reading", model: "", files: files.map((f) => ({ name: f.name, size: "", missed: [] })), cut: null, plan: null, count: wish.slides, original: null, round: 0, samples: [], tried: [], also: [], paints: true, design: null, steps: [], deck: null, error: null };
   }
 
   watch(listener: (v: JobView) => void): () => void {
@@ -255,35 +263,46 @@ export class Job {
         this.tell();
       }
       if (!sources.length) throw this.files.length === 1 ? failed[0] : new Unreadable("읽을 수 있는 파일이 없습니다. 파일마다 적힌 까닭을 보고 다시 올려 주세요.");
-      this.material = gather(sources);
-      this.room = 0;
+      this.gathered = gather(sources);
+      this.studied = null;
       await this.arrange(this.wish, signal);
     });
   }
   /** Put the order together and choose the designs. What was made for an earlier order goes only when the new one is there. */
   private async arrange(wish: Wish, signal: AbortSignal): Promise<void> {
     this.tell({ phase: "planning" });
+    const keep = !wish.anew && !!showOf(this.gathered);
+    // A model without eyes may have been changed for one that has them.
+    if (keep && (!this.studied || (this.model.sees && !this.studied.sees))) {
+      const seen = await study(this.gathered, this.model, browser, eyes, signal);
+      signal.throwIfAborted();
+      this.studied = { material: seen?.material ?? this.gathered, original: seen?.original ?? unseen(this.gathered), sees: this.model.sees };
+    }
+    const material = keep ? this.studied!.material : this.gathered;
+    const original = keep ? this.studied!.original : null;
+    if (this.material !== material) (this.material = material), (this.room = 0);
     if (this.room !== this.model.room) {
       const { text, cut } = await fitted(this.material, this.model, signal);
       [this.text, this.room, this.view.cut] = [text, this.model.room, cut];
     }
-    const plan = await makePlan(this.model, this.material, this.text, wish, signal);
+    const plan = await makePlan(this.model, this.material, this.text, wish, signal, original);
     signal.throwIfAborted();
-    [this.plan, this.wish] = [plan, wish];
+    [this.plan, this.wish, this.original] = [plan, wish, original];
     for (const old of [this.painted, this.written, this.wanted, this.tried]) old.clear();
     const { title, audience, minutes, slides } = plan;
-    this.tell({ count: wish.slides, round: this.view.round + 1, plan: { title, audience, minutes, slides: slides.map((s) => ({ title: s.title, shows: showName(s.shows) })) } });
+    const found = showOf(this.gathered) && (original ?? unseen(this.gathered));
+    this.tell({ original: found ? { kept: keep, pages: found.pages.length, pictures: new Set(found.pages.flatMap((p) => p.pictures.filter((n) => n.startsWith("그림")))).size, logo: !!found.logo, color: found.color } : null, count: wish.slides, round: this.view.round + 1, plan: { title, audience, minutes, slides: slides.map((s) => ({ title: s.title, shows: showName(s.shows) })) } });
     await this.samples(); // the person may have chosen another model in the meantime
   }
-  /** The same material with another number of slides, 0 for as many as suit it. */
-  async resize(slides: number): Promise<void> {
+  /** The same material with another number of slides, 0 for as many as suit it, or told anew. */
+  async rearrange(change: Partial<Wish>): Promise<void> {
     if (!this.plan || this.view.phase !== "choosing") return;
     this.stop();
-    await this.part((signal) => this.arrange({ ...this.wish, slides }, signal));
+    await this.part((signal) => this.arrange({ ...this.wish, ...change }, signal));
   }
 
   private work(signal: AbortSignal, chrome: Browser) {
-    return { model: this.model, browser: chrome, material: this.material, text: this.text, plan: this.plan, wish: this.wish, signal, shut };
+    return { model: this.model, browser: chrome, material: this.material, text: this.text, plan: this.plan, original: this.original, wish: this.wish, signal, shut };
   }
 
   /** Put five designs before the person, first as they are, then with a cover and a slide of their own. With them stands whatever else they asked for. */
@@ -355,7 +374,7 @@ export class Job {
     let refused: unknown;
     const slides = busy(async () => {
       const chrome = await browser();
-      const slides = await make({ ...this.work(stop.signal, chrome), onTrouble: (e) => void (refused = e) }, await sampleOf(id), [1, this.plan.telling], eyes, known(this.material, this.wish), false);
+      const slides = await make({ ...this.work(stop.signal, chrome), onTrouble: (e) => void (refused = e) }, await sampleFor(chrome, id, this.original?.color, eyes), [1, this.plan.telling], eyes, known(this.material, this.wish), false);
       if (!slides.length) throw new Trouble("other", "LLM의 답에서 슬라이드를 찾지 못했습니다. 한 번 더 해 보거나 다른 LLM을 골라 주세요.");
       return slides;
     });
