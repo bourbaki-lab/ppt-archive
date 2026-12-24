@@ -106,9 +106,9 @@ export function stockShot(id: string, no: number): Promise<Buffer> {
   const name = `${id}/${no}`;
   let shot = stock.get(name);
   if (!shot) {
-    shot = busy(async () => {
-      const chrome = await browser();
-      return eyes(async () => {
+    shot = busy(() =>
+      eyes(async () => {
+        const chrome = await browser();
         const deck = await openDeck(chrome, deckOf(id));
         try {
           await deck.show(no - 1);
@@ -116,8 +116,8 @@ export function stockShot(id: string, no: number): Promise<Buffer> {
         } finally {
           await deck.close();
         }
-      });
-    });
+      }),
+    );
     stock.set(name, shot);
     if (stock.size > 200) stock.delete(stock.keys().next().value!);
     shot.catch(() => stock.delete(name));
@@ -138,8 +138,22 @@ export function gated(model: Model, name: string = randomUUID(), answered = () =
     room: model.room,
     hands: model.hands,
     async ask(a) {
-      if (!gate.free) await new Promise<void>((go) => gate.waiting.push(go));
-      else gate.free--;
+      if (!gate.free) {
+        a.signal?.throwIfAborted();
+        await new Promise<void>((go, stop) => {
+          const onAbort = () => {
+            const at = gate.waiting.indexOf(wake);
+            if (at >= 0) gate.waiting.splice(at, 1);
+            stop(a.signal!.reason);
+          };
+          const wake = () => {
+            a.signal?.removeEventListener("abort", onAbort);
+            go();
+          };
+          gate.waiting.push(wake);
+          a.signal?.addEventListener("abort", onAbort, { once: true });
+        });
+      } else gate.free--;
       try {
         a.signal?.throwIfAborted();
         const answer = await model.ask(a);
@@ -240,12 +254,11 @@ export class Job {
     return this.part(async (signal) => {
       this.tell({ phase: "reading" });
       mustHold(this.model);
-      const chrome = await browser();
       const failed: unknown[] = [];
       const sources: Source[] = [];
       for (const [i, file] of this.files.entries()) {
         try {
-          const bare = this.read.get(i) ?? (await eyes(() => readFile(file, chrome, signal)));
+          const bare = this.read.get(i) ?? (await eyes(async () => readFile(file, await browser(), signal)));
           signal.throwIfAborted();
           this.read.set(i, bare);
           const source = await readScans(bare, this.model, signal);
@@ -421,7 +434,18 @@ export class Job {
       this.view.steps = this.plan.slides.map((s, i) => ({ no: i + 1, title: s.title, state: "waiting", version: 0 }));
       this.tell({ phase: "making", design: id, deck: null });
       const chrome = await browser();
-      const painted = (await this.painted.get(id)?.slides.catch(() => [])) ?? [];
+      const pending = this.painted.get(id)?.slides.catch(() => []);
+      const painted = pending
+        ? await new Promise<Written[]>((go, stop) => {
+            if (signal.aborted) return stop(signal.reason);
+            const onAbort = () => stop(signal.reason);
+            signal.addEventListener("abort", onAbort, { once: true });
+            pending.then(
+              (v) => (signal.removeEventListener("abort", onAbort), go(v)),
+              () => (signal.removeEventListener("abort", onAbort), go([])),
+            );
+          })
+        : [];
       signal.throwIfAborted();
       const before = this.written.get(id) ?? [];
       const ready = [...before, ...painted.filter((p) => !before.some((b) => b.no === p.no))];

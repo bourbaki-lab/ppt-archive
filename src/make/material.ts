@@ -67,8 +67,8 @@ export async function readScans(source: Source, model: Model, signal?: AbortSign
     for (const [scan, words] of share(answer, groups[i])) {
       if (!words) silent.push(scan);
       const mark = `[${scan.at}]`;
-      const at = text.indexOf(mark);
-      text = at < 0 ? `${text}\n\n${mark}\n${words}` : `${text.slice(0, at + mark.length)}\n${words}${text.slice(at + mark.length)}`;
+      const hit = text.match(new RegExp(`^${literal(mark)}$`, "m"));
+      text = hit ? `${text.slice(0, hit.index! + mark.length)}\n${words}${text.slice(hit.index! + mark.length)}` : `${text}\n\n${mark}\n${words}`;
     }
   });
   return { ...source, scans: [], text: text.trim(), missed: silent.length ? [...source.missed, `${placesOf(silent)}은 사진에서 글을 읽어 내지 못했습니다.`] : source.missed };

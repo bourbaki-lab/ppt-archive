@@ -1,7 +1,11 @@
 /** Colour arithmetic in OKLab, where equal steps look equally big. */
 export type Lab = { L: number; a: number; b: number };
 
-export const rgbOf = (hex: string): [number, number, number] => [0, 2, 4].map((i) => parseInt(hex.replace("#", "").slice(i, i + 2), 16)) as [number, number, number];
+export const rgbOf = (hex: string): [number, number, number] => {
+  const h = hex.replace("#", "");
+  const full = h.length === 3 ? h[0] + h[0] + h[1] + h[1] + h[2] + h[2] : h;
+  return [0, 2, 4].map((i) => parseInt(full.slice(i, i + 2), 16)) as [number, number, number];
+};
 export const hexOf = (rgb: number[]) => "#" + rgb.map((v) => Math.round(Math.min(255, Math.max(0, v))).toString(16).padStart(2, "0")).join("");
 
 const linear = (v: number) => (v / 255 <= 0.04045 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4);
@@ -61,7 +65,7 @@ export function hslOf(rgb: number[]): [number, number, number] {
 }
 export function rgbFromHsl(h: number, s: number, l: number): [number, number, number] {
   const f = (n: number) => {
-    const q = (n + h * 12) % 12;
+    const q = (((n + h * 12) % 12) + 12) % 12;
     return 255 * (l - s * Math.min(l, 1 - l) * Math.max(-1, Math.min(q - 3, 9 - q, 1)));
   };
   return [f(0), f(8), f(4)];

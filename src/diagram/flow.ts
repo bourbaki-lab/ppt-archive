@@ -102,11 +102,14 @@ export function flow(b: Board, spec: { nodes: FlowNode[]; links: FlowLink[] }, d
   // A question is longer than the rest. In the first or last column its point needs room of its own.
   const rims = [0, depth - 1].map((column) => (nodes.some((n, i) => n.kind === "ask" && layer[i] === column) ? 1 : 0));
   const [tip, more] = [down ? size / 2 : 0, 0.07];
-  const lengthOf = Math.min(down ? size * 3.8 : 230 * grow, (along - least * (depth - 1) - tip * sum(rims)) / (depth + more * sum(rims)));
+  const maxStepGap = depth > 1 ? Math.max(4, (along - depth * 24 - tip * sum(rims)) / (depth - 1)) : 0;
+  const stepGap = Math.min(least, maxStepGap);
+  const lengthOf = Math.max(16, Math.min(down ? size * 3.8 : 230 * grow, (along - stepGap * (depth - 1) - tip * sum(rims)) / (depth + more * sum(rims))));
   const rim = lengthOf * more + tip;
-  const thick = Math.min(down ? 270 * grow : b.s.free ? Math.max(size * 3.4, Math.min(size * 6, lengthOf * 0.6)) : size * 4.2, (room - 20 * span) / (span * (asks && !down ? 1.2 : 1) + slim));
-  const pitch = span ? Math.min(thick + 74, (room - thick * slim) / span) : 0;
-  const gap = depth > 1 ? Math.min(least * 1.7, (along - lengthOf * depth - rim * sum(rims)) / (depth - 1)) : 0;
+  const safeRoom = Math.max(20, room);
+  const thick = Math.max(16, Math.min(down ? 270 * grow : b.s.free ? Math.max(size * 3.4, Math.min(size * 6, lengthOf * 0.6)) : size * 4.2, (safeRoom - 20 * span) / (span * (asks && !down ? 1.2 : 1) + slim)));
+  const pitch = span ? Math.max(thick + 4, Math.min(thick + 74, (Math.max(thick * slim, safeRoom) - thick * slim) / span)) : 0;
+  const gap = depth > 1 ? Math.max(0, Math.min(stepGap * 1.7, (along - lengthOf * depth - rim * sum(rims)) / (depth - 1))) : 0;
   const start = (along - lengthOf * depth - gap * (depth - 1) + rim * (rims[0] - rims[1])) / 2;
   const base = margin(lanes(false)) + (room - pitch * span - thick * slim) / 2 + (thick * slim) / 2;
 
@@ -114,7 +117,9 @@ export function flow(b: Board, spec: { nodes: FlowNode[]; links: FlowLink[] }, d
     const wide = n.kind === "ask" ? Math.min(gap * 0.36, lengthOf * 0.14) : 0;
     const tall = n.kind === "ask" && !down ? thick * slim : thick;
     const [p, q] = [start + layer[i] * (lengthOf + gap) + lengthOf / 2, base + (row[i] - low) * pitch];
-    const l = Math.min(lengthOf + wide + (n.kind === "ask" && down ? Math.min(gap * 0.3, size) : 0), 2 * Math.min(p, along - p));
+    const bound = 2 * Math.min(p, along - p);
+    const want = lengthOf + wide + (n.kind === "ask" && down ? Math.min(gap * 0.3, size) : 0);
+    const l = Math.max(1, bound > 1 ? Math.min(want, bound) : want);
     return down ? { x: q - tall / 2, y: p - l / 2, w: tall, h: l } : { x: p - l / 2, y: q - tall / 2, w: l, h: tall };
   });
   const ask = (i: number) => nodes[i].kind === "ask";

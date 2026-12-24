@@ -9,6 +9,7 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuItemVa
 
   private(set) var state = State.starting
   private(set) var server: Server?
+  private var retiring: [Server] = []
   private(set) var page: Page!
   let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 1280, height: 860), styleMask: [.titled, .closable, .miniaturizable, .resizable], backing: .buffered, defer: false)
   private(set) lazy var cover = Cover(frame: .zero)
@@ -98,8 +99,13 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuItemVa
 
   private func dismiss() {
     limit?.invalidate()
-    server?.stop(waiting: false)
-    server = nil
+    if let old = server {
+      server = nil
+      retiring.append(old)
+      old.stop(waiting: false) { [weak self] in
+        DispatchQueue.main.async { self?.retiring.removeAll { $0 === old } }
+      }
+    }
   }
 
   /// Files dropped on the icon in the Dock, or opened with 다음으로 열기.
@@ -132,6 +138,8 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuItemVa
   func applicationWillTerminate(_ notification: Notification) {
     window.orderOut(nil)
     server?.stop(waiting: true)
+    for old in retiring { old.stop(waiting: true) }
+    retiring.removeAll()
   }
 
   // MARK: 창

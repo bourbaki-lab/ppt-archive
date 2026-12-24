@@ -40,11 +40,18 @@ const HELP = `hanjang: HTML로 발표 자료를 만들고 파워포인트와 오
 --force: 이미 있는 파일을 덮어쓴다`;
 
 class Stop extends Error {}
-const { values: opt, positionals } = parseArgs({
-  args: process.argv.slice(2),
-  allowPositionals: true,
-  options: { fonts: { type: "string" }, colors: { type: "string" }, force: { type: "boolean" }, "under-parent": { type: "boolean" }, help: { type: "boolean", short: "h" } },
-});
+let opt: { fonts?: string; colors?: string; force?: boolean; "under-parent"?: boolean; help?: boolean } = {};
+let positionals: string[] = [];
+try {
+  ({ values: opt, positionals } = parseArgs({
+    args: process.argv.slice(2),
+    allowPositionals: true,
+    options: { fonts: { type: "string" }, colors: { type: "string" }, force: { type: "boolean" }, "under-parent": { type: "boolean" }, help: { type: "boolean", short: "h" } },
+  }));
+} catch {
+  console.error(`옵션을 잘못 적었습니다. 쓰는 법을 확인해 주세요.\n\n${HELP}`);
+  process.exit(1);
+}
 const [command, ...args] = positionals;
 // Not console.log: into a slow pipe it stops at 64 KB.
 const say = (...lines: string[]) => process.stdout.write(lines.join("\n") + "\n");
@@ -146,8 +153,9 @@ function show(name = "") {
 
 function colorsOf(name: string): Partial<Roles> & { primary: string } {
   if (name.startsWith("#")) {
-    const [primary, accent, alert] = name.split(",").map((s) => s.trim());
-    if (![primary, accent, alert].every((c) => c === undefined || /^#[0-9a-f]{6}$/i.test(c))) throw new Stop(`색은 #1a2b3c 꼴로 적어 주세요: ${name}`);
+    const parts = name.split(",").map((s) => s.trim());
+    if (parts.length > 3 || !parts.every((c) => /^#[0-9a-f]{6}$/i.test(c))) throw new Stop(`색은 #1a2b3c 꼴로 최대 세 개까지 적어 주세요: ${name}`);
+    const [primary, accent, alert] = parts;
     return { primary, ...(accent && { accent }), ...(alert && { alert }) };
   }
   const palette = lib.pick(lib.palettes(), name);
@@ -169,6 +177,7 @@ async function start() {
   }
   const design = lib.pick(lib.designs(), name);
   if (!design) throw new Stop(`'${name}'이라는 디자인이 없습니다. hanjang list`);
+  if (opt.colors) colorsOf(opt.colors);
   const source = await Bun.file(lib.deckOf(design.id)).text();
   await Bun.write(output(file), source.replace(/(<meta charset="[^"]+">)/, `$1\n<meta name="hanjang-design" content="${design.id}">`));
   if (opt.colors) await repaint(file, opt.colors, file);
@@ -285,6 +294,8 @@ async function html(file: string) {
 
 async function recolor(file: string) {
   if (!args[1]) throw new Stop("쓰는 법: hanjang recolor <덱.html> <색 조합|#주색> [새 덱.html]");
+  if (args[2] && !HTML.test(args[2])) throw new Stop(`새 덱은 .html 파일이어야 합니다: ${args[2]}`);
+  colorsOf(args[1]);
   const to = args[2] ? output(args[2]) : file;
   await repaint(file, args[1], to);
   say(`색을 바꿨습니다: ${to}`);
@@ -322,7 +333,7 @@ const commands: Record<string, () => unknown> = {
 };
 
 if (!command || opt.help) say(HELP);
-else if (!commands[command]) {
+else if (!Object.hasOwn(commands, command)) {
   console.error(`'${command}'이라는 명령은 없습니다.\n\n${HELP}`);
   process.exitCode = 1;
 } else

@@ -80,11 +80,12 @@ export function standsOn(spec: ChartSpec, frame: Frame, size: number): { sides: 
   const big = labelSize(spec, size);
   const slot = plot.w / (spec.categories?.length || 1);
   const lined = spec.series.map((s) => spec.type === "line" || (spec.type === "column" && !!s.line));
+  const reach = stack(spec);
   const at = (v: number, c: number): Point => [plot.x + slot * (c + 0.5), plot.y + plot.h * (1 - (v - value.min) / (value.max - value.min))];
   const strokes = spec.series.flatMap((s, i) =>
     s.values.flatMap((v, c) => {
       const next = s.values[c + 1];
-      return !lined[i] || v == null || next == null ? [] : [{ a: at(v, c), b: at(next, c + 1), air: (s.width ?? 3.5) / 2 + 2 }];
+      return !lined[i] || v == null || next == null ? [] : [{ a: at(reach[i][c]![1], c), b: at(reach[i][c + 1]![1], c + 1), air: (s.width ?? 3.5) / 2 + 2 }];
     }),
   );
   const crossed = (r: Rect) => strokes.reduce((n, { a, b, air }) => n + within(a, b, { x: r.x - air, y: r.y - air, w: r.w + air * 2, h: r.h + air * 2 }), 0);
@@ -94,8 +95,9 @@ export function standsOn(spec: ChartSpec, frame: Frame, size: number): { sides: 
     s.values.map((v, c): Side => {
       if (!lined[i] || v === null || !isLabelled(spec, i, c)) return "t";
       const w = roughWidth(shownAs(spec, s, v), big);
+      const plotted = reach[i][c]![1];
       const tries = (["t", "b", "l", "r"] as const).map((side) => {
-        const { x, y, anchor } = spotAt(side, at(v, c), dotAt(spec, i, c), big);
+        const { x, y, anchor } = spotAt(side, at(plotted, c), dotAt(spec, i, c), big);
         const box: Rect = { x: x - (anchor === "middle" ? w / 2 : anchor === "end" ? w : 0), y: y - big * CAPS, w, h: big * CAPS };
         const outside = side !== "t" && (box.x < plot.x || box.x + w > plot.x + plot.w || y > plot.y + plot.h - 2);
         return { side, box, cost: (outside ? 1e4 : 0) + (taken.some((r) => meet(r, box)) ? 1e3 : 0) + (bars.flat().some((b) => b && meet(b.bar, box)) ? 50 : 0) + crossed(box) };

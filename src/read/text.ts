@@ -1,6 +1,6 @@
 import { match, officeRow, pageRow, RAISED, STACK, standOf, WIDE, type Stands, type Voice } from "../habits.ts";
 import { css, type RGBA } from "./color.ts";
-import { all, escapeHtml, get, num, share, type El, type Maybe } from "./xml.ts";
+import { all, escapeHtml, get, num, on, rel, share, type El, type Maybe } from "./xml.ts";
 
 export type TextWorld = {
   /** `k` turns points into this deck's pixels */
@@ -75,19 +75,20 @@ export function renderText(src: TextSource, world: TextWorld): string {
       const props = [get(r, "rPr"), ...levels.map((l) => get(l, "defRPr"))].filter((e): e is El => !!e);
       const ra = (name: string) => props.find((e) => e.attr[name] !== undefined)?.attr[name];
       const rc = (name: string) => props.map((e) => get(e, name)).find(Boolean);
-      const faces = [world.face(rc("latin")?.attr.typeface, "latin"), world.face(rc("ea")?.attr.typeface, "ea")].filter(Boolean);
+      const faceOfScript = (name: string) => props.map((e) => get(e, name)?.attr.typeface).find((v) => v && v.length > 0);
+      const faces = [world.face(faceOfScript("latin"), "latin"), world.face(faceOfScript("ea"), "ea")].filter(Boolean);
       // Hangul follows the East Asian font, so its weight counts when the words are Korean.
       const cuts = faces.map(faceOf);
       const wide = WIDE.test(text);
       const lead = cuts[wide ? cuts.length - 1 : 0];
       const family = fontStack(cuts.flatMap((f) => f.families));
-      const bold = (ra("b") ?? (src.bold ? "1" : "0")) === "1";
+      const bold = on(ra("b") ?? (src.bold ? "1" : "0"));
       const raised = num(ra("baseline")) / 1000;
       const full = (num(ra("sz"), 1800) / 75) * shrink * k;
       const size = raised ? full * RAISED : full;
       const weight = bold ? Math.max(700, lead?.weight ?? 0) : (lead?.weight ?? 400);
       if (lead && (size > biggest.size || (size === biggest.size && wide && !biggest.wide))) biggest = { size, wide, voice: { family, weight, condensed: lead.condensed, own: lead.families, first: faces[0] } };
-      const linked = get(r, "rPr", "hlinkClick")?.attr["r:id"];
+      const linked = rel(get(r, "rPr", "hlinkClick"), "id");
       const url = linked ? world.link(linked) : null;
       const fill = props.map((e) => world.fillColor(e)).find(Boolean);
       const color = url && !world.fillColor(get(r, "rPr")) ? css(world.color({ name: "schemeClr", attr: { val: "hlink" }, kids: [], text: "" })!) : get(r, "rPr", "noFill") ? "transparent" : fill ? css(fill) : src.baseColor;
@@ -102,7 +103,7 @@ export function renderText(src: TextSource, world: TextWorld): string {
         `font-weight:${weight}`,
         lead?.condensed ? "font-stretch:condensed" : "",
         `color:${color}`,
-        ra("i") === "1" ? "font-style:italic" : "",
+        on(ra("i")) ? "font-style:italic" : "",
         spacing ? `letter-spacing:${round(spacing)}px` : "",
         marks ? `text-decoration:${marks}` : "",
         shade ? `text-shadow:${shade}` : "",
@@ -111,7 +112,10 @@ export function renderText(src: TextSource, world: TextWorld): string {
         raised ? `vertical-align:${round((full * raised) / 100)}px;line-height:0` : "",
         rc("highlight") ? `background:${css(world.color(rc("highlight")!.kids[0]) ?? { r: 255, g: 255, b: 0, a: 1 })}` : "",
       ].filter(Boolean).join(";");
-      const words = escapeHtml(text).replace(/ {2,}|^ | $/g, (s) => "&nbsp;".repeat(s.length - 1) + (s.length ? " " : "")).replace(/\t/g, "&emsp;");
+      const words = escapeHtml(text)
+        .replace(/ {2,}/g, (s) => "&nbsp;".repeat(s.length - 1) + " ")
+        .replace(/^ | $/g, "&nbsp;")
+        .replace(/\t/g, "&emsp;");
       return url ? `<a href="${escapeHtml(url)}" style="${style}">${words}</a>` : `<span style="${style}">${words}</span>`;
     });
     const html = mergeRuns(runs.join(""));
@@ -186,7 +190,7 @@ export function renderText(src: TextSource, world: TextWorld): string {
     pad.some(Boolean) ? `padding:${pad.map((v) => `${v}px`).join(" ")}` : "",
     anchor === "ctr" ? "justify-content:center" : anchor === "b" ? "justify-content:flex-end" : "",
     frame("wrap") === "none" ? "white-space:nowrap" : "",
-    frame("wrap") === "none" && frame("anchorCtr") === "1" ? "align-items:center" : "",
+    frame("wrap") === "none" && on(frame("anchorCtr")) ? "align-items:center" : "",
     vert === "eaVert" ? "writing-mode:vertical-rl" : vert === "wordArtVertRtl" ? "writing-mode:vertical-rl;text-orientation:upright" : vert === "wordArtVert" ? "writing-mode:vertical-lr;text-orientation:upright" : vert === "vert270" ? "writing-mode:vertical-rl;rotate:180deg" : vert !== "horz" ? "writing-mode:vertical-rl" : "",
   ].filter(Boolean).join(";");
   // A single-style title is a heading, so the outline of the deck survives.

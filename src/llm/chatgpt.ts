@@ -64,7 +64,7 @@ async function verify(token: string, client: string, nonce: string): Promise<{ s
 const page = (title: string, text: string, status = 200) =>
   new Response(
     `<!doctype html><html lang="ko"><meta charset="utf-8"><title>PPT 아카이브</title><style>body{font:17px/1.6 system-ui,sans-serif;max-width:28em;margin:20vh auto;padding:0 1em;color:#222}h1{font-size:1.4em}</style><h1>${title}</h1><p>${text}</p></html>`,
-    { status, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "referrer-policy": "no-referrer", "content-security-policy": "default-src 'none'; style-src 'unsafe-inline'" } },
+    { status, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "referrer-policy": "no-referrer", "content-security-policy": "default-src 'none'; style-src 'unsafe-inline'", connection: "close" } },
   );
 
 let underWay: ((why: Trouble) => void) | undefined;
@@ -81,7 +81,7 @@ export async function signIn({ another = false } = {}): Promise<{ open: string; 
   let settle!: (why?: Trouble) => void;
   const done = new Promise<void>((yes, no) => (settle = (why) => (why ? no(why) : yes())));
   done.catch(() => {}); // whoever asked may have stopped listening
-  let [sent, taken] = [false, false];
+  let [sent, taken, cancelled] = [false, false, false];
 
   const server = Bun.serve({
     hostname: "127.0.0.1",
@@ -94,7 +94,7 @@ export async function signIn({ another = false } = {}): Promise<{ open: string; 
       if (right && url.pathname === start) {
         if (sent) return page("이미 연 주소입니다", "PPT 아카이브에서 다시 로그인해 주세요.", 400);
         sent = true;
-        return new Response(null, { status: 302, headers: { location: ask.href, "cache-control": "no-store", "referrer-policy": "no-referrer" } });
+        return new Response(null, { status: 302, headers: { location: ask.href, "cache-control": "no-store", "referrer-policy": "no-referrer", connection: "close" } });
       }
       if (!right || url.pathname !== "/auth/callback") return page("없는 주소입니다", "PPT 아카이브로 돌아가 주세요.", 404);
       // not from the sign-in that is waited for: some other page may be trying its luck
@@ -102,7 +102,7 @@ export async function signIn({ another = false } = {}): Promise<{ open: string; 
       if (taken) return page("이미 처리했습니다", "이 창을 닫고 PPT 아카이브로 돌아가 주세요.", 400);
       taken = true;
       try {
-        await finish(url.searchParams, { host: mine.host, known, nonce, verifier, redirect: `http://${here}/auth/callback` });
+        await finish(url.searchParams, { host: mine.host, known, nonce, verifier, redirect: `http://${here}/auth/callback`, isCancelled: () => cancelled });
         close();
         void models(8000).then(() => settle(), () => settle()); // when they do not come, they are asked for again when they are needed
         return page("로그인했습니다", "이 창을 닫고 PPT 아카이브로 돌아가 주세요.");
@@ -118,7 +118,7 @@ export async function signIn({ another = false } = {}): Promise<{ open: string; 
     if (underWay === end) underWay = undefined;
     void server.stop(); // lets the last page go out
   };
-  const end = (why: Trouble) => (close(), settle(why));
+  const end = (why: Trouble) => ((cancelled = true), close(), settle(why));
   const timer = setTimeout(() => end(new Trouble("login", "5분 안에 로그인이 끝나지 않았습니다. 다시 시도해 주세요.")), places.signIn);
   underWay = end;
 
@@ -145,9 +145,9 @@ export async function signIn({ another = false } = {}): Promise<{ open: string; 
   return { open: `http://127.0.0.1:${server.port}${start}`, done };
 }
 
-type Started = { host: string; known?: ChatGpt; nonce: string; verifier: string; redirect: string };
+type Started = { host: string; known?: ChatGpt; nonce: string; verifier: string; redirect: string; isCancelled: () => boolean };
 
-async function finish(back: URLSearchParams, { host, known, nonce, verifier, redirect }: Started) {
+async function finish(back: URLSearchParams, { host, known, nonce, verifier, redirect, isCancelled }: Started) {
   const error = back.get("error");
   if (error === "access_denied") throw new Trouble("login", "ChatGPT 로그인을 취소했습니다. 쓰려면 다시 로그인해 주세요.");
   const code = back.get("code");
@@ -171,6 +171,10 @@ async function finish(back: URLSearchParams, { host, known, nonce, verifier, red
     await change((all) => void (all.chatgpt && (all.chatgpt.other = true)));
     void revoke(got.refresh_token, client);
     throw new Trouble("login", "전에 쓰던 것과 다른 ChatGPT 계정입니다. 이 계정으로 쓰려면 한 번 더 로그인해 주세요.");
+  }
+  if (isCancelled()) {
+    void revoke(got.refresh_token, client);
+    throw new Trouble("stopped", "로그인을 멈췄습니다.");
   }
   const fresh: ChatGpt = { host, client, sub: who.sub, email: who.email, access: got.access_token, refresh: got.refresh_token, id: got.id_token, until: Date.now() + (got.expires_in ?? 3600) * 1000, plan };
   let out: ChatGpt | undefined;
@@ -271,7 +275,7 @@ async function open<T>(work: (word: string) => Promise<T>, signal?: AbortSignal)
       return await work(word);
     } catch (e) {
       if (!(e instanceof Trouble && e.why === "login")) throw e;
-      if (again || !/^401 /.test(String((e.cause as Error)?.message))) {
+      if (again || !/^(401 |0 (invalid_user|invalid_api_key|token_expired))/.test(String((e.cause as Error)?.message))) {
         // not when it was signed out, or in anew, meanwhile
         await change((all) => void (all.chatgpt?.access === word && Object.assign(all.chatgpt, { bad: e.message, other: e.message === NOT_THIS })));
         throw e;

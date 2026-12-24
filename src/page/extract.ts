@@ -294,10 +294,11 @@ function drawBox(sheet: Sheet, el: HTMLElement | SVGSVGElement, cs: CSSStyleDecl
     else {
       const t = border?.w ?? 0;
       const whole = { x: rect.x + t, y: rect.y + t, w: rect.w - t * 2, h: rect.h - t * 2 };
+      if (whole.w <= 0 || whole.h <= 0) continue;
       const l = Math.max(whole.x, whole.x + s.x + s.spread);
       const top = Math.max(whole.y, whole.y + s.y + s.spread);
       const hole = { x: l, y: top, w: Math.min(whole.x + whole.w, whole.x + whole.w + s.x - s.spread) - l, h: Math.min(whole.y + whole.h, whole.y + whole.h + s.y - s.spread) - top };
-      const ring = [...rectPath(whole.x, whole.y, whole.w, whole.h, radii), ...rectPath(hole.x, hole.y, hole.w, hole.h, radii)];
+      const ring = hole.w > 0 && hole.h > 0 ? [...rectPath(whole.x, whole.y, whole.w, whole.h, radii), ...rectPath(hole.x, hole.y, hole.w, hole.h, radii)] : rectPath(whole.x, whole.y, whole.w, whole.h, radii);
       sheet.out.push({ k: "shape", name: "안쪽 그림자", geom: "path", ...sheet.placePath(c, ring), fill: { solid: s.c }, line: null });
     }
   }
@@ -349,14 +350,15 @@ function addImage(sheet: Sheet, el: HTMLImageElement): void {
   const c = sheet.chain(el);
   const clip = sheet.clip(el);
   addBox(sheet, el);
-  const kind = el.currentSrc.match(/^data:image\/([a-z+]+)/)?.[1] ?? el.currentSrc.split(/[?#]/)[0].split(".").pop()!.toLowerCase();
+  const kind = (el.currentSrc.match(/^data:image\/([a-z+]+)/i)?.[1] ?? el.currentSrc.split(/[?#]/)[0].split(".").pop()!).toLowerCase();
   if (!/^(png|jpe?g|gif)$/.test(kind) || sheet.bent(c)) return sheet.photo(el, "그림");
   // object-fit: where the picture lands inside its box, and how much of it is cut off.
-  const [px, py] = cs.objectPosition.split(" ").map((v) => (v.endsWith("%") ? parseFloat(v) / 100 : 0.5));
+  const [ox, oy] = cs.objectPosition.split(" ");
+  const pos = (v: string | undefined, avail: number) => (!v ? avail * 0.5 : v.endsWith("%") ? avail * (parseFloat(v) / 100) : v.endsWith("px") ? parseFloat(v) : avail * 0.5);
   const [kx, ky] = [whole.w / el.naturalWidth, whole.h / el.naturalHeight];
   const fit = { cover: Math.max(kx, ky), contain: Math.min(kx, ky), none: 1, "scale-down": Math.min(1, kx, ky) }[cs.objectFit];
   const drawn: Rect = fit ? { w: el.naturalWidth * fit, h: el.naturalHeight * fit, x: 0, y: 0 } : { ...whole };
-  if (fit) Object.assign(drawn, { x: whole.x + (whole.w - drawn.w) * px, y: whole.y + (whole.h - drawn.h) * py });
+  if (fit) Object.assign(drawn, { x: whole.x + pos(ox, whole.w - drawn.w), y: whole.y + pos(oy, whole.h - drawn.h) });
   const x = Math.max(whole.x, drawn.x);
   const y = Math.max(whole.y, drawn.y);
   let b: Rect = { x, y, w: Math.min(whole.x + whole.w, drawn.x + drawn.w) - x, h: Math.min(whole.y + whole.h, drawn.y + drawn.h) - y };

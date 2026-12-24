@@ -186,10 +186,14 @@ export function parseDiagram(json: string): DiagramSpec {
     }
     case "venn": {
       const names = items("sets", 2, 3).map((s) => s.name);
+      if (new Set(names).size !== names.length) fail("sets에 같은 이름이 겹쳤습니다.");
+      if (raw.overlaps !== undefined && !Array.isArray(raw.overlaps)) fail("overlaps는 목록이어야 합니다.");
       raw.overlaps = ((raw.overlaps as unknown[]) ?? []).map((v, i) => {
         const one = item(v, `overlaps ${i + 1}번째`, OVERLAP);
-        if (!Array.isArray(one.of) || one.of.length < 2) fail(`overlaps "${one.name}"의 of에는 겹치는 것들의 이름을 적습니다.`);
-        for (const n of one.of as unknown[]) if (!names.includes(n)) fail(`overlaps의 "${n}"는 sets에 없는 이름입니다.`);
+        const ofList = one.of;
+        if (!Array.isArray(ofList) || ofList.length < 2 || ofList.length > names.length) return fail(`overlaps "${one.name}"의 of에는 겹치는 것들의 이름을 적습니다.`);
+        if (new Set(ofList).size !== ofList.length) return fail(`overlaps "${one.name}"의 of에 같은 이름이 겹쳤습니다.`);
+        for (const n of ofList) if (!names.includes(n)) fail(`overlaps의 "${n}"는 sets에 없는 이름입니다.`);
         return one;
       });
       break;

@@ -19,35 +19,70 @@ function frame(html: string): string {
 /** Close a deck: what it holds now is all it will ever show. The scripts that turn its pages are let in by their fingerprints. */
 export function seal(html: string): string {
   const open = html.replace(SEAL, "");
-  const scripts = scriptsOf(open).map((text) => ` 'sha256-${createHash("sha256").update(text).digest("base64")}'`);
+  const { scripts: rawScripts, hasCharset } = inspectHead(open);
+  const scripts = rawScripts.map((text) => ` 'sha256-${createHash("sha256").update(text).digest("base64")}'`);
   const meta = `<meta http-equiv="Content-Security-Policy" content="${[...RULES, `script-src${scripts.join("") || " 'none'"}`].join("; ")}">`;
-  // It holds for what comes after it, so it stands as far up as it can.
-  const place = [/<meta charset=[^>]*>/i, /<head\b[^>]*>/i, /<html\b[^>]*>/i, /<!doctype[^>]*>/i].map((r) => open.match(r)).find(Boolean);
+  const tag = `\n${meta}${frame(open)}`;
+  // Place inside <head> via HTMLRewriter (after <meta charset> when present) so comments/attributes cannot trap the CSP.
+  let placed = false;
+  const rewritten = (
+    hasCharset
+      ? new HTMLRewriter().on("head meta[charset]", {
+          element(el) {
+            if (placed) return;
+            placed = true;
+            el.after(tag, { html: true });
+          },
+        })
+      : new HTMLRewriter().on("head", {
+          element(el) {
+            if (placed) return;
+            placed = true;
+            el.prepend(tag, { html: true });
+          },
+        })
+  ).transform(open);
+  if (placed) return rewritten;
+  const place = open.match(/^\s*<!doctype[^>]*>/i) ?? open.match(/<html\b[^>]*>/i);
   const at = place ? place.index! + place[0].length : 0;
-  return `${open.slice(0, at)}\n${meta}${frame(open)}${open.slice(at)}`;
+  return `${open.slice(0, at)}${tag}${open.slice(at)}`;
 }
 
-/** The scripts of the deck itself. One inside a slide was not put there by a design, so it gets no fingerprint. */
-function scriptsOf(html: string): string[] {
+/** The scripts of the deck itself. Anything inside .deck, a slide, or SVG/MathML gets no fingerprint. */
+function inspectHead(html: string): { scripts: string[]; hasCharset: boolean } {
   const found: string[] = [];
-  let slide = 0;
+  let hasCharset = false;
+  let blocked = 0;
+  const block = {
+    element(el: HTMLRewriterTypes.Element) {
+      if (el.selfClosing) return;
+      blocked++;
+      try {
+        el.onEndTag(() => {
+          blocked = Math.max(0, blocked - 1);
+        });
+      } catch {
+        blocked = Math.max(0, blocked - 1);
+      }
+    },
+  };
   new HTMLRewriter()
-    .on(".deck section", {
-      element(el) {
-        slide++;
-        el.onEndTag(() => void slide--);
+    .on("head meta[charset]", {
+      element() {
+        hasCharset = true;
       },
     })
+    .on(".deck, .deck section, svg, math", block)
     .on("script", {
       element(el) {
-        if (!slide && !el.hasAttribute("src")) found.push("");
+        if (!blocked && !el.hasAttribute("src")) found.push("");
         else found.push("\0");
       },
       text(t) {
-        found[found.length - 1] += t.text;
+        if (found.length) found[found.length - 1] += t.text;
       },
     })
     .transform(html);
   // A browser reads every line end as one letter, whatever the file has.
-  return found.filter((s) => !s.startsWith("\0")).map((s) => s.replace(/\r\n?/g, "\n"));
+  return { scripts: found.filter((s) => !s.startsWith("\0")).map((s) => s.replace(/\r\n?/g, "\n")), hasCharset };
 }

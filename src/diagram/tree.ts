@@ -166,19 +166,19 @@ export function fishbone(b: Board, spec: { effect: string; note?: string; causes
   const bone = mix(b.s.paper, b.s.main, 0.8);
   b.path(`M0 ${cy}H${skull.x}`, { edge: bone, width: b.s.line * 1.8 }, true);
 
-  const names = b.fit(causes, w - 40, b.s.size * 2.9);
-  const boxH = Math.max(...names.h) + b.s.size * 0.6;
-  const run = cy - boxH; // from the box down to the spine
+  const names = b.fit(causes, Math.max(20, w - 40), Math.max(12, Math.min(b.s.size * 2.9, cy - 12)));
+  const boxH = Math.min(Math.max(12, cy - 14), Math.max(...names.h) + b.s.size * 0.6);
+  const run = Math.max(1, cy - boxH); // from the box down to the spine
   const twigs = causes.flatMap((c) => c.kids);
   const most = Math.max(1, ...causes.map((c) => c.kids.length));
-  const step = (run - 12) / most;
-  const small = twigs.length ? b.fit(twigs, w - slant - 38, step - 5, b.s.size) : null;
+  const step = Math.max(1, (run - 12) / most);
+  const small = twigs.length ? b.fit(twigs, Math.max(20, w - slant - 38), Math.max(8, step - 5), b.s.size) : null;
   causes.forEach((c, i) => {
     const up = i % 2 === 0;
     const x = Math.floor(i / 2) * w + w - 8; // where the bone meets the spine
     const y = (v: number) => (up ? v : b.h - v);
     const skin = dress(b.s, c.on);
-    const bw = Math.min(w - 16, names.w[i] + 36);
+    const bw = Math.max(16, Math.min(w - 16, names.w[i] + 36));
     const box = { x: x - slant - bw / 2, y: up ? 0 : b.h - boxH, w: bw, h: boxH };
     if (box.x < 0) box.x = 0;
     const color = c.on ? b.s.point : bone;

@@ -22,7 +22,13 @@ export const readPdf: Reader = async (bytes, browser, signal) => {
     if (path === "/") return { type: "text/html", body: "<!DOCTYPE html><title>pdf</title>" };
     const [, from, to] = path.match(/^\/file\.pdf\/(\d+)-(\d+)$/) ?? [];
     if (to) return { type: "application/octet-stream", body: bytes.subarray(+from, Math.min(+to, +from + PIECE)) };
-    return PARTS.test(path) ? { type: path.endsWith("js") ? "text/javascript" : "application/octet-stream", body: readFileSync(join(HOME, path)) } : null;
+    if (!PARTS.test(path)) return null;
+    try {
+      const type = path.endsWith("js") ? "text/javascript" : path.endsWith("wasm") ? "application/wasm" : "application/octet-stream";
+      return { type, body: readFileSync(join(HOME, path)) };
+    } catch {
+      return null;
+    }
   }, { signal });
   try {
     await room.page.goto(room.home);
@@ -1535,6 +1541,7 @@ function numberEnds(rows: Row[], em: number): { a: number; b: number }[] {
 function columnEnds(rows: Row[]): number[] {
   const em = middle(rows.map((r) => r.s));
   const [x0, x1] = [Math.min(...rows.map((r) => r.x0)), Math.max(...rows.map((r) => r.x1))];
+  if (!(x1 > x0)) return [];
   const busy = new Array(Math.ceil(x1 - x0) + 2).fill(0);
   for (const r of rows) {
     const own = new Set<number>();

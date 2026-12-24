@@ -77,7 +77,7 @@ export function ask(key: string, model: Known, a: Ask) {
     url: `${places.gemini}/models/${encodeURIComponent(model.id)}:streamGenerateContent?alt=sse`,
     headers: () => headers(key),
     body: {
-      systemInstruction: { parts: [{ text: a.system }] },
+      ...(a.system ? { systemInstruction: { parts: [{ text: a.system }] } } : {}),
       contents: [
         {
           role: "user",
@@ -90,7 +90,7 @@ export function ask(key: string, model: Known, a: Ask) {
         thinkingConfig: /^gemini-2\./.test(model.id) ? { thinkingBudget: BUDGET[effort] } : { thinkingLevel: effort.toUpperCase() },
       },
     },
-    spare: [{ field: "generationConfig", hint: /thinking/i }],
+    spare: [{ field: "generationConfig.thinkingConfig", hint: /thinking/i }],
     signal: a.signal,
     onText: a.onText,
     take: (last = "") => (event, say) => {

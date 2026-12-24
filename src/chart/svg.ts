@@ -42,8 +42,8 @@ export function layoutChart(spec: ChartSpec, w: number, h: number, size: number,
   const given = share ? { min: 0, max: 1, step: 0.25, ...spec.axis } : spec.axis;
   // An axis that starts away from zero is fine for lines and dots, never for bars.
   const free = spec.type === "line" || spec.type === "scatter";
-  const lo = Math.min(...all);
-  const hi = Math.max(...all);
+  const lo = all.length ? Math.min(...all) : 0;
+  const hi = all.length ? Math.max(...all) : 1;
   const value =
     spec.type === "scatter" && given?.min === undefined && lo > 0 && lo > (hi - lo) * 0.8
       ? niceScale(lo, hi, { ...given, min: Math.floor(lo / 10 ** Math.floor(Math.log10(hi - lo || 1))) * 10 ** Math.floor(Math.log10(hi - lo || 1)) }, decimalsOf(format))
@@ -75,8 +75,8 @@ export function layoutChart(spec: ChartSpec, w: number, h: number, size: number,
     plot.h -= spec.type === "scatter" ? under : spec.xAxis?.hide ? size * 0.2 : line + size * 0.2;
     if (spec.type === "scatter") {
       const xs = spec.series.flatMap((s) => s.x ?? []);
-      const lowX = Math.min(...xs);
-      const highX = Math.max(...xs);
+      const lowX = xs.length ? Math.min(...xs) : 0;
+      const highX = xs.length ? Math.max(...xs) : 1;
       const unit = 10 ** Math.floor(Math.log10(highX - lowX || 1));
       x = niceScale(lowX, highX, { min: lowX > (highX - lowX) * 0.8 ? Math.floor(lowX / unit) * unit : undefined, ...spec.xAxis });
       plot.w -= size;
@@ -176,8 +176,10 @@ export function drawChart(spec: ChartSpec, w: number, h: number, style: ChartSty
       out.push(`<path d="${arc}" fill-rule="evenodd"${paint(c, spec.series[0].outline)}/>`);
       const m = (a + b) / 2;
       const r = hole ? (R + hole) / 2 : R * 0.66;
-      const label = asShare(spec) ? formatNumber(v / total, "0%") : formatNumber(v, format);
-      if (spec.labels !== false && v / total > 0.04)
+      const pieFmt = spec.series[0].format ?? (spec.format && spec.format !== "General" ? spec.format : "0%");
+      const label = asShare(spec) ? formatNumber(v / total, pieFmt) : formatNumber(v, format);
+      const showSlice = spec.labels === undefined && spec.series[0].labels === undefined ? true : isLabelled(spec, 0, i);
+      if (showSlice && v / total > 0.04)
         labels.push(() => text(cx + r * Math.cos(m), cy + r * Math.sin(m) + big * 0.35, label, "middle", number(spec.series[0].labelColor ?? readableOn(c, big))));
       a = b;
     });
@@ -274,11 +276,12 @@ export function drawChart(spec: ChartSpec, w: number, h: number, style: ChartSty
     if (spec.type === "area") continue;
     s.values.forEach((v, c) => {
       if (v === null) return;
+      const plotted = bars[i][c]![1];
       const own = seriesColor(spec, i, s.colors?.[c] ? c : undefined);
       const dot = dotAt(spec, i, c);
-      if (dot) out.push(`<circle cx="${f(mx(c))}" cy="${f(vy(v))}" r="${f(dot / 2)}"${paint(own)}/>`);
+      if (dot) out.push(`<circle cx="${f(mx(c))}" cy="${f(vy(plotted))}" r="${f(dot / 2)}"${paint(own)}/>`);
       if (!isLabelled(spec, i, c)) return;
-      const spot = spotAt(sides[i][c], [mx(c), vy(v)], dot, big);
+      const spot = spotAt(sides[i][c], [mx(c), vy(plotted)], dot, big);
       text(spot.x, spot.y, formatNumber(v, s.format ?? labels), spot.anchor, number(s.labelColor ?? own));
     });
   }

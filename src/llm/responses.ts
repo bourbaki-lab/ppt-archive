@@ -47,12 +47,12 @@ export function reader(service: string, mean: Mean = (c, m, s) => meaning(servic
         if (event.item?.phase === "commentary") remarks.add(event.output_index);
         break;
       case "response.output_text.delta":
-        if (!remarks.has(event.output_index)) (said = true), say(event.delta ?? "");
+        if (!remarks.has(event.output_index) && event.delta) (said = true), say(event.delta);
         break;
       case "response.completed":
         if (!said)
           for (const item of event.response?.output ?? [])
-            if (item.type === "message" && item.phase !== "commentary") for (const part of item.content ?? []) if (part.type === "output_text") (said = true), say(part.text);
+            if (item.type === "message" && item.phase !== "commentary") for (const part of item.content ?? []) if (part.type === "output_text" && part.text) (said = true), say(part.text);
         if (!said) throw new Trouble("other", words.refused(service));
         return true;
       case "response.incomplete":

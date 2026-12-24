@@ -12,9 +12,10 @@ function shared(circles: Circle[]): string {
   circles.forEach((p, i) => circles.slice(i + 1).forEach((q, k) => {
     const j = i + 1 + k;
     const d = Math.hypot(q.x - p.x, q.y - p.y);
+    if (d <= 0) return;
     const a = (p.r ** 2 - q.r ** 2 + d * d) / (2 * d);
     const h2 = p.r ** 2 - a * a;
-    if (h2 <= 0) return;
+    if (h2 <= 0 || !Number.isFinite(h2)) return;
     for (const s of [1, -1]) {
       const at: Point = [p.x + (a * (q.x - p.x)) / d + (s * Math.sqrt(h2) * (q.y - p.y)) / d, p.y + (a * (q.y - p.y)) / d - (s * Math.sqrt(h2) * (q.x - p.x)) / d];
       if (inside(at, [i, j])) corners.push({ at, of: [i, j] });
@@ -28,6 +29,7 @@ function shared(circles: Circle[]): string {
     const next = corners[(i + 1) % corners.length];
     // Between two corners runs the arc of a circle that both lie on, the one whose middle stays inside all the others.
     const both = c.of.filter((k) => next.of.includes(k));
+    if (!both.length) return;
     const arc = both.toSorted((p, q) => out(q) - out(p)).at(-1)!;
     function out(k: number): number {
       const o = circles[k];
@@ -71,7 +73,7 @@ export function venn(b: Board, spec: { sets: Item[]; overlaps?: (Item & { of: st
     return i === 0 ? { ...s, x: c.x, y: c.y - r * 0.42, w: r * 1.2, h: r * 0.72, ink: inkOn(ground(1), b.s) } : { ...s, x: c.x + (i === 1 ? -1 : 1) * r * 0.33, y: c.y + r * 0.28, w: r * 1.02, h: r * 0.72, ink: inkOn(ground(1), b.s) };
   });
   const common: Spot[] = (spec.overlaps ?? []).map((o) => {
-    const at = o.of.map((name) => sets.findIndex((s) => s.name === name));
+    const at = [...new Set(o.of.map((name) => sets.findIndex((s) => s.name === name)).filter((i) => i >= 0))];
     const parts = at.map((i) => circles[i]);
     let ink = inkOn(ground(at.length), b.s);
     if (o.on) {
@@ -80,10 +82,12 @@ export function venn(b: Board, spec: { sets: Item[]; overlaps?: (Item & { of: st
       if (d) b.path(d, { fill: lit.fill, edge: lit.edge ?? undefined });
       ink = lit.ink;
     }
-    if (at.length === 3) return { ...o, x: cx, y: cy, w: r * 0.6, h: r * 0.46, ink };
+    if (at.length >= 3) return { ...o, x: cx, y: cy, w: r * 0.6, h: r * 0.46, ink };
     if (!three) return { ...o, x: cx, y: cy, w: r * 0.64, h: r * 0.9, ink };
     // Right across from the circle that is not part of it.
-    const other = circles[[0, 1, 2].find((i) => !at.includes(i))!];
+    const otherIdx = [0, 1, 2].find((i) => !at.includes(i));
+    if (otherIdx === undefined) return { ...o, x: cx, y: cy, w: r * 0.6, h: r * 0.46, ink };
+    const other = circles[otherIdx];
     const [dx, dy] = [(cx - other.x) / reach, (cy - other.y) / reach];
     return { ...o, x: cx + dx * r * 0.73, y: cy + dy * r * 0.7, w: r * (Math.abs(dx) > 0.5 ? 0.56 : 0.68), h: r * 0.4, ink };
   });

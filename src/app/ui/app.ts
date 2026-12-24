@@ -268,7 +268,9 @@ async function begin(instead = false): Promise<void> {
   form.append("words", words);
   form.append("slides", String(count));
   if (anew) form.append("anew", "1");
-  form.append("link", chosen()!.id);
+  const active = chosen();
+  if (!active) throw new Error("연결된 LLM이 없습니다. 먼저 LLM을 골라 주세요.");
+  form.append("link", active.id);
   if (instead) form.append("instead", "1");
   try {
     void listen((await call<{ id: string }>("jobs", form)).id);
@@ -292,6 +294,7 @@ async function listen(id: string) {
       if (job) toast("이 작업은 끝났거나 다른 창에서 멈췄습니다. 처음 화면에서 다시 시작해 주세요.");
       return leave(), first();
     }
+    if (answer.status === 401) return gone();
     if (!answer.ok) throw new Error();
     const reader = answer.body!.pipeThrough(new TextDecoderStream()).getReader();
     let rest = "";
@@ -302,12 +305,18 @@ async function listen(id: string) {
       const lines = (rest + value).split("\n");
       rest = lines.pop()!;
       const last = lines.filter(Boolean).at(-1);
-      if (last) show(JSON.parse(last));
+      if (last) {
+        try {
+          show(JSON.parse(last));
+        } catch (err) {
+          console.error(err);
+        }
+      }
     }
     throw new Error();
   } catch {
     if (mine.signal.aborted) return;
-    if (++tries > 2) gone();
+    if (++tries > 2) return gone();
     setTimeout(() => !mine.signal.aborted && void listen(id), 1500);
   }
 }
@@ -492,8 +501,8 @@ const makeButton = (id: string, name: string, className = "go") => button("이�
 
 function toAll() {
   return everything().then(() => {
-    browsing = true;
     if (job?.phase !== "choosing") return;
+    browsing = true;
     choosing(job);
     scrollTo(0, depth);
   });

@@ -50,11 +50,14 @@ export function zip(files: Record<string, string | Uint8Array>): Buffer {
   return Buffer.concat([...local, directory, end]);
 }
 
-export function unzip(b: Buffer): Map<string, Buffer> {
+const MAX_UNPACKED = 2 * 1024 * 1024 * 1024; // 2 GiB cumulative decompression cap
+
+export function unzip(b: Buffer, maxTotal = MAX_UNPACKED): Map<string, Buffer> {
   const out = new Map<string, Buffer>();
+  const minEnd = Math.max(0, b.length - 22 - 65535);
   let end = b.length - 22;
-  while (end >= 0 && b.readUInt32LE(end) !== 0x06054b50) end--;
-  if (end < 0) {
+  while (end >= minEnd && !(b.readUInt32LE(end) === 0x06054b50 && b.readUInt16LE(end + 20) === b.length - (end + 22))) end--;
+  if (end < minEnd) {
     const locked = b.length > 8 && b.readUInt32BE(0) === 0xd0cf11e0;
     throw new Error(
       locked
@@ -62,18 +65,61 @@ export function unzip(b: Buffer): Map<string, Buffer> {
         : "PPTX 파일이 아닙니다(zip 구조를 찾지 못했습니다).",
     );
   }
+  let count = b.readUInt16LE(end + 10);
   let p = b.readUInt32LE(end + 16);
-  for (let i = b.readUInt16LE(end + 10); i > 0; i--) {
+  if ((count === 0xffff || p === 0xffffffff) && end >= 20 && b.readUInt32LE(end - 20) === 0x07064b50) {
+    const z64 = Number(b.readBigUInt64LE(end - 12));
+    if (z64 < 0 || z64 + 56 > b.length || b.readUInt32LE(z64) !== 0x06064b50) throw new Error("손상된 Zip64 파일입니다.");
+    count = Number(b.readBigUInt64LE(z64 + 32));
+    p = Number(b.readBigUInt64LE(z64 + 48));
+  }
+  if (!Number.isSafeInteger(count) || !Number.isSafeInteger(p) || count < 0 || p < 0 || p > b.length) throw new Error("손상된 zip 파일입니다.");
+
+  let total = 0;
+  for (let i = 0; i < count; i++) {
+    if (p + 46 > b.length || b.readUInt32LE(p) !== 0x02014b50) throw new Error("손상된 zip 목록입니다.");
+    const flags = b.readUInt16LE(p + 8);
+    if (flags & 1) throw new Error("암호가 걸린 파일입니다. 암호를 풀고 다시 저장해 주세요.");
     const method = b.readUInt16LE(p + 10);
-    const size = b.readUInt32LE(p + 20);
+    if (method !== 0 && method !== 8) throw new Error("지원하지 않는 압축 방식의 파일입니다.");
+    let size = b.readUInt32LE(p + 20);
+    let rawSize = b.readUInt32LE(p + 24);
     const nameLength = b.readUInt16LE(p + 28);
     const extra = b.readUInt16LE(p + 30);
     const comment = b.readUInt16LE(p + 32);
-    const at = b.readUInt32LE(p + 42);
+    let at = b.readUInt32LE(p + 42);
+    if (p + 46 + nameLength + extra + comment > b.length) throw new Error("손상된 zip 항목입니다.");
     const name = b.toString("utf8", p + 46, p + 46 + nameLength);
+    if (rawSize === 0xffffffff || size === 0xffffffff || at === 0xffffffff) {
+      let ex = p + 46 + nameLength;
+      const exEnd = ex + extra;
+      while (ex + 4 <= exEnd) {
+        const id = b.readUInt16LE(ex);
+        const len = b.readUInt16LE(ex + 2);
+        ex += 4;
+        if (id === 0x0001 && ex + len <= exEnd) {
+          let q = ex;
+          if (rawSize === 0xffffffff && q + 8 <= ex + len) (rawSize = Number(b.readBigUInt64LE(q))), (q += 8);
+          if (size === 0xffffffff && q + 8 <= ex + len) (size = Number(b.readBigUInt64LE(q))), (q += 8);
+          if (at === 0xffffffff && q + 8 <= ex + len) (at = Number(b.readBigUInt64LE(q))), (q += 8);
+          break;
+        }
+        ex += len;
+      }
+    }
+    if (!Number.isSafeInteger(rawSize) || !Number.isSafeInteger(size) || !Number.isSafeInteger(at) || rawSize < 0 || size < 0 || at < 0) throw new Error("손상된 zip 크기 정보입니다.");
+    if (rawSize > maxTotal || total + rawSize > maxTotal) throw new Error("압축을 푼 크기가 너무 큰 파일입니다.");
+    if (at + 30 > b.length || b.readUInt32LE(at) !== 0x04034b50) throw new Error("손상된 zip 항목 헤더입니다.");
     const start = at + 30 + b.readUInt16LE(at + 26) + b.readUInt16LE(at + 28);
+    if (start < 0 || start + size > b.length) throw new Error("손상된 zip 데이터입니다.");
     const data = b.subarray(start, start + size);
-    if (!name.endsWith("/")) out.set(name, method ? inflateRawSync(data, { maxOutputLength: Math.max(1, b.readUInt32LE(p + 24)) }) : Buffer.from(data));
+    if (!name.endsWith("/")) {
+      const cap = Math.min(maxTotal - total, Math.max(1, rawSize));
+      const unpacked = method ? inflateRawSync(data, { maxOutputLength: cap }) : Buffer.from(data);
+      total += unpacked.length;
+      if (total > maxTotal) throw new Error("압축을 푼 크기가 너무 큰 파일입니다.");
+      out.set(name, unpacked);
+    }
     p += 46 + nameLength + extra + comment;
   }
   return out;

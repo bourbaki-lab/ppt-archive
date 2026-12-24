@@ -20,7 +20,8 @@ export type Report = {
 
 /** The words a design came with, so that a deck made from it can be searched for leftovers. */
 export function sampleWords(html: string): Set<string> {
-  const body = html.slice(html.indexOf("<body")).replace(/<(script|style|svg)\b[\s\S]*?<\/\1>/g, " ");
+  const at = html.search(/<body\b/i);
+  const body = (at >= 0 ? html.slice(at) : html).replace(/<(script|style|svg)\b[\s\S]*?<\/\1>/gi, " ");
   return new Set(body.split(/<[^>]*>/).map(tidy).filter((s) => s.length >= 7 && /[가-힣a-z]{2}/i.test(s)));
 }
 const tidy = (s: string) => s.replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/\s+/g, " ").trim();

@@ -106,9 +106,10 @@ function digitsOf({ tokens: written, when }: Section) {
   const dot = tokens.findIndex((t) => t.k === "dot");
   const after = dot < 0 ? [] : tokens.slice(dot).filter((t) => t.k === "digit");
   const front = tokens.slice(first, dot < 0 ? last + 1 : dot);
+  const intLast = dot < 0 ? last : first + front.findLastIndex((t) => t.k === "digit" || t.k === "general");
   const shares = tokens.filter((t) => t.k === "share").length;
-  const thousands = tokens.filter((t, i) => t.k === "comma" && i > last).length;
-  const look: Look = { pre: words(0, first).trimStart(), post: words(last + 1, tokens.length).trimEnd(), scale: 100 ** shares / 1000 ** thousands, digits: after.length, comma: front.some((t) => t.k === "comma") };
+  const thousands = tokens.filter((t, i) => t.k === "comma" && ((dot >= 0 && i > intLast && i < dot) || i > last)).length;
+  const look: Look = { pre: words(0, first).trimStart(), post: words(last + 1, tokens.length).trimEnd(), scale: 100 ** shares / 1000 ** thousands, digits: after.length, comma: tokens.slice(first, Math.max(first, intLast)).some((t) => t.k === "comma") };
   return {
     when,
     words: null,
@@ -161,7 +162,8 @@ function makeShape(code: string): Shape {
   // With a form of its own for minus, an arrow only repeats the sign. A model may read ▲ either way, so the sign says it.
   const look = signed ? { ...parts[0].look, pre: parts[0].look.pre.replace(ARROWS, ""), post: parts[0].look.post.replace(ARROWS, "") } : parts[0].look;
   const text = (n: number): string => {
-    const p = ruled ? (parts.find((q) => (q.when ? q.when(n) : true)) ?? parts[0]) : signed && n < 0 ? parts[1] : n === 0 && parts[2] ? parts[2] : parts[0];
+    const p = ruled ? parts.find((q) => (q.when ? q.when(n) : true)) : signed && n < 0 ? parts[1] : n === 0 && parts[2] ? parts[2] : parts[0];
+    if (!p) return plainNumber(n);
     if (p.words !== null) return /[^\s\-–—]/.test(p.words) ? p.words : plainNumber(n);
     if (p.mask) return masked(p.tokens, n);
     if (p.zeros > 1 && !p.look.comma && !p.look.digits) return (n < 0 ? "-" : "") + p.look.pre + plainNumber(Math.abs(n)).padStart(p.zeros, "0") + p.look.post;
@@ -169,8 +171,8 @@ function makeShape(code: string): Shape {
     const [pre, post] = [side(p.look.pre), side(p.look.post)];
     const v = clean(n * p.look.scale);
     const have = places(v);
-    // A number someone typed is told in full; an endless one as Excel shows it.
-    const digits = have <= p.look.digits + 4 ? Math.max(p.least, have) : p.look.digits;
+    // A number someone typed is told in full; a thousands-scaled or endless one as Excel shows it.
+    const digits = p.look.scale < 1 ? p.look.digits : have <= p.look.digits + 4 ? Math.max(p.least, have) : p.look.digits;
     const lost = v !== 0 && Math.abs(v) < 0.5 * 10 ** -digits;
     if (p.general || lost) return (n < 0 ? "-" : "") + pre + plainNumber(Math.abs(v)) + post;
     return wear(v, { ...p.look, pre, post }, digits);
@@ -258,7 +260,16 @@ function newChartOf(space: El): ChartTold {
     const values = points(lvl);
     const shape = shapeOf(lvl?.attr.formatCode || "General");
     const length = Math.max(num(lvl?.attr.ptCount), values.size);
-    return Array.from({ length }, (_, i): Cell[] => [word(labels.map((l) => l.get(i)).filter(Boolean).join(" ")), values.has(i) ? { as: shape.as, n: +values.get(i)!, shape } : BLANK]);
+    return Array.from({ length }, (_, i): Cell[] => {
+      const raw = values.get(i);
+      const n = raw !== undefined && raw !== "" ? +raw : NaN;
+      const cell: Cell = !Number.isFinite(n)
+        ? raw ? word(raw) : BLANK
+        : shape.as === "date"
+          ? { as: "date", n: n > 60 ? n - 25569 : n - 25568, shape }
+          : { as: shape.as, n, shape };
+      return [word(labels.map((l) => l.get(i)).filter(Boolean).join(" ")), cell];
+    });
   });
   const rows = tables.length > 1 ? tables.flatMap((t, i) => t.map((r) => [word(names[i]), ...r])) : (tables[0] ?? []);
   return { title: wordsIn(get(chart, "title")), kind, series: names, table: told(tables.length > 1 ? ["계열", "항목", "값"] : ["항목", names[0] ?? "값"], rows) };
@@ -384,11 +395,12 @@ async function readSheet(xml: string, book: Book, pace: Pace): Promise<Sheet> {
 }
 const range = (from: number, to: number) => Array.from({ length: Math.max(0, to - from + 1) }, (_, i) => from + i);
 
-const VALUE = /<(?:\w+:)?v(?:\s[^>]*)?>([\s\S]*?)<\/(?:\w+:)?v>/;
+const VALUE = /<(?:\w+:)?v(?:\s[^>]*)?(?:\/>|>([\s\S]*?)<\/(?:\w+:)?v>)/;
 function readCell(attrs: string, inner: string, book: Book): Cell | "unsaved" | null {
   const type = attrs.match(/\bt=["'](\w+)/)?.[1] ?? "n";
   const style = +(attrs.match(/\bs=["'](\d+)/)?.[1] ?? 0);
-  const raw = inner.match(VALUE)?.[1];
+  const vm = inner.match(VALUE);
+  const raw = vm ? (vm[1] ?? "") : undefined;
   const words = (s: string): Cell | null => (s.trim() ? { as: "text", text: (book.frames[style] ?? String)(s.trim()) } : null);
   if (type === "inlineStr") return words(unescaped(plain(parseXml(`<x>${inner}</x>`))));
   if (raw === undefined || (raw === "" && type !== "str")) return /<(?:\w+:)?f[\s>/]/.test(inner) ? "unsaved" : null;
@@ -397,8 +409,15 @@ function readCell(attrs: string, inner: string, book: Book): Cell | "unsaved" | 
   if (type === "b") return { as: "bool", text: raw === "1" || raw === "true" ? "TRUE" : "FALSE" };
   if (type === "e") return { as: "error", text: raw };
   if (type === "d") {
-    const t = Date.parse(/[zZ]$|[+-]\d\d:\d\d$/.test(raw) || !raw.includes("T") ? raw : raw + "Z");
-    return Number.isFinite(t) ? { as: "date", n: t / 864e5, shape: shapeOf(raw.includes("T") && !/T00:00(:00)?/.test(raw) ? "yyyy-mm-dd h:mm" : "yyyy-mm-dd") } : words(raw);
+    const iso = raw.match(/^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2})(?::(\d{2}))?)?/);
+    if (iso) {
+      const [, y, mo, d, hh, mm, ss] = iso;
+      const hasTime = hh !== undefined && (+hh > 0 || +mm > 0 || +(ss ?? 0) > 0);
+      const t = Date.UTC(+y, +mo - 1, +d, +(hh ?? 0), +(mm ?? 0), +(ss ?? 0));
+      return { as: "date", n: t / 864e5, shape: shapeOf(hasTime ? (+(ss ?? 0) ? "yyyy-mm-dd h:mm:ss" : "yyyy-mm-dd h:mm") : "yyyy-mm-dd") };
+    }
+    const t = Date.parse(raw);
+    return Number.isFinite(t) ? { as: "date", n: t / 864e5, shape: shapeOf(raw.includes("T") ? "yyyy-mm-dd h:mm" : "yyyy-mm-dd") } : words(raw);
   }
   const n = +raw;
   if (!Number.isFinite(n)) return words(raw);

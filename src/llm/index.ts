@@ -63,7 +63,7 @@ async function answering(): Promise<State> {
   if (!mine) return { state: "off", note: "Ollama나 LM Studio처럼 직접 켠 서버의 주소를 넣으면 쓸 수 있습니다.", models: [] };
   const own = mine.key ? `, 키 끝 ${mine.key.slice(-4)}` : "";
   try {
-    const models = await custom.models(mine.address, mine.key, 1200);
+    const models = await custom.models(mine.address, mine.key, 4000);
     if (models.length && JSON.stringify(models) !== JSON.stringify(mine.models)) await change((all) => void (all.custom?.address === mine.address && (all.custom.models = models)));
     const all = models.length ? models : mine.models;
     const first = all.filter((m) => m.id === mine.model);
@@ -108,7 +108,12 @@ const again = () => void (now = undefined);
 
 /** People paste keys with quotes, line breaks and the word before them, or a whole line out of a settings file. */
 function key(id: LinkId, given?: string): string {
-  const text = (given ?? "").replace(/[\s\u200B-\u200D\u2060\uFEFF]/g, "").replace(/^["'“‘]?[a-z_$][\w:$]*=(?=["'“‘]?[\w.+/-]{16,}=*["'”’;,]*$)|[;,]+$/gi, "").replace(/^Bearer/i, "").replace(/^["'“”‘’]+|["'“”‘’]+$/g, "");
+  const text = (given ?? "")
+    .replace(/[\s\u200B-\u200D\u2060\uFEFF]/g, "")
+    .replace(/^["'“‘]?[a-z_$][\w:$]*=(?=["'“‘]?[\w.+/-]{16,}=*["'”’;,]*$)|[;,]+$/gi, "")
+    .replace(/^["'“”‘’]+|["'“”‘’]+$/g, "")
+    .replace(/^(?:Authorization:)?Bearer/i, "")
+    .replace(/^["'“”‘’]+|["'“”‘’]+$/g, "");
   if (!text) throw new Trouble("login", "키가 비어 있습니다. 키를 붙여 넣어 주세요.");
   if (!/^[\x21-\x7e]+$/.test(text)) throw new Trouble("login", "키에 들어갈 수 없는 글자가 있습니다. 키만 다시 복사해 붙여 넣어 주세요.");
   // a key put in the wrong box must not be shown to another company
@@ -201,6 +206,7 @@ export async function modelFor(c?: Choice): Promise<Model> {
     picked = choice();
   }
   if (!picked) throw new Trouble("login", "연결된 모델이 없습니다. 설정에서 쓰고 있는 AI를 먼저 연결해 주세요.");
+  if (!ALL.includes(picked.link)) throw new Trouble("other", "모르는 연결입니다. 목록에서 골라 주세요.");
   const { link: id, model: wanted } = picked;
   if (id === "codex") return codex.model(wanted);
   if (id === "claude-code") return claude.model(wanted, again);

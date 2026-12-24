@@ -230,9 +230,11 @@ export const PAGE = "\u0001";
 /** "대외비 - 3 / 12쪽 -" is "대외비": a file has no pages to number until it is printed. */
 export function unpaged(s: string): string {
   if (!s.includes(PAGE)) return s;
-  const word = "(?<![\\p{L}\\p{N}])(?:pages?|pg|p|of|쪽|페이지|면|총|전체|중|제|의)(?![\\p{L}\\p{N}])\\.?";
-  const near = `(?:쪽|페이지|면|/|(?:${word})|[\\s|·~–—―-])*`;
-  return s.replace(/(\s)\s+/g, "$1").replace(new RegExp(`(?:${word}|[\\s|·~–—―([<-])*${PAGE}(?:${near}${PAGE})*(?:\\s*(?:pages?|쪽|페이지|면)(?![\\p{L}\\p{N}]))?[\\s|·~–—―)\\]>.-]*`, "giu"), " ").replace(/ {2,}/g, " ").replace(/^[\s,]+|[\s,]+$|^[^\p{L}\p{N}]+$/gu, "");
+  const kw = "(?:pages?|pg|p|of|총|전체|중|제|의)(?![\\p{L}\\p{N}])\\.?";
+  const unit = "(?:쪽|페이지|면)";
+  const word = `(?<![\\p{L}\\p{N}])(?:${kw}|${unit}(?![\\p{L}\\p{N}])\\.?)`;
+  const near = `(?:[\\s|·~–—―/-]+|${unit}|(?<![\\p{L}\\p{N}])${kw})*`;
+  return s.replace(/(\s)\s+/g, "$1").replace(new RegExp(`(?:${word}|[\\s|·~–—―([<-]+)*${PAGE}(?:${near}${PAGE})*(?:\\s*(?:pages?|쪽|페이지|면)(?![\\p{L}\\p{N}]))?[\\s|·~–—―)\\]>.-]*`, "giu"), " ").replace(/ {2,}/g, " ").replace(/^[\s,]+|[\s,]+$|^[^\p{L}\p{N}]+$/gu, "");
 }
 
 // ---- cells -----------------------------------------------------------------------------------
@@ -267,8 +269,13 @@ export function places(v: number): number {
 
 /** Rounds the number people see: 1.005 is 1.01, although the computer keeps a little less than 1.005. */
 function rounded(v: number, digits: number): number {
-  const s = String(clean(Math.abs(v)));
-  return s.includes("e") ? Math.abs(v) : +(Math.round(+`${s}e${digits}`) + `e-${digits}`);
+  const abs = Math.abs(v);
+  const s = String(clean(abs));
+  if (s.includes("e")) return abs;
+  const scaled = +`${s}e${digits}`;
+  if (!Number.isFinite(scaled) || Math.abs(scaled) >= 1e20) return abs;
+  const out = +(Math.round(scaled) + `e-${digits}`);
+  return Number.isFinite(out) ? out : abs;
 }
 /** The number in its look, with this many decimals. */
 export function wear(v: number, look: Look, digits: number, comma = look.comma): string {
@@ -803,7 +810,7 @@ class Digest {
 /** What a column holds and what may be done with it. */
 function columnOf(name: string, i: number, cells: Cell[]): Column {
   // What is crossed out no longer counts: of "~~12,000~~ 9,900" the second number holds.
-  const standing = (t: string): Cell => (t.includes("~~") ? cellOf(t.replace(/~~[^~]*~~/g, " ").trim() || "~~") : cellOf(t));
+  const standing = (t: string): Cell => (t.includes("~~") ? cellOf(t.replace(/~{3,}/g, "~~").replace(/~~(?:(?!~~).)*?~~/g, " ").trim() || "~~") : cellOf(t));
   const read = cells.map((c) => (c.as === "text" ? standing(textOf(c)) : c));
   const filled = read.filter((c) => c.as !== "blank").length;
   const column = (use: Column["use"], kind: (c: Cell) => boolean = () => false, extra: Partial<Column> = {}): Column => {
@@ -841,10 +848,15 @@ function columnOf(name: string, i: number, cells: Cell[]): Column {
   const numbered = whole && plain && kinds.size === values.length && Math.min(...lengths(values)) >= 6 && new Set(lengths(values)).size === 1 && values.filter((v) => v % 10 === 0).length < values.length / 2;
   if (counted || numbered) return column("names");
 
-  // "5만원" and "5,000원" do not add up, nor do "5만원" and "5,000". A number of Excel is what it is, whatever unit it is shown with.
+  // "5만원" and "5,000원" do not add up, nor do "5만원" and "5,000". A number of Excel is what it is, except distinct currencies or %.
   const told = read.filter((c) => amount(c) && c.n);
-  const byHand = told.some((c) => c.text !== undefined);
-  const units = byHand ? [...new Set(told.map((c) => (c.text !== undefined ? unitOf(c.shape!.look) : c.as === "percent" ? "%" : "")))] : [];
+  const unitKey = (c: Cell) => {
+    if (c.text !== undefined) return unitOf(c.shape!.look);
+    if (c.as === "percent") return "%";
+    const u = unitOf(c.shape?.look ?? PLAIN);
+    return /^(?:원|₩|\$|€|¥|£|%|USD|KRW|EUR|JPY|GBP)$/.test(u) ? u : "";
+  };
+  const units = [...new Set(told.map(unitKey))];
   if (units.filter(Boolean).length > 1 || (units.length > 1 && units.some((u) => /^[십백천만억조%]/.test(u)))) return column("unsure", undefined, { units });
 
   const digits = Math.max(...firsts(values.map(places)));

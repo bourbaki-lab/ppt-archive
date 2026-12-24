@@ -45,7 +45,9 @@ function advance(font: string, bold: boolean, letter: string): number {
   let table = tables.get(list);
   if (!table) tables.set(list, (table = list.split(" ").map((n) => +n / 1000)));
   const code = letter.charCodeAt(0);
-  return table[code >= 32 && code < 127 ? code - 32 : 95 + MARKS.indexOf(letter)] ?? 0.55;
+  const mark = code >= 32 && code < 127 ? -1 : MARKS.indexOf(letter);
+  const idx = code >= 32 && code < 127 ? code - 32 : mark >= 0 ? 95 + mark : -1;
+  return (idx >= 0 ? table[idx] : undefined) ?? 0.55;
 }
 
 type Faces = { latin: string; ea: string; size: number; bold: boolean };
@@ -85,8 +87,10 @@ export function shareRun(r: Run): Run {
 export function shareFonts(slides: Slide[]): Slide[] {
   const para = (p: Paragraph): Paragraph => {
     const lines = p.lines.map((l) => l.map(shareRun));
-    const at = p.lines.flat().indexOf(biggest(p.lines));
-    const [was, is] = [p.lines.flat()[at], lines.flat()[at]];
+    const flatOld = p.lines.flat();
+    if (!flatOld.length) return { ...p, lines };
+    const at = flatOld.indexOf(biggest(p.lines));
+    const [was, is] = [flatOld[at], lines.flat()[at]];
     const script = WIDE.test(is.t) ? "ea" : "latin";
     const stand = was[script] !== is[script] ? standOf(is[script]) : null;
     return { ...p, lines, ...(p.seat && stand && { seat: { level: p.seat.level, foot: stand.foot, mid: script === "ea" ? stand.hangul : stand.latin } }) };

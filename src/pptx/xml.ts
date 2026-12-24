@@ -1,7 +1,7 @@
 /** Slide pixels -> EMU, PowerPoint's unit (9,525 per pixel). */
-export const emu = (px: number) => Math.round(px * 9525);
+export const emu = (px: number) => (Number.isFinite(px) ? Math.round(px * 9525) : 0);
 /** A number where the format sets bounds. Beyond them PowerPoint says the file is damaged. */
-export const within = (lo: number, hi: number, n: number) => Math.min(hi, Math.max(lo, Math.round(n) || 0));
+export const within = (lo: number, hi: number, n: number) => Math.min(hi, Math.max(lo, Number.isFinite(n) ? Math.round(n) : 0));
 export const esc = (s: string) =>
   s.toWellFormed().replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/g, "");
 

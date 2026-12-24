@@ -141,15 +141,23 @@ const TAG = /<[a-z](?:"[^"]*"|'[^']*'|[^"'>])*>/gi;
 const PAINT = /(\s(?:style|fill|stroke|color|(?:stop|flood|lighting)-color)\s*=\s*)("[^"]*"|'[^']*')/gi;
 const DRAWN = /(\sdata-(?:chart|diagram)\s*=\s*)("[^"]*"|'[^']*')/gi;
 
+const DATA_COLOR = /("(?:color|labelColor|main|point|bg|paper|ink|accent\d?|alert|surface)"\s*:\s*"[^"]*"|"colors"\s*:\s*\[[^\]]*\])/gi;
+
 /** Every colour written in the source. Scripts, the page counter, the desk around the slides and all words are left alone. */
 export function eachColor(html: string, change: (hex: string) => string): string {
   const one = (hex: string) => change("#" + (hex.length === 3 ? [...hex].map((c) => c + c).join("") : hex).toLowerCase());
   const codes = (part: string) =>
     part
       .replace(HEX, (all, hex: string, where: number, text: string) => (/url\(["']?$/.test(text.slice(Math.max(0, where - 5), where)) ? all : one(hex)))
-      .replace(RGB, (all, r, g, b) => all.replace(/\d+[\s,]+\d+[\s,]+\d+/, rgbOf(change(hexOf([+r, +g, +b]))).join(",")));
-  const swap = (part: string) => codes(part).replace(/(^["']|=["']|[:,\s])(white|black)(?=[\s;,)"'}!])/g, (_, before: string, name: string) => before + change(name === "white" ? "#ffffff" : "#000000"));
-  const tag = (all: string) => all.replace(PAINT, (_, name: string, value: string) => name + swap(value)).replace(DRAWN, (_, name: string, value: string) => name + codes(value));
+      .replace(RGB, (all, r, g, b) => {
+        const sep = all.includes(",") ? "," : " ";
+        return all.replace(/\d+[\s,]+\d+[\s,]+\d+/, rgbOf(change(hexOf([+r, +g, +b]))).join(sep));
+      });
+  const swap = (part: string) => codes(part).replace(/(^["']|=["']|[:,\s])(white|black)(?=[\s;,)"'}!]|$)/gi, (_, before: string, name: string) => before + change(name.toLowerCase() === "white" ? "#ffffff" : "#000000"));
+  const tag = (all: string) =>
+    all
+      .replace(PAINT, (_, name: string, value: string) => name + swap(value))
+      .replace(DRAWN, (_, name: string, value: string) => name + value.replace(DATA_COLOR, (seg) => codes(seg)));
   const rule = (all: string, selector: string, body: string) => {
     if (/\.hud\b/.test(selector)) return all;
     // text[fill="#fff"] has to follow the attribute it looks for; an id such as #abc is no colour.
@@ -158,8 +166,8 @@ export function eachColor(html: string, change: (hex: string) => string): string
     return `${name}{${body.replace(/[^;]+/g, (line) => (/^\s*background/.test(line) ? line : swap(line)))}}`;
   };
   return html
-    .split(/(<script\b[\s\S]*?<\/script>|<style\b[\s\S]*?<\/style>)/)
-    .map((part) => (part.startsWith("<script") ? part : part.startsWith("<style") ? part.replace(/([^{}]*)\{([^{}]*)\}/g, rule) : part.replace(TAG, tag)))
+    .split(/(<script\b[\s\S]*?<\/script>|<style\b[\s\S]*?<\/style>)/i)
+    .map((part) => (/^<script\b/i.test(part) ? part : /^<style\b/i.test(part) ? part.replace(/([^{}]*)\{([^{}]*)\}/g, rule) : part.replace(TAG, tag)))
     .join("");
 }
 
@@ -211,7 +219,10 @@ export async function recolorDeck(browser: Browser, file: string, colors: Partia
 export function recolor(source: string, slides: Audit[], from: Roles, weight: Map<string, number>, to: Roles): { html: string; main: string | null; map: Map<string, string> } {
   const written = new Set<string>();
   eachColor(source, (hex) => (written.add(hex), hex));
-  const place = (hex: string, r: Roles) => (labOf(hex).L - labOf(r.bg).L) / (labOf(r.ink).L - labOf(r.bg).L);
+  const place = (hex: string, r: Roles) => {
+    const span = labOf(r.ink).L - labOf(r.bg).L;
+    return Math.abs(span) < 1e-4 ? 0.5 : (labOf(hex).L - labOf(r.bg).L) / span;
+  };
   const nearest = (hex: string) => JOBS.filter((k) => from[k]).sort((a, b) => hueGap(labOf(from[a]!), labOf(hex)) - hueGap(labOf(from[b]!), labOf(hex)))[0];
   const stands: Roles = { ...from };
   const goal: Roles = { ...to };

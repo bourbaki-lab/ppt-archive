@@ -219,6 +219,6 @@ export async function mendSlides(job: Job, slides: Clean[], remarks: Remarks[]):
   ].join("\n\n");
   const answer = await model.ask({ system: systemOf(job), prompt, images: [...images, ...old.map((o) => o.image)], effort: "medium", signal: job.signal });
   if (!/<section\b/.test(answer)) return [];
-  const said = [...answer.matchAll(/<section\b[^>]*data-edit-id="s(\d+)"/g)].map((m) => +m[1]).filter((n) => numbers.includes(n));
+  const said = [...new Set([...answer.matchAll(/<section\b[^>]*data-edit-id="s(\d+)"/g)].map((m) => +m[1]).filter((n) => numbers.includes(n)))];
   return tidy(job, answer, said.length ? said : numbers);
 }

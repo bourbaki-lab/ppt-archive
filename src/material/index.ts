@@ -39,7 +39,7 @@ export async function readFile({ name, bytes }: Attached, browser: Browser, sign
   if (!bytes.length) throw new Unreadable("빈 파일입니다.");
   signal?.throwIfAborted();
   const read = await untilStopped(reader(bytes, browser, signal), signal);
-  if (!read.text.trim() && !read.scans.length) throw new Unreadable("읽을 글이 없는 파일입니다.");
+  if (!read.text.trim() && !read.scans.length) throw new Unreadable(read.missed[0] ?? "읽을 글이 없는 파일입니다.");
   return { name, ...read };
 }
 

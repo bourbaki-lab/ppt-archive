@@ -5,14 +5,19 @@ const ctx = document.createElement("canvas").getContext("2d", { willReadFrequent
 /** Any CSS colour -> hex and opacity. Null when nothing would be painted. */
 export function color(css: string, opacity = 1): Color | null {
   if (!css || css === "none" || css === "transparent") return null;
-  const m = css.match(/^rgba?\(([^)]+)\)/);
-  let v: number[];
+  const m = css.match(/^rgba?\(([^)]+)\)/i);
+  let v: number[] | null = null;
   if (m) {
-    const p = m[1].split(/[ ,/]+/).filter(Boolean).map(Number);
-    v = [p[0], p[1], p[2], p[3] ?? 1];
-  } else {
+    const raw = m[1].split(/[ ,/]+/).filter(Boolean);
+    if (raw.length >= 3) {
+      const p = raw.map((tok, i) => (tok.endsWith("%") ? (parseFloat(tok) / 100) * (i < 3 ? 255 : 1) : Number(tok)));
+      if (p.slice(0, 3).every(Number.isFinite) && (p[3] === undefined || Number.isFinite(p[3]))) v = [p[0], p[1], p[2], p[3] ?? 1];
+    }
+  }
+  if (!v) {
     // oklch(), color-mix() and friends: let the browser paint one pixel
     ctx.clearRect(0, 0, 1, 1);
+    ctx.fillStyle = "rgba(0,0,0,0)";
     ctx.fillStyle = css;
     ctx.fillRect(0, 0, 1, 1);
     const d = ctx.getImageData(0, 0, 1, 1).data;
@@ -20,12 +25,12 @@ export function color(css: string, opacity = 1): Color | null {
   }
   const a = v[3] * opacity;
   if (!(a >= 0.004)) return null;
-  const hex = v.slice(0, 3).map((n) => Math.round(n).toString(16).padStart(2, "0")).join("").toUpperCase();
+  const hex = v.slice(0, 3).map((n) => Math.max(0, Math.min(255, Math.round(n))).toString(16).padStart(2, "0")).join("").toUpperCase();
   return { hex, a: +a.toFixed(3) };
 }
 
 /** A see-through stop keeps its hue, otherwise the blend turns grey on the way. */
-export const stopColor = (css: string, opacity: number): Color => color(css, opacity) ?? { hex: color(css.replace(/[\d.]+\)$/, "1)"))?.hex ?? "FFFFFF", a: 0 };
+export const stopColor = (css: string, opacity: number): Color => color(css, opacity) ?? { hex: color(css.replace(/[\d.]+%?\)$/, "1)"))?.hex ?? "FFFFFF", a: 0 };
 
 /** Move stops from the browser's gradient line onto PowerPoint's, cutting what falls outside 0..1. */
 export function fitStops(stops: Stop[], position: (at: number) => number): Stop[] {
@@ -63,15 +68,26 @@ export function cssGradient(css: string, w: number, h: number, opacity: number):
   }
   parts.push(cur.trim());
   let angle = 180;
-  if (/deg$/.test(parts[0])) angle = parseFloat(parts.shift()!);
-  else if (/^to /.test(parts[0])) {
-    const side = parts.shift()!;
+  if (/^in\s+[a-z0-9-]+/i.test(parts[0] ?? "")) {
+    const rest = parts.shift()!.replace(/^in\s+[a-z0-9-]+(?:\s+(?:shorter|longer|increasing|decreasing)\s+hue)?\s*/i, "").trim();
+    if (rest) parts.unshift(rest);
+  }
+  const dir = (parts[0] ?? "").replace(/\s+in\s+[a-z0-9-]+(?:\s+(?:shorter|longer|increasing|decreasing)\s+hue)?$/i, "").trim();
+  const ang = dir.match(/^(-?[\d.]+)(deg|rad|grad|turn)$/i);
+  if (ang) {
+    parts.shift();
+    const n = parseFloat(ang[1]);
+    const u = ang[2].toLowerCase();
+    angle = u === "turn" ? n * 360 : u === "rad" ? (n * 180) / Math.PI : u === "grad" ? n * 0.9 : n;
+  } else if (/^to /i.test(dir)) {
+    parts.shift();
+    const side = dir.toLowerCase();
     // "to a corner" tilts the line so that the middle colour runs through the other two corners.
     const dx = /right/.test(side) ? h : -h;
     const dy = /bottom/.test(side) ? w : -w;
     angle = SIDES[side] ?? (Math.atan2(dx, -dy) * 180) / Math.PI;
   }
-  const length = Math.abs(w * Math.sin((angle * Math.PI) / 180)) + Math.abs(h * Math.cos((angle * Math.PI) / 180));
+  const length = Math.abs(w * Math.sin((angle * Math.PI) / 180)) + Math.abs(h * Math.cos((angle * Math.PI) / 180)) || 1;
   const stops: { at: number | null; c: Color }[] = [];
   for (const p of parts) {
     const s = p.match(/^((?:[a-z-]+\([^)]*(?:\([^)]*\)[^)]*)*\))|\S+?)((?:\s+-?[\d.]+(?:%|px)?)*)$/);

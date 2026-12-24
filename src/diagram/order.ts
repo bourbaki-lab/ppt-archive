@@ -114,7 +114,7 @@ export function timeOf(at: string): number | null {
   if (/기원전|BC/i.test(day)) return -parts[0];
   const date = (month = 1, of = 1) => (month - 1) / 12 + (of - 1 + (hours ?? 0) / 24) / 366;
   if (parts[0] >= 1000) {
-    if (/분기/.test(day)) return parts[0] + (parts[1] - 1) / 4;
+    if (/분기/.test(day)) return parts.length >= 2 && parts[1] >= 1 && parts[1] <= 4 ? parts[0] + (parts[1] - 1) / 4 : null;
     if (/반기/.test(day)) return parts[0] + (/하반기/.test(day) ? 0.5 : 0);
     return parts[0] + date(parts[1], parts[2]);
   }

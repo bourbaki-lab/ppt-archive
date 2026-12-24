@@ -30,7 +30,7 @@ export function writePptx(deck: Presentation): Buffer {
     const no = i + 1;
     const links: Rel[] = [{ id: "rId1", type: "slideLayout", target: "../slideLayouts/slideLayout1.xml" }];
     const link = (type: string, target: string, external = false) => {
-      const known = links.find((l) => l.target === target);
+      const known = links.find((l) => l.type === type && l.target === target && !!l.external === !!external);
       if (known) return known.id;
       links.push({ id: `rId${links.length + 1}`, type, target, external });
       return links.at(-1)!.id;

@@ -26,16 +26,27 @@ export function readChart(space: El, k: number, paint: (spPr: Maybe) => string |
   const axes = (area?.kids ?? []).filter((k) => /Ax$/.test(k.name));
   const words = (el: Maybe): string => (el ? el.kids.map(words).join("") + (el.name === "t" || el.name === "v" ? el.text : "") : "");
 
-  const points = (ref: Maybe): (string | null)[] => {
+  const isDateFormat = (fmt: string) => {
+    if (!fmt || /^(?:General|Standard|@)$/i.test(fmt.trim())) return false;
+    const bare = fmt.replace(/"[^"]*"|\[[^\]]*\]|\\.|_./g, "");
+    if (/[#0]/.test(bare)) return false;
+    return /[ymd]/i.test(bare);
+  };
+  const points = (ref: Maybe, parseDates = true): (string | null)[] => {
     const cache = get(ref, "numRef", "numCache") ?? get(ref, "strRef", "strCache") ?? get(ref, "numLit") ?? get(ref, "strLit") ?? get(ref, "multiLvlStrRef", "multiLvlStrCache");
     const levels = all(cache, "lvl");
     const holder = levels[0] ?? cache;
-    const out: (string | null)[] = new Array(num(get(cache, "ptCount")?.attr.val)).fill(null);
-    for (const p of all(holder, "pt")) out[num(p.attr.idx)] = get(p, "v")?.text ?? null;
+    const declared = Math.min(100_000, Math.max(0, Math.floor(num(get(cache, "ptCount")?.attr.val))));
+    const out: (string | null)[] = new Array(declared).fill(null);
+    for (const p of all(holder, "pt")) {
+      const idx = Math.floor(num(p.attr.idx, -1));
+      if (idx >= 0 && idx < 100_000) out[idx] = get(p, "v")?.text ?? null;
+    }
+    for (let i = 0; i < out.length; i++) if (out[i] === undefined) out[i] = null;
     const format = get(cache, "formatCode")?.text ?? "";
-    return /[ymd]/i.test(format.replace(/"[^"]*"|\[[^\]]*\]/g, "")) && format !== "General" ? out.map((v) => v && excelDate(+v, format)) : out;
+    return parseDates && isDateFormat(format) ? out.map((v) => (v ? excelDate(+v, format) : v)) : out;
   };
-  const numbers = (ref: Maybe) => points(ref).map((v) => (v === null || v === "" || !Number.isFinite(+v) ? null : +v));
+  const numbers = (ref: Maybe) => points(ref, false).map((v) => (v === null || v === "" || !Number.isFinite(+v) ? null : +v));
 
   const series: (Series & { kind: ChartType; order: number; dot?: number; hue?: string | null; place?: string })[] = [];
   let categories: string[] = [];
@@ -71,7 +82,8 @@ export function readChart(space: El, k: number, paint: (spPr: Maybe) => string |
         one.x = values.map((_, n) => x[n] ?? n + 1);
         one.values = values.map((v) => v ?? null);
         const line = get(spPr, "ln");
-        if (get(g, "scatterStyle")?.attr.val !== "lineMarker" || !get(line, "noFill")) why ||= "선으로 이은 분산형 차트";
+        const scStyle = get(g, "scatterStyle")?.attr.val ?? "marker";
+        if (scStyle !== "marker" && (scStyle !== "lineMarker" || !get(line, "noFill"))) why ||= "선으로 이은 분산형 차트";
       }
       const dotOf = (m: Maybe) => Math.round((num(get(m, "size")?.attr.val, 5) / 0.75) * k);
       if (shown && (kind === "line" || kind === "scatter")) one.dot = dotOf(marker);
@@ -123,7 +135,7 @@ export function readChart(space: El, k: number, paint: (spPr: Maybe) => string |
 
   const codes = new Set(series.map((s) => s.format).filter(Boolean));
   if (codes.size === 1) format = [...codes][0];
-  const first = groups[0];
+  const first = groups.find((g) => /bar/i.test(g.name)) ?? groups[0];
   let type = kinds.has("column") ? "column" : series[0].kind;
   if (type === "column" && get(first, "barDir")?.attr.val === "bar") type = "bar";
   const spec: ChartSpec = { type, series: series.map(({ kind, order, dot, hue, place, ...s }) => (type === "column" && kind === "line" ? { ...s, line: true } : s)) };
@@ -181,16 +193,22 @@ export function readChart(space: El, k: number, paint: (spPr: Maybe) => string |
   if (format && format !== "General" && (spec.stacked !== "percent" || format !== labelFormat(spec))) spec.format = format;
   for (const s of spec.series) if (codes.size < 2 || !s.format || s.format === format) delete s.format;
   const gap = get(first, "gapWidth")?.attr.val;
-  if (gap && gap !== "60") spec.gap = +gap;
+  const gapNum = gap ? parseFloat(gap) : NaN;
+  if (Number.isFinite(gapNum) && gapNum !== 60) spec.gap = gapNum;
   const legend = get(chart, "legend");
   const at = get(legend, "legendPos")?.attr.val;
   spec.legend = !legend ? "none" : at === "t" ? "top" : at === "b" ? "bottom" : "right";
-  if (type === "bar" && get(axes.find((a) => a.name === "catAx"), "scaling", "orientation")?.attr.val !== "maxMin") {
+  if (type === "bar" && get(axes.find((a) => a.name === "catAx" || a.name === "dateAx"), "scaling", "orientation")?.attr.val !== "maxMin") {
     // PowerPoint stacks bars from the bottom up unless told otherwise; the HTML side always reads top down.
+    const count = categories.length;
+    const flipLabels = (lbl: Labels | undefined): Labels | undefined =>
+      Array.isArray(lbl) ? lbl.map((i) => count - 1 - i).sort((a, b) => a - b) : lbl === "last" && count > 0 ? [0] : lbl;
     spec.categories = [...categories].reverse();
+    if (spec.labels !== undefined) spec.labels = flipLabels(spec.labels);
     for (const s of spec.series) {
       s.values = [...s.values].reverse();
       if (s.colors) s.colors = [...s.colors].reverse();
+      if (s.labels !== undefined) s.labels = flipLabels(s.labels);
     }
     if (!spec.stacked) spec.series.reverse();
   }

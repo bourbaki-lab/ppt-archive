@@ -31,7 +31,7 @@ export async function openBrowser(chrome = findChrome(), patience = 30_000): Pro
   // playwright would take down. Some Linux machines cannot put them up, and only there it goes on without.
   const launch = (chromiumSandbox = true) => chromium.launch({ executablePath: chrome, timeout: patience, chromiumSandbox, args: ["--host-resolver-rules=MAP * ~NOTFOUND"] });
   const browser = await launch().catch((e: Error) => launch(!(process.platform === "linux" && /no usable sandbox|without --no-sandbox|sandboxing failed/i.test(e.message))));
-  const child = lastChild();
+  const child = (browser as unknown as { process?: () => { kill(sig?: NodeJS.Signals): unknown } | null }).process?.() ?? lastChild();
   const close = browser.close.bind(browser);
   browser.close = () =>
     new Promise<void>((done, fail) => {
@@ -55,7 +55,10 @@ export function pageScript(): Promise<string> {
     });
     if (!built.success) throw new Error("화면 코드 묶기 실패: " + built.logs.join("\n"));
     return built.outputs[0].text();
-  })());
+  })().catch((e) => {
+    bundled = null;
+    throw e;
+  }));
 }
 
 export type Deck = {
@@ -75,43 +78,58 @@ export async function openDeck(browser: Browser, file: string, scale = 1): Promi
     deviceScaleFactor: scale,
     reducedMotion: "reduce",
   });
-  const problems: string[] = [];
-  page.on("pageerror", (e) => problems.push("스크립트 오류: " + e.message));
-  page.on("console", (m) => {
-    if (m.type() !== "error") return;
-    const [, file] = m.text().match(/'([^']+)'[^']*violates the following Content Security Policy directive: "(?:img|font|media)-src/) ?? [];
-    problems.push(file ? `밖의 파일을 읽지 않는 덱이라 ${decodeURI(file).split("/").pop()} 파일이 보이지 않음: data: 주소로 넣기` : "콘솔 오류: " + m.text());
-  });
-  await page.route(/^https?:/, (route) => {
-    problems.push("외부 요청: " + route.request().url());
-    return route.abort();
-  });
-  await page.goto(pathToFileURL(resolve(file)).href, { waitUntil: "load" });
-  await page.evaluate(() => document.fonts.ready.then(() => undefined));
-  await page.addStyleTag({ content: ".hud{display:none!important}" });
-  const count = await page.evaluate(() => document.querySelectorAll(".deck > .scene").length);
-  if (!count) throw new Error(`${file}: 슬라이드가 없습니다(.deck > section.scene).`);
-  const [w, h] = await page.evaluate(() => (document.querySelector<HTMLElement>(".deck")?.dataset.size ?? "").split("x").map(Number));
-  const size = w && h ? { w, h } : SLIDE;
-  await page.setViewportSize({ width: size.w, height: size.h });
-  // Not as a <script>: a sealed deck lets in none but its own.
-  await page.evaluate(await pageScript());
-  const show = async (index: number) => {
-    await page.evaluate((n) => {
-      location.hash = "#" + (n + 1);
-    }, index);
-    await page.waitForTimeout(60);
-    const faced = await page.evaluate(faceSlide, index);
-    if (!faced) problems.push(`${index + 1}장을 화면에 띄우지 못함: 덱의 틀(넘기기 스크립트와 그 CSS)이 빠졌는지 보기`);
-    return faced;
+  const safeDecode = (s: string) => {
+    try {
+      return decodeURI(s);
+    } catch {
+      return s;
+    }
   };
-  return { page, count, size, problems, show, close: () => page.close() };
+  try {
+    const problems: string[] = [];
+    page.on("pageerror", (e) => problems.push("스크립트 오류: " + e.message));
+    page.on("console", (m) => {
+      if (m.type() !== "error") return;
+      const [, src] = m.text().match(/'([^']+)'[^']*violates the following Content Security Policy directive: "(?:img|font|media)-src/) ?? [];
+      problems.push(src ? `밖의 파일을 읽지 않는 덱이라 ${safeDecode(src).split("/").pop()} 파일이 보이지 않음: data: 주소로 넣기` : "콘솔 오류: " + m.text());
+    });
+    await page.route(/^https?:/, (route) => {
+      problems.push("외부 요청: " + route.request().url());
+      return route.abort();
+    });
+    await page.goto(pathToFileURL(resolve(file)).href, { waitUntil: "load" });
+    await page.evaluate(() => document.fonts.ready.then(() => undefined));
+    await page.addStyleTag({ content: ".hud{display:none!important}" }).catch(() => page.evaluate(() => document.querySelectorAll(".hud").forEach((e) => e.setAttribute("hidden", ""))));
+    const count = await page.evaluate(() => document.querySelectorAll(".deck > .scene").length);
+    if (!count) throw new Error(`${file}: 슬라이드가 없습니다(.deck > section.scene).`);
+    const [w, h] = await page.evaluate(() => (document.querySelector<HTMLElement>(".deck")?.dataset.size ?? "").split("x").map(Number));
+    const okDim = (n: number) => Number.isInteger(n) && n >= 100 && n <= 4096;
+    const size = okDim(w) && okDim(h) ? { w, h } : SLIDE;
+    await page.setViewportSize({ width: size.w, height: size.h });
+    // Not as a <script>: a sealed deck lets in none but its own.
+    await page.evaluate(await pageScript());
+    const show = async (index: number) => {
+      if (!Number.isInteger(index) || index < 0 || index >= count) return false;
+      await page.evaluate((n) => {
+        location.hash = "#" + (n + 1);
+      }, index);
+      await page.waitForTimeout(60);
+      const faced = await page.evaluate(faceSlide, index);
+      if (!faced) problems.push(`${index + 1}장을 화면에 띄우지 못함: 덱의 틀(넘기기 스크립트와 그 CSS)이 빠졌는지 보기`);
+      return faced;
+    };
+    return { page, count, size, problems, show, close: () => page.close() };
+  } catch (e) {
+    await page.close().catch(() => {});
+    throw e;
+  }
 }
 
 /** Runs in the page. A deck that lost its paging script is turned by hand, and one laid out as a long page is rolled. */
 function faceSlide(index: number): boolean {
   const scenes = [...document.querySelectorAll<HTMLElement>(".deck > .scene")];
   const scene = scenes[index];
+  if (!scene) return false;
   const faced = () => {
     const { left, top, width } = scene.getBoundingClientRect();
     return width > 0 && Math.abs(left) + Math.abs(top) < 1 && getComputedStyle(scene).visibility !== "hidden";

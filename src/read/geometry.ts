@@ -178,8 +178,10 @@ export function customOutline(geom: El, w: number, h: number): Outline {
   const E = 9525;
   const value = guides([...all(get(geom, "avLst"), "gd"), ...all(get(geom, "gdLst"), "gd")], w * E, h * E);
   const d = all(get(geom, "pathLst"), "path").map((path) => {
-    const sx = w / (num(path.attr.w) || w * E);
-    const sy = h / (num(path.attr.h) || h * E);
+    const pw = num(path.attr.w) || w * E;
+    const ph = num(path.attr.h) || h * E;
+    const sx = pw ? w / pw : 0;
+    const sy = ph ? h / ph : 0;
     let cx = 0;
     let cy = 0;
     const point = (e: El) => {
@@ -189,8 +191,8 @@ export function customOutline(geom: El, w: number, h: number): Outline {
     };
     return path.kids
       .map((c) => {
-        if (c.name === "moveTo") return "M" + point(c.kids[0]);
-        if (c.name === "lnTo") return "L" + point(c.kids[0]);
+        if (c.name === "moveTo") return c.kids[0] ? "M" + point(c.kids[0]) : "";
+        if (c.name === "lnTo") return c.kids[0] ? "L" + point(c.kids[0]) : "";
         if (c.name === "cubicBezTo") return "C" + c.kids.map(point).join(" ");
         if (c.name === "quadBezTo") return "Q" + c.kids.map(point).join(" ");
         if (c.name === "close") return "Z";
@@ -224,6 +226,7 @@ function guides(list: El[], w: number, h: number): (name: string) => number {
   const value = (s: string) => v[s] ?? num(s);
   const R = Math.PI / 108e5;
   for (const g of list) {
+    if (!g.attr.fmla) continue;
     const [op, ...args] = g.attr.fmla.trim().split(/\s+/);
     const [a, b, c] = args.map(value);
     const formula: Record<string, () => number> = {

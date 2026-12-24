@@ -106,7 +106,8 @@ export function measureText(sheet: Sheet, nodes: Text[], block: Element): Measur
     const size = parseFloat(cs.fontSize);
     const shade = shadeOf(el, sheet.scene, sheet.opacity(el));
     const link = el.closest<HTMLAnchorElement>("a[href]")?.href.match(/^(?:https?|mailto|tel):.*/)?.[0];
-    const pre = /^(pre|break-spaces)/.test(cs.whiteSpace);
+    const preLine = cs.whiteSpace === "pre-line";
+    const pre = /^(pre(?!-line)|break-spaces)/.test(cs.whiteSpace);
     const upper = cs.textTransform === "uppercase" ? (s: string) => s.toUpperCase() : cs.textTransform === "lowercase" ? (s: string) => s.toLowerCase() : (s: string) => s;
     const { rise } = buildOf(cs);
     const range = document.createRange();
@@ -115,8 +116,8 @@ export function measureText(sheet: Sheet, nodes: Text[], block: Element): Measur
       range.setEnd(n, to);
       return [...range.getClientRects()].filter((r) => r.width > 0 && r.height > 0);
     };
-    for (const m of n.textContent!.matchAll(pre ? /[^\n]+|\n/g : /\S+|\s+/g)) {
-      if (m[0] === "\n" && pre) {
+    for (const m of n.textContent!.matchAll(pre ? /[^\n]+|\n/g : preLine ? /\n|[^\S\n]+|\S+/g : /\S+|\s+/g)) {
+      if (m[0] === "\n" && (pre || preLine)) {
         next();
         continue;
       }
