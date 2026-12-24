@@ -47,8 +47,10 @@ final class Server {
       if more.isEmpty { pipe.readabilityHandler = nil } // closed
       if known { return } // read on, so that the pipe never fills
       said.append(more)
+      if said.count > 65_536 { said.removeFirst(said.count - 65_536) }
       guard let url = Server.address(in: said) else { return }
       known = true
+      said.removeAll(keepingCapacity: false)
       self?.tell(.ready(url))
     }
     err.fileHandleForReading.readabilityHandler = { [weak self] pipe in
@@ -58,7 +60,11 @@ final class Server {
       lock.withLock { self.heard = (self.heard + more).suffix(32_000) }
     }
     process.terminationHandler = { [weak self] _ in self?.tell(.ended(.died)) }
-    do { try process.run() } catch { tell(.ended(.missing)) }
+    do { try process.run() } catch {
+      out.fileHandleForReading.readabilityHandler = nil
+      err.fileHandleForReading.readabilityHandler = nil
+      tell(.ended(.missing))
+    }
   }
 
   private func tell(_ news: News) {
@@ -80,10 +86,11 @@ final class Server {
 
   /// Close its input, which tells it to end, and send it away if it does not. `waiting` keeps the app until it is gone,
   /// five seconds at most.
-  func stop(waiting: Bool) {
+  func stop(waiting: Bool, done: (() -> Void)? = nil) {
     over = true
     try? hold.fileHandleForWriting.close()
     let out = { [self] in
+      defer { done?() }
       if !process.isRunning || gone(within: 3) { return }
       process.terminate()
       if !gone(within: 1.5) { kill(pid, SIGKILL) }

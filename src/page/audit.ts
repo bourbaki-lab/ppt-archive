@@ -364,9 +364,10 @@ function weightOnly(scene: HTMLElement): [text: string, from: string, to: string
 /** Is a value of a thousand or more written without its comma? */
 function bare(told: string): boolean {
   try {
-    const { axis, ...spec } = JSON.parse(told) as { format?: string; axis?: unknown };
+    const { axis, xAxis, ...spec } = JSON.parse(told) as { format?: string; axis?: unknown; xAxis?: unknown; series?: Record<string, unknown>[] };
+    const body = spec.series ? { ...spec, series: spec.series.map(({ x: _x, ...rest }) => rest) } : spec;
     const large = (v: unknown): boolean => (typeof v === "number" ? Math.abs(v) >= 1000 : typeof v === "object" && v !== null && Object.values(v).some(large));
-    return !!spec.format && !spec.format.includes(",") && large(spec);
+    return !!spec.format && !spec.format.includes(",") && large(body);
   } catch {
     return false; // drawing it reports that
   }
@@ -378,7 +379,8 @@ function chartTrouble(el: HTMLElement): string[] {
   try {
     const spec = parseChart(el.dataset.chart!);
     const top = Math.max(...spec.series.flatMap((s) => s.values.map((v) => Math.abs(v ?? 0))));
-    if (top > 2 && /%/.test((spec.format ?? "").replace(/"[^"]*"/g, ""))) list.push(`차트 숫자가 ${top * 100}%로 찍힘: 0.48처럼 쓰거나 format을 0"%"로 바꾸기`);
+    if (!/^(pie|doughnut)$/.test(spec.type) && spec.stacked !== "percent" && top > 2 && /%/.test((spec.format ?? "").replace(/"[^"]*"/g, "")))
+      list.push(`차트 숫자가 ${top * 100}%로 찍힘: 0.48처럼 쓰거나 format을 0"%"로 바꾸기`);
   } catch {
     // drawing the chart reports it
   }
@@ -394,7 +396,8 @@ function struck(chart: Element): string[] {
   });
   const hit = new Set<string>();
   for (const line of chart.querySelectorAll<SVGPathElement>("svg[data-chart-key] path[fill=none]")) {
-    const m = line.getScreenCTM()!;
+    const m = line.getScreenCTM();
+    if (!m) continue;
     const long = line.getTotalLength();
     for (let at = 0; at <= long; at += 3) {
       const p = line.getPointAtLength(at).matrixTransform(m);

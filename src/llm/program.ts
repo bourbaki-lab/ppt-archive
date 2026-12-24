@@ -75,8 +75,16 @@ export function clean(program: string, more: Record<string, string> = {}): Recor
 export function short(program: string, args: string[], patience = 5000, env?: Record<string, string>): Promise<{ code: number | null; out: string; err: string; late: boolean }> {
   return new Promise((done) => {
     const child = spawn(program, args, { env: clean(program, env), cwd: tmpdir(), stdio: ["ignore", "pipe", "pipe"], windowsHide: true });
+    alive.add(child);
     const said = { out: "", err: "" };
-    const end = (code: number | null, late = false) => (clearTimeout(timer), done({ code, ...said, late }));
+    let settled = false;
+    const end = (code: number | null, late = false) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      alive.delete(child);
+      done({ code, ...said, late });
+    };
     const timer = setTimeout(() => (void kill(child), end(null, true)), patience);
     child.stdout.setEncoding("utf8").on("data", (b) => (said.out += b));
     child.stderr.setEncoding("utf8").on("data", (b) => (said.err += b));
@@ -162,8 +170,18 @@ const send = (pids: number[], signal: NodeJS.Signals) => {
 };
 async function end(pids: number[], gone: Promise<unknown>) {
   send(pids, "SIGTERM");
-  await Promise.race([gone, new Promise((done) => setTimeout(done, 1500))]);
-  send(pids, "SIGKILL");
+  let exited = false;
+  let timer: Timer | undefined;
+  await Promise.race([
+    gone.then(() => {
+      exited = true;
+    }),
+    new Promise<void>((done) => {
+      timer = setTimeout(done, 1500);
+    }),
+  ]);
+  clearTimeout(timer);
+  if (!exited) send(pids, "SIGKILL");
 }
 
 const alive = new Set<ChildProcess>();
@@ -180,7 +198,9 @@ export async function kill(child: ChildProcess): Promise<void> {
   const { pid } = child;
   if (!pid || child.exitCode !== null || child.signalCode !== null) return;
   if (WINDOWS) return void spawn("taskkill", ["/pid", String(pid), "/T", "/F"], { stdio: "ignore", windowsHide: true });
-  await end(family(pid, await running()), new Promise((done) => child.once("close", done)));
+  const all = await running();
+  if (child.exitCode !== null || child.signalCode !== null) return;
+  await end(family(pid, all), new Promise((done) => child.once("close", done)));
 }
 
 export type Run = {
@@ -214,11 +234,13 @@ export function run(r: Run): Promise<number | null> {
     };
     const stop = () => end(STOPPED());
     const watch = setInterval(() => Date.now() - last > r.silence() && end(r.silent()), Math.min(1000, places.silence / 4));
+    const endless = setTimeout(() => end(r.silent()), places.whole);
     let finished = false;
     const finish = (code: number | null) => {
       if (finished) return;
       finished = true;
       clearInterval(watch);
+      clearTimeout(endless);
       alive.delete(child);
       r.signal?.removeEventListener("abort", stop);
       if (over) fail(over);
@@ -239,6 +261,7 @@ export function run(r: Run): Promise<number | null> {
       };
       pipe.on("data", (text: string) => {
         last = Date.now();
+        if (rest.length + text.length > 8_000_000) return end(new Trouble("length", "답이 너무 길어 중간에 끊겼습니다. 장 수를 줄이거나 다른 모델을 골라 주세요."));
         const lines = (rest + text).split("\n");
         rest = lines.pop()!;
         lines.forEach(hand);

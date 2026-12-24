@@ -52,7 +52,18 @@ function generated(content: string, counters: Map<string, number>, el: Element):
     else if (m[4]) out += el.getAttribute(m[4]) ?? "";
     else {
       const n = counters.get(m[2]) ?? 0;
-      out += m[3] === "decimal-leading-zero" ? String(n).padStart(2, "0") : /alpha|latin/.test(m[3] ?? "") ? String.fromCharCode((m[3].startsWith("upper") ? 64 : 96) + n) : String(n);
+      if (m[3] === "decimal-leading-zero") out += String(n).padStart(2, "0");
+      else if (/alpha|latin/.test(m[3] ?? "") && n >= 1) {
+        let k = n;
+        let letters = "";
+        const base = m[3].startsWith("upper") ? 65 : 97;
+        while (k > 0) {
+          k--;
+          letters = String.fromCharCode(base + (k % 26)) + letters;
+          k = Math.floor(k / 26);
+        }
+        out += letters;
+      } else out += String(n);
     }
   }
   return out;
@@ -76,15 +87,17 @@ export function expandUse(scene: HTMLElement): void {
       let shift = `translate(${x} ${y})`;
       const view = target?.tagName === "symbol" ? target.getAttribute("viewBox") : null;
       if (view) {
-        const [vx, vy, vw, vh] = view.split(/[ ,]+/).map(Number);
+        const [vx, vy, vw, vh] = view.trim().split(/[ ,]+/).map(Number);
         // Without a size of its own it fills the drawing it stands in.
-        const around = use.ownerSVGElement!;
-        const room = around.viewBox.baseVal?.width ? around.viewBox.baseVal : { width: around.clientWidth, height: around.clientHeight };
-        const [w, h] = (["width", "height"] as const).map((k) => (use.hasAttribute(k) ? use[k].baseVal.value : room[k]));
-        const k = Math.min(w / vw, h / vh);
-        shift += ` translate(${(w - vw * k) / 2} ${(h - vh * k) / 2}) scale(${k}) translate(${-vx} ${-vy})`;
-        // Seen through the frame it was given, as a <symbol> is.
-        if (getComputedStyle(target!).overflow !== "visible") inner.setAttribute("data-frame", `${x} ${y} ${w} ${h}`);
+        if (vw > 0 && vh > 0) {
+          const around = use.ownerSVGElement!;
+          const room = around.viewBox.baseVal?.width ? around.viewBox.baseVal : { width: around.clientWidth, height: around.clientHeight };
+          const [w, h] = (["width", "height"] as const).map((k) => (use.hasAttribute(k) ? use[k].baseVal.value : room[k]));
+          const k = Math.min(w / vw, h / vh);
+          shift += ` translate(${(w - vw * k) / 2} ${(h - vh * k) / 2}) scale(${k}) translate(${-vx} ${-vy})`;
+          // Seen through the frame it was given, as a <symbol> is.
+          if (getComputedStyle(target!).overflow !== "visible") inner.setAttribute("data-frame", `${x} ${y} ${w} ${h}`);
+        }
       }
       inner.setAttribute("transform", shift);
       if (target?.tagName === "symbol") for (const c of target.children) inner.append(c.cloneNode(true));
@@ -119,7 +132,8 @@ export function liftTransforms(scene: HTMLElement): { turns: Map<Element, Turn>;
     const px = (v: string, base: number) => (v.endsWith("%") ? (parseFloat(v) / 100) * base : parseFloat(v) || 0);
     if (cs.translate !== "none") {
       const [a, b = "0"] = cs.translate.split(" ");
-      m.translateSelf(px(a, el.offsetWidth), px(b, el.offsetHeight));
+      const box = el instanceof SVGElement ? (el as Element).getBoundingClientRect() : { width: el.offsetWidth, height: el.offsetHeight };
+      m.translateSelf(px(a, box.width), px(b, box.height));
     }
     if (cs.rotate !== "none") m.rotateSelf(parseFloat(cs.rotate));
     if (cs.scale !== "none") {

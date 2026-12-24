@@ -1,3 +1,4 @@
+import { randomBytes } from "node:crypto";
 import { chmodSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { basename, join } from "node:path";
 import { places } from "./places.ts";
@@ -13,7 +14,7 @@ export async function signInThere(name: string, found: Found, args: string[], re
   if (process.platform !== "darwin")
     throw new Trouble("login", `터미널을 열고 "${typed}"을 입력해 로그인해 주세요. 끝나면 이 화면에서 다시 확인해 주세요.`);
   mkdirSync(dataHome, { recursive: true, mode: 0o700 });
-  const file = join(dataHome, `${name} 로그인.command`);
+  const file = join(dataHome, `${name} 로그인-${randomBytes(4).toString("hex")}.command`);
   const lines = [
     "#!/bin/sh",
     `export PATH=${quote(clean(found.path).PATH)}`,

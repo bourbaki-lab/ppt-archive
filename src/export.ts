@@ -1,4 +1,4 @@
-import { readFileSync, existsSync } from "node:fs";
+import { readFileSync, statSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import type { Browser, Page } from "playwright-core";
 import { openDeck } from "./browser.ts";
@@ -20,7 +20,7 @@ export async function deckToPptx(browser: Browser, file: string, options: { font
     await page.evaluate(() => hanjang.learnFaces());
     // The app seals what a model wrote. Such a deck has every picture inside, so one that points at a file on this
     // computer was planted. A deck somebody writes by hand may have its pictures beside it.
-    const sealed = await page.evaluate(() => !!document.querySelector('meta[http-equiv="Content-Security-Policy"]'));
+    const sealed = await page.evaluate(() => !!document.querySelector('meta[http-equiv="Content-Security-Policy" i]'));
     const pictures = new Map<string, Media | null>();
     const drawn: Slide[] = [];
     for (let i = 0; i < deck.count; i++) {
@@ -84,12 +84,16 @@ async function photograph(page: Page, node: RasterNode, size: { w: number; h: nu
 }
 
 function loadImage(src: string, files: boolean): Media | null {
-  const data = src.match(/^data:image\/(png|jpe?g|gif);base64,(.*)$/s);
+  const data = src.match(/^data:image\/(png|jpe?g|gif)(?:;[^,]*)?;base64,(.*)$/is);
   if (data) return { bytes: Buffer.from(data[2], "base64"), ext: ext(data[1]) };
-  if (!files || !src.startsWith("file:")) return null;
-  const path = fileURLToPath(src.split(/[?#]/)[0]);
-  const kind = path.match(/\.(png|jpe?g|gif)$/i)?.[1];
-  return kind && existsSync(path) ? { bytes: readFileSync(path), ext: ext(kind) } : null;
+  if (!files || !/^file:/i.test(src)) return null;
+  try {
+    const path = fileURLToPath(src.split(/[?#]/)[0]);
+    const kind = path.match(/\.(png|jpe?g|gif)$/i)?.[1];
+    return kind && statSync(path).isFile() ? { bytes: readFileSync(path), ext: ext(kind) } : null;
+  } catch {
+    return null;
+  }
 }
 const ext = (s: string): Media["ext"] => (/^png$/i.test(s) ? "png" : /^gif$/i.test(s) ? "gif" : "jpeg");
 

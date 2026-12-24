@@ -32,11 +32,11 @@ const headers = (key?: string): Record<string, string> => (key ? { authorization
 function refused({ status, text, headers }: Refusal): Trouble {
   const { code, message } = failure(text);
   const why = said(`${status} ${code} ${message}`);
-  if (status === 401 || status === 403) return new Trouble("login", words.key(SERVICE), why);
+  if (status === 401 || status === 403 || /invalid_api_key|authentication_error/i.test(code)) return new Trouble("login", words.key(SERVICE), why);
   if (status === 402 || /insufficient_quota|credit|spend.?limit/i.test(code + message)) return new Trouble("limit", "연결한 서버에 남은 금액이 없습니다. 결제 정보를 확인하거나 다른 연결을 골라 주세요.", why);
   if (/context|too long|exceeds.{0,40}(size|length|tokens)|maximum.{0,20}tokens/i.test(message)) return new Trouble("length", words.long(), why);
-  if (status === 404) return new Trouble("model", "연결한 서버에 그 모델이나 주소가 없습니다. 설정에서 주소와 모델을 확인해 주세요.", why);
-  if (status === 429) {
+  if (status === 404 || /model_not_found/i.test(code)) return new Trouble("model", "연결한 서버에 그 모델이나 주소가 없습니다. 설정에서 주소와 모델을 확인해 주세요.", why);
+  if (status === 429 || /rate_limit/i.test(code)) {
     const wait = waitOf(headers);
     return new Passing("limit", `연결한 서버에서 지금 쓸 수 있는 양을 넘었습니다.${again(wait && wait > 60_000 ? Date.now() + wait : undefined)}`, wait, why);
   }
@@ -132,7 +132,7 @@ export const ask = ({ address, key }: CustomLink, model: Known, a: Ask) => {
         say(text.replace(/^<think>[\s\S]*?<\/think>\s*/, ""));
       };
       return (event, say) => {
-        if (event.error) throw refused({ status: Number(event.error.code) || 500, text: hide(JSON.stringify(event), headers(key)), headers: new Headers() });
+        if (event.error) throw refused({ status: Number(event.error.code) || 0, text: hide(JSON.stringify(event), headers(key)), headers: new Headers() });
         const choice = event.choices?.[0];
         const piece = choice?.delta?.content ?? choice?.message?.content;
         if (piece) aloud(piece, (p) => p && ((any = true), say(p)));

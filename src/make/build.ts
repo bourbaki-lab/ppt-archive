@@ -113,6 +113,7 @@ async function lookAt(work: Work, sample: Sample, slides: Clean[], known: Known)
     const report = await checkDeck(browser, file, sample.html);
     const of = (list: string[], i: number) => list.filter((m) => +(m.match(/^(\d+)장/)?.[1] ?? 0) === i + 1).map((m) => m.replace(/^\d+장(?:의|이)?\s*/, ""));
     const loose = report.errors.filter((m) => !/^\d+장/.test(m));
+    const sharedLoose = loose.filter((m) => !/\bs\d+-/.test(m));
     return slides.map((s, i): Written => {
       const seen = report.slides[i];
       const odd = strangers(s.words.replace(new RegExp(`\\b0?${s.no}\\s*/\\s*${plan.slides.length}\\b`, "g"), " "), s.notes, known).filter((n) => +n !== s.no && +n !== plan.slides.length);
@@ -120,7 +121,13 @@ async function lookAt(work: Work, sample: Sample, slides: Clean[], known: Known)
       return {
         ...s,
         shot: report.shots[i],
-        must: [...s.problems, ...(slides.length === 1 ? loose : loose.filter((m) => m.includes(`s${s.no}-`))), ...of(report.errors, i), ...(seen?.errors ?? []), ...(odd.length ? [`자료에서 찾지 못한 숫자: ${odd.slice(0, 8).join(", ")}${odd.length > 8 ? ` 외 ${odd.length - 8}개` : ""}`] : [])],
+        must: [
+          ...s.problems,
+          ...(slides.length === 1 ? loose : [...loose.filter((m) => m.includes(`s${s.no}-`)), ...(i === 0 ? sharedLoose : [])]),
+          ...of(report.errors, i),
+          ...(seen?.errors ?? []),
+          ...(odd.length ? [`자료에서 찾지 못한 숫자: ${odd.slice(0, 8).join(", ")}${odd.length > 8 ? ` 외 ${odd.length - 8}개` : ""}`] : []),
+        ],
         may: [...of(report.warnings, i).filter((m) => !/가상 자료/.test(m)), ...(seen?.warnings ?? []), ...(copied.length ? [`${LEFT}: ${copied.slice(0, 5).join(", ")}${copied.length > 5 ? ` 외 ${copied.length - 5}곳` : ""}`] : [])],
       };
     });

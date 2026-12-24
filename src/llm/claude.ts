@@ -97,7 +97,7 @@ export async function signIn() {
 }
 
 /** Without these the model would have hands. A version that does not know them is not used. */
-const NEEDED = new Set(["--tools", "--strict-mcp-config", "--setting-sources", "-p", "--print", "--input-format", "--output-format"]);
+const NEEDED = new Set(["--tools", "--strict-mcp-config", "--setting-sources", "--system-prompt", "-p", "--print", "--input-format", "--output-format"]);
 
 export type Setup = { dir: string; system: string; model: string; effort: string; filed?: boolean; without?: Set<string> };
 
@@ -115,7 +115,7 @@ export function args({ dir, system, model, effort, filed, without = new Set() }:
     ["--safe-mode"],
     ["--disable-slash-commands"],
     ["--no-session-persistence"],
-    without.has("--system-prompt-file") ? ["--system-prompt", system] : ["--system-prompt-file", join(dir, "system.txt")],
+    without.has("--system-prompt-file") ? (system.startsWith("-") ? [`--system-prompt=${system}`] : ["--system-prompt", system]) : ["--system-prompt-file", join(dir, "system.txt")],
     ["--model", model],
     ["--effort", effort],
   ];
@@ -175,7 +175,11 @@ async function once(found: Found, a: Ask, setup: Setup): Promise<{ answer: strin
       if (event.type === "system" && event.subtype === "init" && (event.tools?.length || event.mcp_servers?.length))
         throw new Trouble("other", "설치된 Claude Code에서 파일을 만지는 기능을 끌 수 없어 멈췄습니다. Claude Code를 새 판으로 올려 주세요.", said(`tools ${event.tools}`));
       // it would go on trying for three minutes, which does not bring a sign-in back
-      if (event.type === "system" && event.subtype === "api_retry" && event.error_status === 401) throw explain(event.error ?? "", "401");
+      if (event.type === "system" && event.subtype === "api_retry") {
+        if (event.error_status === 401) throw explain(event.error ?? "", "401");
+        streamed = "";
+        whole = "";
+      }
       if (event.type === "rate_limit_event" && event.rate_limit_info?.status === "rejected") {
         const at = Number(event.rate_limit_info.resetsAt);
         if (at > 0) resets = at < 1e12 ? at * 1000 : at;
@@ -196,7 +200,7 @@ async function once(found: Found, a: Ask, setup: Setup): Promise<{ answer: strin
       if (event.type === "result") result = event;
     },
   });
-  const flag = noFlag(complaint);
+  const flag = !result || result.is_error || result.subtype !== "success" ? noFlag(complaint) : undefined;
   if (flag) throw new NoSuchFlag(flag);
   if (!result || result.is_error || result.subtype !== "success") throw explain(kind, String(result?.result ?? "") || complaint, resets);
   // a long answer comes in several messages, and the result holds only the last of them

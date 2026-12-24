@@ -61,7 +61,7 @@ export const ask = (key: string, model: Known, a: Ask) =>
     body: {
       model: model.id,
       max_tokens: Math.min(model.most ?? 64_000, 100_000),
-      system: a.system,
+      ...(a.system ? { system: a.system } : {}),
       messages: [
         {
           role: "user",
@@ -78,20 +78,30 @@ export const ask = (key: string, model: Known, a: Ask) =>
     },
     spare: [
       { field: "output_config", hint: /output_config|effort/i },
-      { field: "fallbacks", hint: /fallback/i },
+      { field: "fallbacks", header: "anthropic-beta", hint: /fallback/i },
     ],
     signal: a.signal,
     onText: a.onText,
-    take: () => (event, say) => {
-      if (event.type === "content_block_delta" && event.delta?.type === "text_delta") say(event.delta.text);
-      if (event.type === "error") throw meaning(String(event.error?.type ?? ""), String(event.error?.message ?? ""), 0);
-      if (event.type === "message_delta") {
-        const why = event.delta?.stop_reason;
-        if (why === "max_tokens") throw new Trouble("length", words.cut());
-        if (why === "model_context_window_exceeded") throw new Trouble("length", words.long());
-        if (why === "refusal") throw new Trouble("other", words.refused(SERVICE));
-      }
-      return event.type === "message_stop";
+    take: () => {
+      let said = false;
+      return (event, say) => {
+        if (event.type === "content_block_delta" && event.delta?.type === "text_delta" && event.delta.text) {
+          said = true;
+          say(event.delta.text);
+        }
+        if (event.type === "error") throw meaning(String(event.error?.type ?? ""), String(event.error?.message ?? ""), 0);
+        if (event.type === "message_delta") {
+          const why = event.delta?.stop_reason;
+          if (why === "max_tokens") throw new Trouble("length", words.cut());
+          if (why === "model_context_window_exceeded") throw new Trouble("length", words.long());
+          if (why === "refusal") throw new Trouble("other", words.refused(SERVICE));
+        }
+        if (event.type === "message_stop") {
+          if (!said) throw new Trouble("other", words.refused(SERVICE));
+          return true;
+        }
+        return false;
+      };
     },
     refused,
   });

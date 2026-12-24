@@ -89,18 +89,31 @@ export type Short = { text: string; kept: number; cut: { at: number; rows: numbe
  * thousands of rows, is cut at the end of a line to leave room for what follows. Where the room ends, the text ends.
  */
 export function shorten(parts: string[], room: number, note: (kept: number) => string): Short {
+  const whole = parts.join("\n\n");
+  if (whole.length <= room) return { text: whole, kept: parts.length, cut: [] };
   const cut: Short["cut"] = [];
   const out: string[] = [];
-  let left = room;
+  const reserve = Math.max(0, note(parts.length).length + 2);
+  const budget = Math.max(0, room - reserve);
+  let left = budget;
   let rest = parts.reduce((n, p) => n + p.length + 2, 0);
   for (const part of parts) {
     rest -= part.length + 2;
-    const endless = part.length > room / 10 && part.length + 2 > left - rest;
-    const short = endless ? cropped(part, Math.max(left - rest, left / 2)) : null;
-    if (!short && part.length + 2 > left) break;
-    if (short) cut.push({ at: out.length, rows: short.rows });
-    out.push(short?.text ?? part);
-    left -= out.at(-1)!.length + 2;
+    const sep = out.length ? 2 : 0;
+    const availRoom = left - sep;
+    if (availRoom <= 0) break;
+    const endless = part.length > room / 10 && part.length > availRoom - rest;
+    const avail = Math.min(availRoom, Math.max(availRoom - rest, Math.floor(availRoom / 2)));
+    const short = endless && avail > 100 ? cropped(part, avail) : null;
+    if (short && short.text.length <= availRoom) {
+      cut.push({ at: out.length, rows: short.rows });
+      out.push(short.text);
+      left -= sep + short.text.length;
+      continue;
+    }
+    if (part.length > availRoom) break;
+    out.push(part);
+    left -= sep + part.length;
   }
   if (!out.length && parts.length) out.push(parts[0].slice(0, room));
   const kept = out.length;
@@ -181,7 +194,8 @@ export function merged(grid: Spread): string {
       const again = seen.has(cell);
       seen.add(cell);
       if (!again || !text) return text;
-      return across ? "" : text.length > 60 || !/[^\d\s.,%()+−-]/.test(text) ? "〃" : text;
+      const isAmount = /\d/.test(text) && !/[^\d\s.,%()+−\-₩$€¥£원만억조천백명건개회달러엔유로~]/.test(text);
+      return across ? "" : text.length > 60 || isAmount ? "〃" : text;
     });
   });
   return [...line(rows.slice(0, first)), table(body), ...line(rows.slice(last + 1))].filter(Boolean).join("\n\n");
@@ -1085,27 +1099,30 @@ function walk(): Walked {
     return cells.some((c) => c.querySelector("h1,h2,h3,ul,ol,figure") || (letters(c.textContent ?? "") > 300 && c.querySelectorAll("p,div,br").length > 3));
   };
   const tableToken = (t: HTMLTableElement): string => {
-    const hiddenRows = [...t.rows].filter((r) => styleOf(r).display === "none");
-    const rows = [...t.rows].filter((r) => styleOf(r).display !== "none" || hiddenRows.length > 2);
-    if (hiddenRows.length < 3) count.rows += hiddenRows.filter((r) => /[1-9]/.test(r.textContent ?? "")).length;
-    const grid: { cell: number; text: string }[][] = rows.map(() => []);
+    const allRows = [...t.rows];
+    const hiddenRows = allRows.filter((r) => styleOf(r).display === "none");
+    const keepHidden = hiddenRows.length > 2;
+    if (!keepHidden) count.rows += hiddenRows.filter((r) => /[1-9]/.test(r.textContent ?? "")).length;
+    const full: { cell: number; text: string }[][] = allRows.map(() => []);
     let id = 0;
     const hiddenColumns = new Set<number>();
-    rows.forEach((row, r) => {
+    allRows.forEach((row, r) => {
       let c = 0;
+      const rowHidden = styleOf(row).display === "none";
       for (const cell of row.cells) {
-        if (styleOf(cell).display === "none" && styleOf(row).display !== "none") {
+        if (styleOf(cell).display === "none" && !rowHidden) {
           if (/[1-9]/.test(cell.textContent ?? "")) hiddenColumns.add(cell.cellIndex);
           continue;
         }
-        while (grid[r][c]) c++;
+        while (full[r][c]) c++;
         const raw = tidy(words(cell, true));
         const one = { cell: id++, text: cell.localName === "th" ? flat(raw) : raw };
-        const [down, along] = [Math.min(cell.rowSpan || rows.length, rows.length - r), Math.min(cell.colSpan, 60)];
-        for (let y = 0; y < down; y++) for (let x = 0; x < along; x++) grid[r + y][c + x] = one;
+        const [down, along] = [Math.min(cell.rowSpan || allRows.length, allRows.length - r), Math.min(cell.colSpan, 60)];
+        for (let y = 0; y < down; y++) for (let x = 0; x < along; x++) if (!full[r + y][c + x]) full[r + y][c + x] = one;
         c += along;
       }
     });
+    const grid = allRows.flatMap((row, r) => (keepHidden || styleOf(row).display !== "none" ? [full[r]] : []));
     for (const row of grid) for (let c = 0; c < row.length; c++) row[c] ??= { cell: id++, text: "" };
     count.columns += hiddenColumns.size;
     return token({ kind: "table", grid });

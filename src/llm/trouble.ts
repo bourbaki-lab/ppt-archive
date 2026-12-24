@@ -24,19 +24,25 @@ export function clock(at: number): string {
 
 /** When a limit is over, out of words like "try again at Dec 24th, 2026 1:45 AM", "in 3 hours 20 minutes", "resets 3pm" or "regain access on 2026-09-01 at 00:00 UTC". */
 export function until(text: string, now = Date.now()): number | undefined {
-  const span = text.match(/\bin ((?:\d+(?:\.\d+)?\s*(?:d|h|m|s)[a-z]*[\s,]*(?:and\s+)?)+)/i)?.[1];
+  const span = text.match(/\bin ((?:\d+(?:\.\d+)?\s*(?:days?|d|hours?|hrs?|hr|h|minutes?|mins?|min|m|seconds?|secs?|sec|s|ms)\b[\s,]*(?:and\s+)?)+)/i)?.[1];
   if (span) {
     const unit = { d: 86_400_000, h: 3_600_000, m: 60_000, s: 1000 } as Record<string, number>;
     return now + [...span.matchAll(/(\d+(?:\.\d+)?)\s*(ms|[dhms])/gi)].reduce((sum, [, n, u]) => sum + Number(n) * (u.toLowerCase() === "ms" ? 1 : unit[u.toLowerCase()]), 0);
   }
-  const at = text.match(/(?:again at|regain access on|resets?(?: at| on)?)\s+([^.()·|]+)/i)?.[1].trim();
-  if (!at) return undefined;
-  const day = Date.parse(at.replace(/(\d)(st|nd|rd|th)\b/, "$1").replace(/\bat\b/, "").replace(/(\d)\s*([ap]m)/i, "$1 $2"));
+  const hit = text.match(/(?:again at|regain access on|resets?(?: at| on)?)\s+((?:[^.()·|]|\.(?=\d))+)(?:\s*\((UTC|GMT)\))?/i);
+  const at = hit?.[1].trim();
+  if (!hit || !at) return undefined;
+  const tz = hit[2] || (/\b(?:UTC|GMT)\b/i.test(at) ? "UTC" : "");
+  const cleaned = at.replace(/(\d)(st|nd|rd|th)\b/, "$1").replace(/\bat\b/, "").replace(/(\d)\s*([ap]m)/i, "$1 $2");
+  const day = Date.parse(tz && !/\b(?:UTC|GMT)\b|Z$/i.test(cleaned) ? `${cleaned} ${tz}` : cleaned);
   if (day > now) return day;
-  const hour = at.match(/^(\d{1,2})(?::(\d\d))?\s*([ap])m/i);
+  const hour = at.match(/^(\d{1,2})(?::(\d\d))?\s*([ap])m(?:\s*(?:UTC|GMT))?$/i);
   if (!hour) return undefined;
   const next = new Date(now);
-  next.setHours((Number(hour[1]) % 12) + (hour[3].toLowerCase() === "p" ? 12 : 0), Number(hour[2] ?? 0), 0, 0);
+  const h = (Number(hour[1]) % 12) + (hour[3].toLowerCase() === "p" ? 12 : 0);
+  const m = Number(hour[2] ?? 0);
+  if (tz) next.setUTCHours(h, m, 0, 0);
+  else next.setHours(h, m, 0, 0);
   return next.getTime() > now ? next.getTime() : next.getTime() + 86_400_000;
 }
 

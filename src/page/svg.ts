@@ -109,13 +109,13 @@ function paintOf(css: string, opacity: number, el: SVGGraphicsElement, toSlide: 
   }
   const stops: Stop[] = [...(family.find((e) => e.querySelector("stop"))?.querySelectorAll("stop") ?? [])].map((s) => {
     const cs = getComputedStyle(s);
-    const at = s.getAttribute("offset") ?? "0";
+    const at = (s.getAttribute("offset") ?? "0").trim();
     return { at: at.endsWith("%") ? parseFloat(at) / 100 : +at, c: stopColor(cs.stopColor, +cs.stopOpacity * opacity) };
   });
   if (stops.length < 2) return stops[0] ? () => ({ solid: stops[0].c }) : null;
   const attr = (name: string) => family.find((e) => e.hasAttribute(name))?.getAttribute(name) ?? null;
   const n = (name: string, d: number) => {
-    const v = attr(name);
+    const v = attr(name)?.trim() ?? null;
     return v === null ? d : v.endsWith("%") ? parseFloat(v) / 100 : +v;
   };
   // Where the gradient's own coordinates land on the slide.
@@ -135,7 +135,7 @@ function paintOf(css: string, opacity: number, el: SVGGraphicsElement, toSlide: 
     const [x, y] = at(cx, cy);
     const reach = Math.sqrt(Math.hypot(at(cx + r, cy)[0] - x, at(cx + r, cy)[1] - y) * Math.hypot(at(cx, cy + r)[0] - x, at(cx, cy + r)[1] - y));
     return (b) => {
-      const far = Math.hypot(Math.max(x - b.x, b.x + b.w - x), Math.max(y - b.y, b.y + b.h - y));
+      const far = Math.hypot(Math.max(x - b.x, b.x + b.w - x), Math.max(y - b.y, b.y + b.h - y)) || 1;
       return { center: { x: (x - b.x) / (b.w || 1), y: (y - b.y) / (b.h || 1) }, stops: fitStops(stops, (s) => (s * reach) / far) };
     };
   }

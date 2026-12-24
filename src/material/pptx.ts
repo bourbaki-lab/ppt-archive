@@ -1,6 +1,6 @@
 import { pptxToDeck, type Converted } from "../read/index.ts";
 import { Package } from "../read/package.ts";
-import { all, get, type El, type Maybe } from "../read/xml.ts";
+import { all, get, rel, type El, type Maybe } from "../read/xml.ts";
 import { hold, readPage, ROOM, sayCut, type Held, shorten, table, underLock } from "./html.ts";
 import { Unreadable, type Reader } from "./types.ts";
 
@@ -75,7 +75,7 @@ function unseen(bytes: Buffer, deck: Converted): { texts: Map<number, string[]>;
 function slidePaths(pkg: Package): string[] {
   const main = pkg.linkOf("", "officeDocument") ?? pkg.names().find((n) => /(^|\/)presentation\.xml$/.test(n))!;
   const links = pkg.links(main);
-  return all(get(pkg.xml(main), "sldIdLst"), "sldId").map((s) => links.get(s.attr["r:id"])?.path).filter((p): p is string => !!p && !!pkg.xml(p));
+  return all(get(pkg.xml(main), "sldIdLst"), "sldId").map((s) => links.get(rel(s, "id") ?? "")?.path).filter((p): p is string => !!p && !!pkg.xml(p));
 }
 
 const inner = (el: Maybe): string => (el ? el.kids.map((k) => (k.name === "t" || k.name === "v" ? k.text : inner(k) + (k.name === "p" ? " " : ""))).join("") : "");
@@ -84,11 +84,16 @@ const inner = (el: Maybe): string => (el ? el.kids.map((k) => (k.name === "t" ||
 function smartArt(data: Maybe): string {
   const points = new Map(all(get(data, "ptLst"), "pt").map((p) => [p.attr.modelId, { kind: p.attr.type ?? "node", text: inner(get(p, "t")).replace(/\s+/g, " ").trim() }]));
   const kids = Map.groupBy(all(get(data, "cxnLst"), "cxn").filter((c) => !c.attr.type || c.attr.type === "parOf").sort((a, b) => +(a.attr.srcOrd ?? 0) - +(b.attr.srcOrd ?? 0)), (c) => c.attr.srcId);
-  const lines = (id: string, deep: number): string[] => (kids.get(id) ?? []).flatMap((c) => {
-    const p = points.get(c.attr.destId);
-    if (!p || !/^(node|asst)$/.test(p.kind) || deep > 8) return [];
-    return [...(p.text ? [`${"  ".repeat(deep)}- ${p.text}`] : []), ...lines(c.attr.destId, p.text ? deep + 1 : deep)];
-  });
+  const seen = new Set<string>();
+  const lines = (id: string, deep: number): string[] => {
+    if (seen.has(id)) return [];
+    seen.add(id);
+    return (kids.get(id) ?? []).flatMap((c) => {
+      const p = points.get(c.attr.destId);
+      if (!p || !/^(node|asst)$/.test(p.kind) || deep > 8 || seen.has(c.attr.destId)) return [];
+      return [...(p.text ? [`${"  ".repeat(deep)}- ${p.text}`] : []), ...lines(c.attr.destId, p.text ? deep + 1 : deep)];
+    });
+  };
   const root = [...points].find(([, p]) => p.kind === "doc")?.[0];
   const said = root ? lines(root, 0) : [...points.values()].flatMap((p) => (p.text ? [`- ${p.text}`] : []));
   return said.length ? `[그림: 스마트아트]\n\n${said.join("\n")}` : "";

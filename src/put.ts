@@ -1,5 +1,11 @@
-const SCENE = /<section\b[^>]*\sclass="(?:[^"]*\s)?scene(?:\s[^"]*)?"[^>]*>/g;
-const END = "</section>";
+const SCENE = /<section\b[^>]*\sclass="(?:[^"]*\s)?scene(?:\s[^"]*)?"[^>]*>/gi;
+
+function lastSectionEnd(html: string, after: number, before = html.length): number {
+  const re = /<\/section>/gi;
+  let found = -1;
+  for (const m of html.slice(0, before).matchAll(re)) if (m.index! >= after) found = m.index! + m[0].length;
+  return found;
+}
 
 /**
  * New slides for a deck in place of all the old ones. The deck keeps its style, its page counter and its script, so what
@@ -11,19 +17,33 @@ export function putSlides(deck: string, pages: string): { html: string; slides: 
   const [old] = deck.matchAll(SCENE);
   if (!old) throw new Error('덱에서 <section class="scene">을 찾지 못했습니다.');
   if (!first) throw new Error('장이 없습니다. 장마다 <section class="scene">으로 시작해야 합니다.');
+  const pagesEnd = lastSectionEnd(pages, first.index!);
+  if (pagesEnd < 0) throw new Error("닫히지 않은 <section>이 있습니다.");
+  const mainEnd = deck.slice(old.index!).search(/<\/main>/i);
+  const deckLimit = mainEnd >= 0 ? old.index! + mainEnd : deck.length;
+  const deckEnd = lastSectionEnd(deck, old.index!, deckLimit);
+  if (deckEnd < 0) throw new Error("덱에서 닫히는 </section>을 찾지 못했습니다.");
   const head = pages.slice(0, first.index);
   let slides = 0;
-  const body = pages.slice(first.index, pages.lastIndexOf(END) + END.length).replace(SCENE, (tag) => {
-    const plain = tag.replace(/\s+is-active\b/, "");
-    return slides++ ? plain : plain.replace(/\bscene\b/, "scene is-active");
+  const body = pages.slice(first.index, pagesEnd).replace(SCENE, (tag) => {
+    const n = slides++;
+    return tag.replace(/\sclass="([^"]*)"/i, (_, cls: string) => {
+      const parts = cls.split(/\s+/).filter((c) => c && c !== "is-active");
+      if (!n) {
+        const at = parts.indexOf("scene");
+        if (at >= 0) parts.splice(at + 1, 0, "is-active");
+        else parts.push("is-active");
+      }
+      return ` class="${parts.join(" ")}"`;
+    });
   });
-  let html = deck.slice(0, old.index) + body + deck.slice(deck.lastIndexOf(END) + END.length);
-  const title = head.match(/<title>[\s\S]*?<\/title>/)?.[0];
-  if (title) html = html.replace(/<title>[\s\S]*?<\/title>/, () => title);
-  const rules = [...head.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/g)].map((m) => m[1].trim()).filter(Boolean);
+  let html = deck.slice(0, old.index) + body + deck.slice(deckEnd);
+  const title = head.match(/<title>[\s\S]*?<\/title>/i)?.[0];
+  if (title) html = html.replace(/<title>[\s\S]*?<\/title>/i, () => title);
+  const rules = [...head.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)].map((m) => m[1].trim()).filter(Boolean);
   // Rules put in earlier went with the slides that are gone now.
-  html = html.replace(/<style data-put>[\s\S]*?<\/style>\n?/, "");
-  if (rules.length) html = html.replace("</head>", () => `<style data-put>\n${rules.join("\n")}\n</style>\n</head>`);
-  const lost = /<meta http-equiv="Content-Security-Policy"/.test(deck) ? body.split(SCENE).slice(1).flatMap((s, i) => [...s.matchAll(/<(?:img|image)\b[^>]*?\s(?:src|href|xlink:href)="(?!data:|#)([^"]+)"/g)].map((m) => ({ no: i + 1, file: m[1] }))) : [];
+  html = html.replace(/<style data-put>[\s\S]*?<\/style>\n?/i, "");
+  if (rules.length) html = html.replace(/<\/head>/i, () => `<style data-put>\n${rules.join("\n")}\n</style>\n</head>`);
+  const lost = /<meta http-equiv="Content-Security-Policy"/i.test(deck) ? body.split(SCENE).slice(1).flatMap((s, i) => [...s.matchAll(/<(?:img|image)\b[^>]*?\s(?:src|href|xlink:href)="(?!data:|#)([^"]+)"/gi)].map((m) => ({ no: i + 1, file: m[1] }))) : [];
   return { html, slides, lost };
 }

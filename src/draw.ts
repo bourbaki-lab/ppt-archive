@@ -44,23 +44,19 @@ export async function drawDeck(browser: Browser, file: string, drop = false): Pr
     await deck.close();
   }
   let at = 0;
-  let writer = new HTMLRewriter();
-  for (const kind of ["chart", "diagram"]) {
-    const home = `.deck > .scene [data-${kind}]`;
-    writer = writer
-      .on(home, {
-        element(el) {
-          const { svg } = made[at++] ?? {};
-          if (svg) el.prepend(svg, { html: true });
-          else if (drop) el.removeAttribute(`data-${kind}`).setInnerContent("");
-        },
-      })
-      .on(`${home} > svg[data-${kind}-key]`, {
-        element(el) {
-          if (made[at - 1]?.svg) el.remove();
-        },
-      });
-  }
+  const writer = new HTMLRewriter()
+    .on(".deck > .scene [data-chart], .deck > .scene [data-diagram]", {
+      element(el) {
+        const { svg } = made[at++] ?? {};
+        if (svg) el.prepend(svg, { html: true });
+        else if (drop) el.removeAttribute("data-chart").removeAttribute("data-diagram").setInnerContent("");
+      },
+    })
+    .on(".deck > .scene [data-chart] > svg[data-chart-key], .deck > .scene [data-diagram] > svg[data-diagram-key]", {
+      element(el) {
+        if (made[at - 1]?.svg) el.remove();
+      },
+    });
   const html = writer.transform(source);
   return {
     html,

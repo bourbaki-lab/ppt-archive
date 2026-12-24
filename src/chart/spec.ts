@@ -113,7 +113,12 @@ export function parseChart(json: string): ChartSpec {
   };
   const format = <T extends { format?: string }>(of: T, where = "") => {
     words(of, "format", where);
-    if (of.format !== undefined && (of.format.length > 200 || of.format.split(";").some((part) => decimalsOf(part) > 12))) fail(`${where}format이 너무 깁니다.`);
+    if (of.format !== undefined && (of.format.length > 200 || splitFormat(of.format).some((part) => decimalsOf(part) > 12))) fail(`${where}format이 너무 깁니다.`);
+  };
+  const checkLabels = (v: unknown, where: string) => {
+    if (v === undefined) return;
+    if (typeof v === "boolean" || v === "last" || (Array.isArray(v) && v.every((n) => typeof n === "number" && Number.isInteger(n) && n >= 0))) return;
+    fail(`${where}에는 true, false, "last" 또는 [0, 2]처럼 번호 목록을 적습니다(지금 ${show(v)}).`);
   };
   const colour = (v: unknown, where: string) => {
     // In a browser its own list of names decides, so that a misspelt one does not come out in the colour of the ink.
@@ -139,6 +144,11 @@ export function parseChart(json: string): ChartSpec {
   number(spec, "labelSize", 1, 200);
   number(spec, "gap", 0, 500);
   number(spec, "dot", 0, 200);
+  checkLabels(spec.labels, "labels");
+  if (spec.stacked !== undefined) {
+    if (typeof spec.stacked !== "boolean" && spec.stacked !== "percent") fail(`stacked에는 true, false, "percent" 가운데 하나를 적습니다(지금 ${show(spec.stacked)}).`);
+    if (spec.stacked && (spec.type === "scatter" || isRound(spec))) fail(`${spec.type} 차트에는 stacked를 쓸 수 없습니다.`);
+  }
   format(spec);
   if (spec.legend !== undefined && !["none", "top", "bottom", "right"].includes(spec.legend)) fail(`legend는 none, top, bottom, right 가운데 하나여야 합니다(지금 ${show(spec.legend)}).`);
   if (spec.categories !== undefined) {
@@ -177,6 +187,8 @@ export function parseChart(json: string): ChartSpec {
       number(s.outline, "width", 0, 100, `${whose}outline.`);
     }
     number(s, "width", 0, 100, whose);
+    checkLabels(s.labels, `${whose}labels`);
+    checkLabels(s.dots, `${whose}dots`);
     format(s, whose);
   }
   if (spec.labelAt !== undefined && spec.labelAt !== "inside") fail(`labelAt에는 "inside"만 쓸 수 있습니다(지금 "${spec.labelAt}").`);
@@ -215,15 +227,65 @@ export function seriesColor(spec: ChartSpec, i: number, point?: number): string 
   return s.color ?? PALETTE[i % PALETTE.length];
 }
 
-const bare = (format: string) => format.split(";")[0].replace(/"[^"]*"|\\./g, "");
+function splitFormat(format: string): string[] {
+  const parts: string[] = [];
+  let cur = "";
+  let quoted = false;
+  for (let i = 0; i < format.length; i++) {
+    const c = format[i];
+    if (quoted) {
+      cur += c;
+      if (c === '"') quoted = false;
+    } else if (c === "\\") {
+      cur += c + (format[++i] ?? "");
+    } else if (c === '"') {
+      quoted = true;
+      cur += c;
+    } else if (c === ";") {
+      parts.push(cur);
+      cur = "";
+    } else cur += c;
+  }
+  parts.push(cur);
+  return parts;
+}
+
+function findNumberSpan(part: string): { start: number; end: number; token: string } | null {
+  let quoted = false;
+  for (let i = 0; i < part.length; i++) {
+    const c = part[i];
+    if (quoted) {
+      if (c === '"') quoted = false;
+      continue;
+    }
+    if (c === '"') {
+      quoted = true;
+      continue;
+    }
+    if (c === "\\" || c === "_") {
+      i++;
+      continue;
+    }
+    if (c === "#" || c === "0") {
+      const m = part.slice(i).match(/^[#0][#0,]*(?:\.[#0]+)?/);
+      if (m) return { start: i, end: i + m[0].length, token: m[0] };
+    }
+  }
+  return null;
+}
+
+const bare = (format: string) => splitFormat(format)[0].replace(/"[^"]*"|\\./g, "");
 /** Digits a format shows after the point, counted on the plain number: "0%" shows hundredths. */
 export const decimalsOf = (format: string) => (bare(format).match(/\.([#0]+)/)?.[1].length ?? 0) + (bare(format).includes("%") ? 2 : 0);
 
-/** The number format of a chart. Without one, it shows as many decimals as the numbers have, two at most. */
+/** The number format of a chart. Without one, it shows as many decimals as the numbers have, two at most (up to 6 for tiny values). */
 export function formatOf(spec: ChartSpec): string {
   if (spec.stacked === "percent") return "0%";
   if (spec.format && spec.format !== "General") return spec.format;
-  const digits = Math.max(0, ...spec.series.flatMap((s) => s.values.map((v) => (v === null ? 0 : (String(+v.toFixed(2)).split(".")[1]?.length ?? 0)))));
+  const nums = spec.series.flatMap((s) => s.values.filter((v): v is number => v !== null && v !== 0));
+  const maxAbs = nums.length ? Math.max(...nums.map(Math.abs)) : 0;
+  const cap = maxAbs > 0 && maxAbs < 0.05 ? 6 : 2;
+  const digits = Math.max(0, ...nums.map((v) => v.toFixed(cap).replace(/0+$/, "").split(".")[1]?.length ?? 0));
   return digits ? "#,##0." + "0".repeat(digits) : "#,##0";
 }
 
@@ -267,15 +329,15 @@ export const labelSize = (spec: ChartSpec, size: number) => spec.labelSize ?? si
 /** Number -> text for the small part of Excel's format language that charts need. */
 export function formatNumber(value: number, format = "General"): string {
   // "plus;minus;zero": a part of its own for negative numbers brings its own sign.
-  const parts = format.split(";");
+  const parts = splitFormat(format);
   const part = value < 0 && parts[1] !== undefined ? parts[1] : value === 0 && parts[2] !== undefined ? parts[2] : parts[0];
   const signed = part === parts[0];
-  const m = part.match(/[#0][#0,]*(?:\.[#0]+)?/);
+  const span = findNumberSpan(part);
   const literal = (s: string) => s.replace(/\\(.)/g, "$1").replace(/"([^"]*)"/g, "$1").replace(/_./g, "");
-  if (!m || m.index === undefined) return /General/.test(part) || !part ? String(+value.toFixed(6)) : literal(part);
-  const before = literal(part.slice(0, m.index));
-  const after = literal(part.slice(m.index + m[0].length));
-  const [whole, decimals = ""] = m[0].split(".");
+  if (!span) return /General/.test(bare(part)) || !part ? String(+value.toFixed(6)) : literal(part);
+  const before = literal(part.slice(0, span.start));
+  const after = literal(part.slice(span.end));
+  const [whole, decimals = ""] = span.token.split(".");
   const scaled = Math.abs(bare(part).includes("%") ? value * 100 : value);
   let [int, frac = ""] = scaled.toFixed(decimals.length).split(".");
   const must = decimals.replace(/#/g, "").length;

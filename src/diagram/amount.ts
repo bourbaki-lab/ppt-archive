@@ -34,21 +34,36 @@ export function treemap(b: Board, spec: { items: Valued[]; format?: string }): n
   for (let i = 0; i < items.length; ) {
     // Fill the short side with as many parts as keep the row's shapes close to squares.
     const side = Math.min(room.w, room.h);
+    if (side <= 1e-6) {
+      while (i < items.length) {
+        places.push({ x: room.x, y: room.y, w: 0, h: 0 });
+        i++;
+      }
+      break;
+    }
     const worst = (n: number) => {
       const areas = items.slice(i, i + n).map((k) => k.value * scale);
       const thick = sum(areas) / side;
-      return Math.max(...areas.map((a) => Math.max(thick / (a / thick), a / thick / thick)));
+      if (thick <= 1e-9) return Infinity;
+      return Math.max(...areas.map((a) => (a <= 1e-12 ? Infinity : Math.max(thick / (a / thick), a / thick / thick))));
     };
     let n = 1;
     while (i + n < items.length && worst(n + 1) <= worst(n)) n++;
     const areas = items.slice(i, i + n).map((k) => k.value * scale);
-    const thick = sum(areas) / side;
+    const span = room.w >= room.h ? room.w : room.h;
+    const thick = Math.min(span, sum(areas) / side);
+    if (thick <= 1e-9) {
+      for (let k = 0; k < n; k++) places.push({ x: room.x, y: room.y, w: 0, h: 0 });
+      i += n;
+      continue;
+    }
     let at = 0;
     for (const a of areas) {
-      places.push(room.w >= room.h ? { x: room.x, y: room.y + at, w: thick, h: a / thick } : { x: room.x + at, y: room.y, w: a / thick, h: thick });
-      at += a / thick;
+      const len = Math.max(0, Math.min(side - at, a / thick));
+      places.push(room.w >= room.h ? { x: room.x, y: room.y + at, w: thick, h: len } : { x: room.x + at, y: room.y, w: len, h: thick });
+      at += len;
     }
-    room = room.w >= room.h ? { ...room, x: room.x + thick, w: room.w - thick } : { ...room, y: room.y + thick, h: room.h - thick };
+    room = room.w >= room.h ? { ...room, x: room.x + thick, w: Math.max(0, room.w - thick) } : { ...room, y: room.y + thick, h: Math.max(0, room.h - thick) };
     i += n;
   }
   const gap = 4;
@@ -57,8 +72,9 @@ export function treemap(b: Board, spec: { items: Valued[]; format?: string }): n
   items.forEach((item, i) => {
     const p = places[i];
     const r = { x: p.x + (p.x > 0.5 ? gap / 2 : 0), y: p.y + (p.y > 0.5 ? gap / 2 : 0), w: 0, h: 0 };
-    r.w = p.x + p.w - r.x - (p.x + p.w < b.w - 0.5 ? gap / 2 : 0);
-    r.h = p.y + p.h - r.y - (p.y + p.h < b.h - 0.5 ? gap / 2 : 0);
+    r.w = Math.max(0, p.x + p.w - r.x - (p.x + p.w < b.w - 0.5 ? gap / 2 : 0));
+    r.h = Math.max(0, p.y + p.h - r.y - (p.y + p.h < b.h - 0.5 ? gap / 2 : 0));
+    if (r.w <= 0 || r.h <= 0) return void small.push(item.name);
     const shade = 0.12 + 0.88 * Math.sqrt(item.value / items[0].value);
     const skin = b.s.look === "line" ? dress(b.s, item.on) : { fill: item.on ? b.s.point : tint(b, b.s.look === "solid" ? 0.5 + shade / 2 : shade * 0.8), edge: null, ink: "" };
     if (item.on) Object.assign(skin, loud(b.s));
@@ -102,7 +118,12 @@ export function sankey(b: Board, spec: { flows: [string, string, number][]; on?:
   const bar = 18;
   const gap = Math.max(14, tall * 0.5);
   // A thin bar takes the room of its name, so the bars together may have to be a little less tall than the picture.
-  let scale = Math.min(...cols.map((c) => (b.h - Math.max(0, c.length - 1) * gap - Math.max(0, tall - 20)) / sum(c.map((i) => value[i]))));
+  const maxColSum = Math.max(1e-9, ...cols.map((c) => sum(c.map((i) => value[i]))));
+  let scale = Math.min(...cols.map((c) => {
+    const s = sum(c.map((i) => value[i]));
+    return s > 0 ? Math.max(0.01, b.h - Math.max(0, c.length - 1) * gap - Math.max(0, tall - 20)) / s : Infinity;
+  }));
+  if (!Number.isFinite(scale) || scale <= 0) scale = b.h / maxColSum;
   const fits = (k: number) => cols.every((c) => sum(c.map((i) => Math.max(value[i] * k + gap, tall + 6))) - 6 <= b.h);
   if (!fits(scale)) {
     let low = 0;
@@ -111,16 +132,18 @@ export function sankey(b: Board, spec: { flows: [string, string, number][]; on?:
       if (fits(half)) low = half;
       else scale = half;
     }
-    scale = low || scale;
-    if (scale * Math.max(...cols.map((c) => sum(c.map((i) => value[i])))) < b.h * 0.12) b.trouble.push("한 줄에 선 것이 많아 흐름이 실처럼 가늘음: 작은 것은 '그 밖'으로 묶거나 그림을 키우기");
+    scale = Math.max(low || scale, 0.001);
+    if (scale * maxColSum < b.h * 0.12) b.trouble.push("한 줄에 선 것이 많아 흐름이 실처럼 가늘음: 작은 것은 '그 밖'으로 묶거나 그림을 키우기");
   }
   const height = value.map((v) => v * scale);
-  const x = (i: number) => edges[0] + (depth > 1 ? (layer[i] / (depth - 1)) * (b.w - edges[0] - edges[1] - bar) : 0);
+  const x = (i: number) => edges[0] + (depth > 1 ? (layer[i] / (depth - 1)) * Math.max(0, b.w - edges[0] - edges[1] - bar) : 0);
   const y = names.map(() => 0);
   const stack = (c: number[], want: number[]) => {
     // Bars keep clear of each other, and so do the words beside them.
     const apart = c.slice(1).map((i, k) => (height[c[k]] + height[i]) / 2 + gap);
-    const mids = spread(want, apart.map((v) => Math.max(v, tall + 6)), Math.max(height[c[0]], tall) / 2, b.h - Math.max(height[c.at(-1)!], tall) / 2);
+    const lo = Math.min(b.h / 2, Math.max(height[c[0]], tall) / 2);
+    const hi = Math.max(lo, b.h - Math.min(b.h / 2, Math.max(height[c.at(-1)!], tall) / 2));
+    const mids = spread(want, apart.map((v) => Math.max(v, tall + 6)), lo, hi);
     c.forEach((i, k) => (y[i] = mids[k] - height[i] / 2));
   };
   cols.forEach((c) => {
@@ -199,10 +222,10 @@ export function people(b: Board, spec: { groups: Crowd[]; icon?: Icon; unit?: st
   const lines: number[][] = [[]];
   says.forEach((_, i) => (sum(lines.at(-1)!.map((k) => widths[k])) + widths[i] - 34 > b.w && lines.at(-1)!.length ? lines.push([i]) : lines.at(-1)!.push(i)));
   const foot = lines.length * size * 1.55 + 14;
-  const h = b.h - foot;
+  const h = Math.max(10, b.h - foot);
   // The number of columns that makes the figures largest. Rows are left open only at the end.
   const space = wide < 1 ? 0.2 : 0.14;
-  const sizeAt = (cols: number) => Math.min(b.w / (cols * (wide + space) - space), h / (Math.ceil(total / cols) * (1 + space) - space), 190);
+  const sizeAt = (cols: number) => Math.max(1, Math.min(b.w / (cols * (wide + space) - space), h / (Math.ceil(total / cols) * (1 + space) - space), 190));
   const covers = (cols: number) => (sizeAt(cols) ** 2 * cols * (wide + space) * Math.ceil(total / cols) * (1 + space)) / (b.w * h);
   // Full rows, and rows of five or ten, can be counted at a glance. Of two ways that are as large, the one that fills the box.
   const tidy = (cols: number) => sizeAt(cols) * (total % cols ? 0.6 : 1) * (total > 12 && cols % 5 ? 0.8 : 1) * (1 + covers(cols) * 0.12);
@@ -310,7 +333,8 @@ export function change(b: Board, spec: { ends: [string, string]; items: { name: 
   const size = b.s.size;
   const num = Math.max(...all.map((v) => b.measure(write(v), size, true)));
   const { words, left, right, step, y } = rows(b, spec.items.map((i) => i.name), size * 2.1, num + 22);
-  const [lo, hi] = [spec.min ?? Math.min(...all), spec.max ?? Math.max(...all)];
+  let [lo, hi] = [spec.min ?? Math.min(...all), spec.max ?? Math.max(...all)];
+  if (lo >= hi) [lo, hi] = [Math.min(...all), Math.max(...all)];
   const from = left + num + 22;
   const x = (v: number) => from + ((v - lo) / (hi - lo || 1)) * (right - from);
   const pale = mix(b.s.paper, b.s.main, 0.5);
@@ -357,14 +381,16 @@ export function bullet(b: Board, spec: { items: { name: string; value: number; g
   const values = Math.max(...says.map(([v]) => b.measure(v, big, true)));
   const tail = (close ? values + 12 + goals : Math.max(values, goals)) + 24;
   const { words, left, right, step, y } = rows(b, spec.items.map((i) => i.name), 0, tail);
-  const max = spec.max ?? Math.max(...all) * 1.04;
-  const x = (v: number) => left + (Math.max(0, v) / max) * (right - left);
+  const rawMax = spec.max ?? Math.max(...all) * 1.04;
+  const max = rawMax > 0 ? rawMax : 1;
+  const track = Math.max(0, right - left);
+  const x = (v: number) => left + (Math.min(max, Math.max(0, v)) / max) * track;
   const h = Math.min(step * 0.5, 40);
   spec.items.forEach((item, i) => {
     const cy = y(i);
     const color = item.on ? b.s.point : b.s.main;
-    b.draw(`<rect x="${f(left)}" y="${f(cy - h / 2)}" width="${f(right - left)}" height="${f(h)}" style="fill:${mix(b.s.paper, b.s.main, isDark(b.s.paper) ? 0.2 : 0.1)};stroke:none"/>`);
-    b.draw(`<rect x="${f(left)}" y="${f(cy - h * 0.28)}" width="${f(x(item.value) - left)}" height="${f(h * 0.56)}" style="fill:${color};stroke:none"/>`);
+    b.draw(`<rect x="${f(left)}" y="${f(cy - h / 2)}" width="${f(track)}" height="${f(h)}" style="fill:${mix(b.s.paper, b.s.main, isDark(b.s.paper) ? 0.2 : 0.1)};stroke:none"/>`);
+    b.draw(`<rect x="${f(left)}" y="${f(cy - h * 0.28)}" width="${f(Math.max(0, x(item.value) - left))}" height="${f(h * 0.56)}" style="fill:${color};stroke:none"/>`);
     b.draw(`<rect x="${f(x(item.goal) - 2.5)}" y="${f(cy - h * 0.62)}" width="5" height="${f(h * 1.24)}" style="fill:${b.s.ink};stroke:none"/>`);
     b.label(words.blocks[i], 0, cy, item.on ? wordy(b.s.point, b.s) : b.s.ink, "start");
     b.words([says[i][0]], close ? b.w - goals - 12 : b.w, close ? cy : cy - small * 0.62, { size: big, bold: true, ink: wordy(color, b.s), anchor: "end" });
@@ -391,7 +417,7 @@ export function heat(b: Board, spec: { cols: string[]; rows: { name: string; val
   const loose = lay(999);
   const { names, left, w, heads, top, h } = Math.max(...loose.names.h) > loose.h + gap ? lay(loose.h + gap) : loose;
   const y0 = top + Math.max(0, (b.h - top - h * spec.rows.length - gap * (spec.rows.length - 1)) / 2);
-  const size = Math.min(b.s.size, ...list.map((v) => Math.floor(((w - 10) / b.measure(write(v), 100)) * 100)), Math.floor(h / 1.35));
+  const size = Math.max(1, Math.min(b.s.size, ...list.map((v) => Math.floor(((Math.max(1, w - 10)) / Math.max(1, b.measure(write(v), 100))) * 100)), Math.floor(Math.max(1, h) / 1.35)));
   if (size < Math.min(b.s.size, 17)) b.trouble.push(`칸이 좁아 숫자가 ${size}px로 작음: 칸을 줄이거나 그림을 키우기`);
   spec.cols.forEach((_, c) => b.label(heads.blocks[c], left + c * (w + gap) + w / 2, y0 - 10 - heads.h[c], b.s.ink, "middle", "top"));
   spec.rows.forEach((row, r) => {

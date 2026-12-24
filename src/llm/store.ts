@@ -71,6 +71,19 @@ export function kept(): Kept {
   }
 }
 
+function readKept(): Kept {
+  let raw: string;
+  try {
+    raw = readFileSync(FILE, "utf8");
+  } catch (e) {
+    if ((e as NodeJS.ErrnoException).code === "ENOENT") return {};
+    throw e;
+  }
+  const parsed = JSON.parse(raw);
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new SyntaxError("invalid links.json");
+  return parsed as Kept;
+}
+
 const home = () => {
   mkdirSync(dataHome, { recursive: true, mode: 0o700 });
   chmodSync(dataHome, 0o700); // the folder may have been there already, and wider open
@@ -132,7 +145,11 @@ export function locked<T>(name: string, work: () => Promise<T> | T): Promise<T> 
         const [who] = inside(door);
         // killed while it held it, or asleep for so long that nobody waits
         if (who && (!lives(Number(who)) || age > STALE)) open(who);
-        else await pause(40);
+        else if (!who && age > STALE) {
+          try {
+            rmdirSync(door);
+          } catch {}
+        } else await pause(40);
       }
     }
     try {
@@ -148,7 +165,7 @@ export function locked<T>(name: string, work: () => Promise<T> | T): Promise<T> 
 /** Change what is kept. The file is read again first, so what another hanjang wrote meanwhile stays. */
 export const change = (edit: (all: Kept) => void) =>
   locked("links", () => {
-    const all = kept();
+    const all = readKept();
     edit(all);
     write(all);
   });

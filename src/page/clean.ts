@@ -55,7 +55,7 @@ const ATTRIBUTES = {
 };
 /** Attributes that are only words: whatever stands in them, nobody follows it. */
 const SAYS = /^(?:alt|title|abbr|class|lang|datetime|aria-.+|data-.+)$/;
-const PICTURE = /^data:image\/[a-z0-9.+-]+[;,]/i;
+const PICTURE = /^data:image\/(?:png|jpe?g|gif|webp|avif|bmp|x-icon|vnd\.microsoft\.icon)[;,]/i;
 /** More than any of the designs needs on one slide. */
 const [OFTEN, SHAPES] = [3, 5000];
 /** Numbers of a filter that make Chrome work for minutes, and the most that still looks like something. */
@@ -175,10 +175,10 @@ function clean(section: HTMLElement, no: number, before: string, others: number[
   for (const el of section.querySelectorAll("[data-edit-id]")) label(el, el.getAttribute("data-edit-id")!);
   for (const el of section.querySelectorAll("h1,h2,h3,p,ul,ol,table,figure")) if (!el.hasAttribute("data-edit-id") && !el.closest("svg,.notes")) label(el, el.localName), el.setAttribute("data-edit-kind", /^h/.test(el.localName) ? "heading" : el.localName === "p" ? "text" : el.localName === "table" ? "table" : el.localName === "figure" ? "figure" : "list");
 
+  section.classList.remove("deck", "hud", "is-active", "is-deck", "notes");
   section.classList.add("scene");
   // The frame of a sealed deck outranks every rule, but not what stands on the slide itself.
   if (/!\s*important/i.test(section.getAttribute("style") ?? "")) section.setAttribute("style", section.style.cssText.replace(/\s*!important/g, ""));
-  section.classList.remove("is-active");
   section.removeAttribute("id");
   section.removeAttribute("hidden");
   section.setAttribute("data-edit-id", `s${no}`);
@@ -216,7 +216,8 @@ function readable(section: Element): string {
 
 /** Copies of copies: ten uses in each of five groups are a hundred thousand shapes. Takes out those that come to too many, or go round in a circle. */
 function unfold(section: Element): number {
-  const named = new Map([...section.querySelectorAll("[id]")].map((e) => [e.id, e]));
+  const named = new Map<string, Element>();
+  for (const e of section.querySelectorAll("[id]")) if (!named.has(e.id)) named.set(e.id, e);
   const known = new Map<Element, number>();
   const weigh = (el: Element, path: Element[]): number => {
     if (known.has(el)) return known.get(el)!;
@@ -306,7 +307,8 @@ function settle(section: HTMLElement): HTMLElement | null {
 // ---- CSS ------------------------------------------------------------------------------------------------------------
 
 /** An address inside the slide itself: a name in it, or a picture that is all there. */
-const OWN = /url\(\s*(?:"#[^"\\()]*"|'#[^'\\()]*'|#[^\s"'\\()]*|"data:image\/[^"\\]*"|'data:image\/[^'\\]*'|data:image\/[^\s"'\\()]*)\s*\)/gi;
+const DATA_PIC = "data:image\\/(?:png|jpe?g|gif|webp|avif|bmp|x-icon|vnd\\.microsoft\\.icon)[;,][a-z0-9+/=._~:%-]*";
+const OWN = new RegExp(`url\\(\\s*(?:"#[^"'\\\\()\\s;]*"|'#[^"'\\\\()\\s;]*'|#[^\\s"'\\\\();]*|"${DATA_PIC}"|'${DATA_PIC}'|${DATA_PIC})\\s*\\)`, "gi");
 const CALLS = /url\s*\(|(?:^|[^\w-])(?:src|image|element|expression)\s*\(|image-set|@import|@font-face|<url|javascript:|behaviou?r\s*:|-moz-binding/i;
 
 /**
@@ -324,10 +326,13 @@ function calls(css: string): boolean {
 }
 
 /** Declarations that can stay as they were written, in the words and colours of the model. */
-const isSimple = (css: string) => !/[\\<@{}]|\/\*|fixed|visibility|transition|animation|filter|!|\ball\s*:|position\s*:\s*var/i.test(css) && !calls(css);
+const isSimple = (css: string) => !/[\\<@{}\n\r]|\/\*|url\s*\(|fixed|visibility|transition|animation|filter|!|\ball\s*:|position\s*:\s*var/i.test(css) && !calls(css);
 
 /** A blur over half the slide, in boxes that stand in each other, takes gigabytes. */
-const isLight = (filter: string) => !/calc|var\(|env\(/.test(filter) && [...filter.replace(/url\([^)]*\)/g, "").matchAll(/([\d.]+)(px|[a-z]+)/g)].every(([, n, unit]) => /^(?:deg|rad|turn|s)$/.test(unit) || +n <= (unit === "px" ? 60 : /^r?em$/.test(unit) ? 3 : 0));
+const isLight = (filter: string) => !/calc|var\(|env\(/i.test(filter) && [...filter.replace(/url\([^)]*\)/gi, "").matchAll(/([\d.]+)(px|[a-z]+)/gi)].every(([, n, unit]) => {
+  const u = unit.toLowerCase();
+  return /^(?:deg|rad|turn|s)$/.test(u) || +n <= (u === "px" ? 60 : /^r?em$/.test(u) ? 3 : 0);
+});
 
 /** Goes through declarations as the browser itself has read them. Says which ones had to go. */
 function tame(style: CSSStyleDeclaration): string[] {

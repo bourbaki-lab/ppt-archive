@@ -181,7 +181,7 @@ export function chartXml(node: ChartNode, theme: Theme): string {
   const bare = '<c:spPr><a:ln w="19050"><a:noFill/></a:ln></c:spPr>';
   const grouping = share ? "percentStacked" : spec.stacked ? "stacked" : null;
   let body = "";
-  if (spec.type === "column" || spec.type === "bar")
+  if (bars.length && (spec.type === "column" || spec.type === "bar"))
     body +=
       `<c:barChart><c:barDir val="${spec.type === "bar" ? "bar" : "col"}"/><c:grouping val="${grouping ?? "clustered"}"/><c:varyColors val="0"/>` +
       bars.map((i) => `<c:ser>${head(i)}<c:spPr>${solid(seriesColor(spec, i))}${edge(i)}</c:spPr><c:invertIfNegative val="0"/>${points(i, false)}${labelsFor(i, "bar")}${cat()}${val(i)}</c:ser>`).join("") +
@@ -224,4 +224,4 @@ export function chartXml(node: ChartNode, theme: Theme): string {
   );
 }
 
-const frac = (n: number) => +Math.min(1, Math.max(0, n)).toFixed(5);
+const frac = (n: number) => (Number.isFinite(n) ? +Math.min(1, Math.max(0, n)).toFixed(5) : 0);

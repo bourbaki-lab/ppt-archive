@@ -33,6 +33,14 @@ final class PageView: WKWebView {
   }
 }
 
+private final class WeakMessageHandler: NSObject, WKScriptMessageHandler {
+  weak var target: WKScriptMessageHandler?
+  init(_ target: WKScriptMessageHandler) { self.target = target }
+  func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
+    target?.userContentController(controller, didReceive: message)
+  }
+}
+
 final class Page: NSObject, WKNavigationDelegate, WKUIDelegate, WKDownloadDelegate, WKScriptMessageHandler {
   let web: PageView
   private unowned let window: NSWindow
@@ -43,6 +51,7 @@ final class Page: NSObject, WKNavigationDelegate, WKUIDelegate, WKDownloadDelega
   private let lost: () -> Void
   private var accept = ""
   private var saving: [ObjectIdentifier: (from: URL, to: URL)] = [:]
+  private var pendingArrival: DispatchWorkItem?
 
   /// `answered`: the server has begun to answer. `arrived`: the page stands. `lost`: it cannot be reached.
   init(window: NSWindow, answered: @escaping () -> Void, arrived: @escaping () -> Void, lost: @escaping () -> Void) {
@@ -58,7 +67,7 @@ final class Page: NSObject, WKNavigationDelegate, WKUIDelegate, WKDownloadDelega
     web = PageView(frame: window.contentLayoutRect, configuration: all)
     super.init()
     // Which kinds of file a picker wants: WebKit does not pass this on.
-    all.userContentController.add(self, name: "accept")
+    all.userContentController.add(WeakMessageHandler(self), name: "accept")
     let tell = "addEventListener('click', (e) => { if (e.target.type === 'file') webkit.messageHandlers.accept.postMessage(e.target.accept || ''); }, true);"
     all.userContentController.addUserScript(WKUserScript(source: tell, injectionTime: .atDocumentStart, forMainFrameOnly: true))
     web.navigationDelegate = self
@@ -69,7 +78,18 @@ final class Page: NSObject, WKNavigationDelegate, WKUIDelegate, WKDownloadDelega
     web.pageZoom = zoom
   }
 
+  deinit {
+    pendingArrival?.cancel()
+    web.configuration.userContentController.removeScriptMessageHandler(forName: "accept")
+  }
+
+  private func cancelArrival() {
+    pendingArrival?.cancel()
+    pendingArrival = nil
+  }
+
   func load(_ url: URL) {
+    cancelArrival()
     home = url
     web.load(URLRequest(url: url))
   }
@@ -97,9 +117,14 @@ final class Page: NSObject, WKNavigationDelegate, WKUIDelegate, WKDownloadDelega
 
   /// Files opened with the app, given to the page as soon as it can take them.
   func take(_ files: [URL]) {
+    let maxBytes = 1024 * 1024 * 1024 // 1 GB, matching server limit
     DispatchQueue.global(qos: .userInitiated).async { [self] in
-      var read: [[String: String]] = [], missed: [String] = []
+      var read: [[String: String]] = [], missed: [String] = [], tooBig: [String] = []
       for file in files {
+        if let fileSize = (try? file.resourceValues(forKeys: [.fileSizeKey]))?.fileSize, fileSize > maxBytes {
+          tooBig.append(file.lastPathComponent)
+          continue
+        }
         guard let bytes = try? Data(contentsOf: file) else { missed.append(file.lastPathComponent); continue }
         let type = UTType(filenameExtension: file.pathExtension)?.preferredMIMEType ?? "application/octet-stream"
         read.append(["name": file.lastPathComponent.precomposedStringWithCanonicalMapping, "type": type, "base64": bytes.base64EncodedString()])
@@ -111,7 +136,8 @@ final class Page: NSObject, WKNavigationDelegate, WKUIDelegate, WKDownloadDelega
         return true;
         """
       DispatchQueue.main.async { [self] in
-        if !missed.isEmpty { say("파일을 읽지 못했습니다", "\(missed.joined(separator: ", "))\n파일이 그 자리에 있는지 확인하고 다시 넣어 주세요.") }
+        if !tooBig.isEmpty { say("파일이 너무 큽니다", "\(tooBig.joined(separator: ", "))\n1GB보다 작은 파일만 넣을 수 있습니다.") }
+        else if !missed.isEmpty { say("파일을 읽지 못했습니다", "\(missed.joined(separator: ", "))\n파일이 그 자리에 있는지 확인하고 다시 넣어 주세요.") }
         guard !read.isEmpty else { return }
         web.callAsyncJavaScript(given, arguments: ["files": read], in: nil, in: .page) { [self] in
           if (try? $0.get()) as? Bool == false { say("이 화면에는 자료를 넣을 수 없습니다", "보기 메뉴에서 처음 화면을 누른 뒤에 다시 넣어 주세요.") }
@@ -120,7 +146,10 @@ final class Page: NSObject, WKNavigationDelegate, WKUIDelegate, WKDownloadDelega
     }
   }
 
-  private func say(_ what: String, _ then: String) { Outside.ask(alert(what, then, "확인"), window) { _ in } }
+  private func say(_ what: String, _ then: String) {
+    guard window.attachedSheet == nil else { return }
+    Outside.ask(alert(what, then, "확인"), window) { _ in }
+  }
 
   // MARK: 확대
 
@@ -161,11 +190,25 @@ final class Page: NSObject, WKNavigationDelegate, WKUIDelegate, WKDownloadDelega
 
   func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) {
     answered()
+    cancelArrival()
+    let work = DispatchWorkItem { [weak self] in
+      self?.pendingArrival = nil
+      self?.arrived()
+    }
+    pendingArrival = work
     // A picture that is slow to come does not hold up the page.
-    DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { [self] in arrived() }
+    DispatchQueue.main.asyncAfter(deadline: .now() + 1.5, execute: work)
   }
-  func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) { arrived() }
+  func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+    cancelArrival()
+    arrived()
+  }
+  func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
+    cancelArrival()
+    if (error as NSError).domain == NSURLErrorDomain, (error as NSError).code != NSURLErrorCancelled { lost() }
+  }
   func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
+    cancelArrival()
     // Everything else here is a page that was left, or that turned into a download.
     if (error as NSError).domain == NSURLErrorDomain, (error as NSError).code != NSURLErrorCancelled { lost() }
   }

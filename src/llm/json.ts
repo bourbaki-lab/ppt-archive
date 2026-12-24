@@ -36,6 +36,7 @@ function piece(text: string, from: number): string | undefined {
     const c = text[i];
     if (quoted) c === "\\" ? i++ : c === '"' && (quoted = false);
     else if (c === '"') quoted = true;
+    else if (c === "/" && text[i + 1] === "/") while (i + 1 < text.length && text[i + 1] !== "\n") i++;
     else if (c === "{" || c === "[") deep++;
     else if ((c === "}" || c === "]") && !--deep) return text.slice(from, i + 1);
   }
@@ -44,7 +45,10 @@ function piece(text: string, from: number): string | undefined {
 /** Every value that the answer may have meant: the whole of it, what is fenced, then whatever stands between brackets. */
 export function* found(answer: string): Generator<unknown> {
   const text = answer.replace(/^\uFEFF/, "").trim();
-  const fenced = [...text.matchAll(/```[a-z]*[ \t]*\n([\s\S]*?)\n?[ \t]*```/gi)].map((m) => m[1]);
+  const fenced = [
+    ...[...text.matchAll(/```[\w-]*[ \t]*\r?\n([\s\S]*?)\r?\n[ \t]*```(?=[ \t]*(?:\r?\n|$))/gi)].map((m) => m[1]),
+    ...[...text.matchAll(/```[\w-]*[ \t]*\r?\n([\s\S]*?)\r?\n?[ \t]*```/gi)].map((m) => m[1]),
+  ];
   for (const t of [text, ...fenced]) {
     const v = /^\s*[{[]/.test(t) ? read(t) : undefined;
     if (v) yield v.value;

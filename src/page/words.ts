@@ -10,6 +10,7 @@ const ALONE =
   `${ANY},${ANY}::before,${ANY}::after{background:none!important;border-color:transparent!important;outline-color:transparent!important;box-shadow:none!important;text-shadow:none!important}`;
 let style: HTMLStyleElement | null = null;
 const wear = (css: string) => {
+  style?.remove();
   style = document.head.appendChild(document.createElement("style"));
   style.textContent = css;
 };

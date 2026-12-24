@@ -60,6 +60,8 @@ Google AI Pro and Ultra subscriptions cannot be connected: Google [does not allo
 > **Use Codex, or an API key from Anthropic, OpenAI or Gemini.** If you want Claude models, an [Anthropic API key](https://platform.claude.com/settings/keys) is the clear way.
 
 
+### What it reads and what it does not
+
 Words, tables, the numbers in charts, speaker notes and pictures are read. Scanned PDFs are read by an LLM that can see. `.doc`, `.xls`, `.ppt` and Hangul files are not read; save them in a new format or as PDF.
 
 To keep an original, an LLM that can see looks at every page and reads the names that stand there only as logos, and which words belong to which photograph. This happens with a single file of up to 60 pages that is a PPTX, or a PDF with fewer than 600 letters to a page. Anything else becomes a new talk. A model without eyes keeps the order, words and photographs, but not the logos and the colour. Up to 150 pictures are taken. If words or photographs of the original are missing from a finished slide, you are told which.
@@ -104,6 +106,7 @@ For Codex, put it in `~/.codex/skills/hanjang`. For any other AI, tell it to rea
 
 | Command | What it does |
 |---|---|
+| `hanjang app` | Opens the upload screen |
 | `hanjang list` | Lists the 93 designs. `list charts`: 76 charts, infographics and drawings, `list stories`: orders of telling, `list palettes`: colour sets |
 | `hanjang show swiss` | One of them in detail, with what to keep and what to avoid |
 | `hanjang start swiss talk.html` | Starts a new deck from a sample. Add `--colors "#0b5fff"` to change its colour too |

@@ -149,7 +149,7 @@ export function checkPlan(v: unknown, material: Material, count = 0): Plan {
     minutes: Number(o.minutes) || slides.length,
     aim: said(o.aim),
     slides,
-    telling: telling > 1 && telling <= slides.length ? telling : Math.max(2, slides.findIndex((s, i) => i && !(s.shows in SHOWS)) + 1),
+    telling: Number.isInteger(telling) && telling > 1 && telling <= slides.length ? telling : Math.max(2, slides.findIndex((s, i) => i && !(s.shows in SHOWS)) + 1),
     designs: list,
   };
 }

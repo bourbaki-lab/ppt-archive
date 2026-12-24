@@ -56,6 +56,7 @@ export async function getText(service: string, url: string, init: Short): Promis
     const response = await reach(service, url, { ...init, signal });
     return { ok: response.ok, status: response.status, text: await read(service, response), headers: response.headers };
   } catch (e) {
+    if (init.signal?.aborted) throw STOPPED();
     if (late.aborted || !(e instanceof Trouble)) throw new Passing("network", words.net(service));
     throw e;
   }
@@ -82,11 +83,12 @@ export async function* events(service: string, response: Response): AsyncGenerat
       return undefined;
     }
   };
-  if (/\bapplication\/json\b/.test(response.headers.get("content-type") ?? "")) {
+  if (/\bapplication\/json\b/i.test(response.headers.get("content-type") ?? "")) {
     const whole = parse(await read(service, response));
     if (whole) yield whole;
     return;
   }
+  if (!response.body) return;
   let rest: string[] = []; // of a line that has not ended. A long one comes in thousands of pieces, and only the new one is searched
   let data: string[] = [];
   let held = 0;
@@ -107,6 +109,8 @@ export async function* events(service: string, response: Response): AsyncGenerat
     rest.push(last);
     if ((held += last.length) > EVENT) throw new Trouble("length", words.cut());
   }
+  const flushed = decoder.decode();
+  if (flushed) rest.push(flushed);
   yield* take(""); // the last line may have no end
   yield* take(""); // and the last event no empty line after it
 }
@@ -122,8 +126,8 @@ export type Stream = {
   url: string;
   headers: () => Promise<Record<string, string>> | Record<string, string>;
   body: Record<string, unknown>;
-  /** fields that not every model takes, with the words by which a refusal of them is known: the question goes again without */
-  spare?: { field: string; hint: RegExp }[];
+  /** fields (optionally dotted paths) and paired headers that not every model takes: the question goes again without */
+  spare?: { field: string; header?: string; hint: RegExp }[];
   signal?: AbortSignal;
   onText?: (piece: string) => void;
   /** a reader for one try. It gets each event, and gives true when the answer is complete, a Trouble when it went wrong */
@@ -142,8 +146,30 @@ export async function stream(q: Stream): Promise<string> {
   }
 }
 
+function hasField(obj: Record<string, unknown>, path: string): boolean {
+  let cur: unknown = obj;
+  for (const key of path.split(".")) {
+    if (!cur || typeof cur !== "object" || !(key in cur)) return false;
+    cur = (cur as Record<string, unknown>)[key];
+  }
+  return true;
+}
+
+function dropField(obj: Record<string, unknown>, path: string): void {
+  const keys = path.split(".");
+  if (keys.length === 1) return void delete obj[keys[0]];
+  let cur: Record<string, unknown> = obj;
+  for (let i = 0; i < keys.length - 1; i++) {
+    const next = cur[keys[i]];
+    if (!next || typeof next !== "object") return;
+    cur = cur[keys[i]] = { ...(next as Record<string, unknown>) };
+  }
+  delete cur[keys.at(-1)!];
+}
+
 async function answer(q: Stream, over: AbortController): Promise<string> {
   const body = { ...q.body };
+  const droppedHeaders = new Set<string>();
   const signal = q.signal ? AbortSignal.any([q.signal, over.signal]) : over.signal;
   const hush = () => over.abort(new Trouble("network", words.silent(q.service)));
   let spare = q.spare ?? [];
@@ -153,13 +179,17 @@ async function answer(q: Stream, over: AbortController): Promise<string> {
     if (q.signal?.aborted) throw STOPPED();
     timer = setTimeout(hush, places.silence);
     try {
-      const headers = { "content-type": "application/json", accept: "text/event-stream", ...(await q.headers()) };
+      const extra = Object.fromEntries(Object.entries(await q.headers()).filter(([k]) => !droppedHeaders.has(k.toLowerCase())));
+      const headers = { "content-type": "application/json", accept: "text/event-stream", ...extra };
       const response = await reach(q.service, q.url, { method: "POST", headers, body: JSON.stringify(body), signal });
       if (!response.ok) {
         const text = hide(await read(q.service, response), headers);
-        const left = spare.filter((s) => s.field in body && s.hint.test(text));
+        const left = spare.filter((s) => hasField(body, s.field) && s.hint.test(text));
         if ((response.status === 400 || response.status === 422) && left.length) {
-          for (const s of left) delete body[s.field];
+          for (const s of left) {
+            dropField(body, s.field);
+            if (s.header) droppedHeaders.add(s.header.toLowerCase());
+          }
           spare = spare.filter((s) => !left.includes(s));
           continue;
         }

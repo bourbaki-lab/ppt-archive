@@ -4,12 +4,14 @@ export type Shell = { title: string; size?: { w: number; h: number }; css: strin
 export function deckHtml({ title, size = { w: 1280, h: 720 }, css, body }: Shell): string {
   const { w, h } = size;
   const own = w === 1280 && h === 720 ? "" : ` data-size="${w}x${h}"`;
+  const safeTitle = title.replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const safeCss = css.replace(/<\/style/gi, "<\\/style");
   return `<!doctype html>
 <html lang="ko" data-editable-document="v1">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${title}</title>
+<title>${safeTitle}</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{min-height:100%}
@@ -33,7 +35,7 @@ body{background:#1b1c1f;-webkit-font-smoothing:antialiased;word-break:keep-all;o
   .scene,.is-deck .scene{position:relative;visibility:visible;break-after:page;print-color-adjust:exact;-webkit-print-color-adjust:exact}.hud,.is-deck .hud{display:none}}
 
 /* ↓ 여기부터 이 덱의 디자인 */
-${css}
+${safeCss}
 </style>
 </head>
 <body>
@@ -75,6 +77,7 @@ ${body}
   });
   addEventListener("hashchange", fromHash);
   addEventListener("resize", fit);
+  scenes.forEach(function (s) { s.classList.remove("is-active"); });
   fit(); fromHash();
 })();
 </script>

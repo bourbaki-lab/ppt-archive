@@ -6,7 +6,7 @@ import { css, fromHex, readColor, toHex, type RGBA } from "./color.ts";
 import { customOutline, presetOutline } from "./geometry.ts";
 import { Package, type Links } from "./package.ts";
 import { plainText, renderText, round, type TextWorld } from "./text.ts";
-import { all, escapeHtml, get, num, on, share, type El, type Maybe } from "./xml.ts";
+import { all, escapeHtml, get, num, off, on, rel, share, type El, type Maybe } from "./xml.ts";
 
 export type Converted = {
   html: string;
@@ -37,7 +37,7 @@ export function pptxToDeck(bytes: Buffer, title: string, stands = new Map<string
   const main = pkg.linkOf("", "officeDocument") ?? pkg.names().find((n) => /(^|\/)presentation\.xml$/.test(n));
   const pres = main ? pkg.xml(main) : undefined;
   if (!main || !pres) throw new Error("파워포인트 파일이 아닙니다(presentation.xml이 없습니다).");
-  const size = get(pres, "sldSz")!.attr;
+  const size = get(pres, "sldSz")?.attr ?? {};
   const W0 = num(size.cx, 12192000) / 9525;
   const H0 = num(size.cy, 6858000) / 9525;
   const k = 720 / Math.min(W0, H0);
@@ -49,7 +49,7 @@ export function pptxToDeck(bytes: Buffer, title: string, stands = new Map<string
   let uid = 0;
 
   const slides = all(get(pres, "sldIdLst"), "sldId")
-    .map((s) => links.get(s.attr["r:id"])?.path)
+    .map((s) => links.get(rel(s, "id") ?? "")?.path)
     .filter((p): p is string => !!p && !!pkg.xml(p));
   const sections = slides.map((path, i) => slide(path, i + 1));
   const { rules, html } = shareStyles(sections.join("\n"));
@@ -68,21 +68,26 @@ export function pptxToDeck(bytes: Buffer, title: string, stands = new Map<string
     const layout = layoutPath ? pkg.xml(layoutPath) : undefined;
     const masterPath = layoutPath && pkg.linkOf(layoutPath, "slideMaster");
     const master = masterPath ? pkg.xml(masterPath) : undefined;
-    const themePath = masterPath && pkg.linkOf(masterPath, "theme");
+    const themePath = (masterPath && pkg.linkOf(masterPath, "theme")) || pkg.linkOf(main!, "theme");
     const theme = get(themePath ? pkg.xml(themePath) : undefined, "themeElements");
-    const map = { ...get(master, "clrMap")?.attr, ...get(S, "clrMapOvr", "overrideClrMapping")?.attr };
+    const map = { ...get(master, "clrMap")?.attr, ...get(layout, "clrMapOvr", "overrideClrMapping")?.attr, ...get(S, "clrMapOvr", "overrideClrMapping")?.attr };
     const formats = get(theme, "fmtScheme");
     const fontScheme = get(theme, "fontScheme");
 
     // ---- colours, fills, fonts --------------------------------------------------------------
     const scheme = (name: string): string => {
       const c = get(theme, "clrScheme", map[name] ?? name)?.kids[0] ?? get(theme, "clrScheme", name)?.kids[0];
-      return c?.attr.lastClr ?? c?.attr.val ?? { bg1: "FFFFFF", lt1: "FFFFFF" }[name] ?? "000000";
+      if (c) {
+        const parsed = readColor(c, () => "000000");
+        if (parsed) return toHex(parsed);
+      }
+      return { bg1: "FFFFFF", lt1: "FFFFFF" }[name] ?? "000000";
     };
     const color = (el: Maybe, holder?: RGBA) => readColor(el, scheme, holder);
     const face = (typeface: string | undefined, script: "latin" | "ea"): string => {
-      const m = typeface?.match(/^\+(mj|mn)-(lt|ea|cs)$/);
-      if (!m) return typeface ?? (script === "ea" ? hangul("mn") : "");
+      if (!typeface) return script === "ea" ? hangul("mn") : "";
+      const m = typeface.match(/^\+(mj|mn)-(lt|ea|cs)$/);
+      if (!m) return typeface;
       const font = get(fontScheme, m[1] === "mj" ? "majorFont" : "minorFont");
       return get(font, m[2] === "lt" ? "latin" : "ea")?.attr.typeface || (m[2] === "ea" ? hangul(m[1]) : "");
     };
@@ -130,8 +135,8 @@ export function pptxToDeck(bytes: Buffer, title: string, stands = new Map<string
         const middle = stops[Math.floor(stops.length / 2)].c;
         if (get(fill, "path")) {
           const to = get(fill, "path", "fillToRect")?.attr ?? {};
-          const cx = (share(to.l, 0.5) + 1 - share(to.r, 0.5)) / 2;
-          const cy = (share(to.t, 0.5) + 1 - share(to.b, 0.5)) / 2;
+          const cx = (share(to.l, 0) + 1 - share(to.r, 0)) / 2;
+          const cy = (share(to.t, 0) + 1 - share(to.b, 0)) / 2;
           const { w, h } = box ?? { w: 1, h: 1 };
           const at = `${round(cx * 100)}% ${round(cy * 100)}%`;
           // PowerPoint's "circle" is a true circle that ends at the farthest corner; its other shapes follow the box.
@@ -155,12 +160,13 @@ export function pptxToDeck(bytes: Buffer, title: string, stands = new Map<string
       }
       if (fill.name === "blipFill") {
         const blip = get(fill, "blip");
-        const uri = pictureUri(blip?.attr["r:embed"], from);
+        const uri = pictureUri(rel(blip, "embed") ?? rel(blip, "link"), from);
         if (!uri) return null;
         const look = pictureEffects(blip, holder);
         const crop = get(fill, "srcRect")?.attr ?? {};
         const [l, t, r, b] = ["l", "t", "r", "b"].map((s) => share(crop[s]));
-        const pos = `x="${round(-l / (1 - l - r), 4)}" y="${round(-t / (1 - t - b), 4)}" width="${round(1 / (1 - l - r), 4)}" height="${round(1 / (1 - t - b), 4)}"`;
+        const [dx, dy] = [Math.max(0.01, 1 - l - r), Math.max(0.01, 1 - t - b)];
+        const pos = `x="${round(-l / dx, 4)}" y="${round(-t / dy, 4)}" width="${round(1 / dx, 4)}" height="${round(1 / dy, 4)}"`;
         if (get(fill, "tile")) return { css: `url(${uri})`, svg: `url(#${id})`, defs: `<pattern id="${id}" width="96" height="96" patternUnits="userSpaceOnUse"><image href="${uri}" width="96" height="96" preserveAspectRatio="none"${look ? ` style="${look}"` : ""}/></pattern>`, first: null };
         return { css: "", svg: `url(#${id})`, defs: `<pattern id="${id}" width="1" height="1" patternContentUnits="objectBoundingBox"><image href="${uri}" ${pos} preserveAspectRatio="none"${look ? ` style="${look}"` : ""}/></pattern>`, first: null };
       }
@@ -175,10 +181,10 @@ export function pptxToDeck(bytes: Buffer, title: string, stands = new Map<string
     // ---- what a placeholder inherits -----------------------------------------------------------
     const holderOf = (e: Maybe): Maybe => get(e?.kids.find((c) => /^nv/.test(c.name)), "nvPr", "ph");
     const kindOf = (ph: Maybe) => ({ ctrTitle: "title", subTitle: "body", obj: "body" })[ph?.attr.type ?? "obj"] ?? ph?.attr.type ?? "body";
-    const twin = (tree: Maybe, ph: El): Maybe => {
+    const twin = (tree: Maybe, ph: El, byIdx = true): Maybe => {
       const list = (tree?.kids ?? []).filter((s) => /^(sp|pic)$/.test(s.name) && holderOf(s));
       return (
-        list.find((s) => ph.attr.idx !== undefined && holderOf(s)!.attr.idx === ph.attr.idx) ??
+        (byIdx ? list.find((s) => ph.attr.idx !== undefined && holderOf(s)!.attr.idx === ph.attr.idx) : undefined) ??
         list.find((s) => holderOf(s)!.attr.type === ph.attr.type && ph.attr.type !== undefined) ??
         list.find((s) => kindOf(holderOf(s)) === kindOf(ph))
       );
@@ -242,8 +248,8 @@ export function pptxToDeck(bytes: Buffer, title: string, stands = new Map<string
       if (!/^(sp|pic|cxnSp|graphicFrame)$/.test(e.name)) return "";
       const ph = holderOf(e);
       if (ph && level !== "slide") return ""; // empty frames of a layout are hints for the editor, not content
-      const L = ph ? twin(layoutTree, ph) : undefined;
-      const M = ph ? twin(masterTree, holderOf(L) ?? ph) : undefined;
+      const L = ph ? twin(layoutTree, ph, true) : undefined;
+      const M = ph ? twin(masterTree, holderOf(L) ?? ph, false) : undefined;
       const xfrm = [get(e, "spPr", "xfrm"), get(e, "xfrm"), get(L, "spPr", "xfrm"), get(M, "spPr", "xfrm")].find((x) => get(x, "ext"));
       if (!xfrm) return "";
       const p = place(xfrm, s);
@@ -260,7 +266,7 @@ export function pptxToDeck(bytes: Buffer, title: string, stands = new Map<string
       const inner = get(xfrm, "chExt")?.attr;
       if (!xfrm || !inner || !get(xfrm, "ext")) return draw(e, from, s, level);
       const p = place(xfrm, s);
-      const start = get(xfrm, "chOff")!.attr;
+      const start = get(xfrm, "chOff")?.attr ?? {};
       const child: Space = {
         ox: num(start.x),
         oy: num(start.y),
@@ -338,7 +344,7 @@ export function pptxToDeck(bytes: Buffer, title: string, stands = new Map<string
       const mirrored = p.flip.x || p.flip.y ? ` style="transform:scale(${p.flip.x ? -1 : 1},${p.flip.y ? -1 : 1})"` : "";
       // Plain boxes become plain CSS boxes, which are easier to edit by hand.
       if (/^(rect|roundRect|ellipse)$/.test(preset) && (!fill || fill.css) && (!stroke || (stroke.css && !stroke.defs && !dash.length)) && !mirrored) {
-        const radius = preset === "ellipse" ? "50%" : preset === "roundRect" ? `${round(Math.min(0.5, num(all(get(geom, "avLst"), "gd")[0]?.attr.fmla.split(" ")[1], 16667) / 1e5) * Math.min(p.w, p.h) + (stroke ? width / 2 : 0))}px` : "";
+        const radius = preset === "ellipse" ? "50%" : preset === "roundRect" ? `${round(Math.min(0.5, num(all(get(geom, "avLst"), "gd")[0]?.attr.fmla?.trim().split(/\s+/)[1], 16667) / 1e5) * Math.min(p.w, p.h) + (stroke ? width / 2 : 0))}px` : "";
         return `<div class="b" style="${[fill ? `background:${fill.css}` : "", stroke ? `border:${round(width)}px solid ${stroke.css};inset:${round(-width / 2)}px` : "", radius ? `border-radius:${radius}` : "", shadow ? `box-shadow:${shadow}` : ""].filter(Boolean).join(";")}"></div>`;
       }
       const markers = (["headEnd", "tailEnd"] as const).map((n) => {
@@ -365,16 +371,16 @@ export function pptxToDeck(bytes: Buffer, title: string, stands = new Map<string
     const photo = (e: El, nv: Maybe, from: Links, p: Place, name: string): string => {
       const fill = get(e, "blipFill");
       const blip = get(fill, "blip");
-      const uri = pictureUri(blip?.attr["r:embed"], from);
+      const uri = pictureUri(rel(blip, "embed") ?? rel(blip, "link"), from);
       if (!uri) return wrap(p, '<div class="lost">그림</div>', "figure", name);
       if (get(nv, "nvPr")?.kids.some((q) => /^(video|audio|wav)/.test(q.name))) miss("영상·소리(첫 화면만)");
       const crop = get(fill, "srcRect")?.attr ?? {};
       const [l, t, r, b] = ["l", "t", "r", "b"].map((s) => share(crop[s]));
-      const w = p.w / (1 - l - r);
-      const h = p.h / (1 - t - b);
+      const w = p.w / Math.max(0.01, 1 - l - r);
+      const h = p.h / Math.max(0.01, 1 - t - b);
       const geom = get(e, "spPr")?.kids.find((c) => /^(cust|prst)Geom$/.test(c.name));
       const plain = !geom || geom.attr.prst === "rect";
-      const radius = geom?.attr.prst === "roundRect" ? `${round(num(all(get(geom, "avLst"), "gd")[0]?.attr.fmla.split(" ")[1], 16667) / 1e5 * Math.min(p.w, p.h))}px` : geom?.attr.prst === "ellipse" ? "50%" : "";
+      const radius = geom?.attr.prst === "roundRect" ? `${round(num(all(get(geom, "avLst"), "gd")[0]?.attr.fmla?.trim().split(/\s+/)[1], 16667) / 1e5 * Math.min(p.w, p.h))}px` : geom?.attr.prst === "ellipse" ? "50%" : "";
       const look = [radius ? `border-radius:${radius}` : !plain ? `clip-path:path('${outlineOf(geom, p).d}')` : "", p.flip.x || p.flip.y ? `transform:scale(${p.flip.x ? -1 : 1},${p.flip.y ? -1 : 1})` : ""].filter(Boolean).join(";");
       const ln = get(e, "spPr", "ln");
       const pen = paint(fillIn(ln), from);
@@ -391,11 +397,11 @@ export function pptxToDeck(bytes: Buffer, title: string, stands = new Map<string
       const says = spoken(e);
       if (table) return wrap(p, tableHtml(table, from, says.alt), "table", name);
       const uri = data?.attr.uri ?? "";
-      const chartPath = from.get(get(data, "chart")?.attr["r:id"] ?? "")?.path;
+      const chartPath = from.get(rel(get(data, "chart"), "id") ?? "")?.path;
       if (/\/chart$/.test(uri) && chartPath && pkg.xml(chartPath)) return wrap(p, chartHtml(pkg.xml(chartPath)!, chartPath, p, says.alt), "figure", name, says.decor ? role(says) : "");
       if (/diagram/.test(uri)) {
         const drawn = [...from.values()].filter((l) => l.type === "diagramDrawing").map((l) => l.path);
-        const mine: string | undefined = drawn.find((q) => q.replace(/\D/g, "") === (from.get(get(data, "relIds")?.attr["r:dm"] ?? "")?.path ?? "").replace(/\D/g, "")) ?? drawn[0];
+        const mine: string | undefined = drawn.find((q) => q.replace(/\D/g, "") === (from.get(rel(get(data, "relIds"), "dm") ?? "")?.path ?? "").replace(/\D/g, "")) ?? drawn[0];
         const tree = mine ? get(pkg.xml(mine), "spTree") : undefined;
         if (tree) return wrap(p, draw(tree, pkg.links(mine!), { ox: 0, oy: 0, sx: k, sy: k, w: p.w, h: p.h, flipX: false, flipY: false }, "slide"), "figure", name, role(says));
       }
@@ -441,7 +447,8 @@ export function pptxToDeck(bytes: Buffer, title: string, stands = new Map<string
         const names = ["wholeTbl"];
         const body = r - (on(flags.firstRow) ? 1 : 0);
         if (on(flags.bandRow) && body >= 0) names.push(body % 2 ? "band2H" : "band1H");
-        if (on(flags.bandCol)) names.push((c - (on(flags.firstCol) ? 1 : 0)) % 2 ? "band2V" : "band1V");
+        const colBody = c - (on(flags.firstCol) ? 1 : 0);
+        if (on(flags.bandCol) && colBody >= 0) names.push(colBody % 2 ? "band2V" : "band1V");
         if (on(flags.lastCol) && c === cols.length - 1) names.push("lastCol");
         if (on(flags.firstCol) && c === 0) names.push("firstCol");
         if (on(flags.lastRow) && r === rows.length - 1) names.push("lastRow");
@@ -459,7 +466,20 @@ export function pptxToDeck(bytes: Buffer, title: string, stands = new Map<string
           if (on(c.attr.hMerge) || on(c.attr.vMerge)) return "";
           const pr = get(c, "tcPr");
           const st = parts(r, i);
-          const fill = fillIn(pr) ? paint(fillIn(pr), from) : [...st].reverse().map((q) => { const f = fillIn(get(q, "tcStyle", "fill")); return f ? paint(f, from) : undefined; }).find((f) => f !== undefined);
+          const fill = fillIn(pr)
+            ? paint(fillIn(pr), from)
+            : [...st]
+                .reverse()
+                .map((q) => {
+                  const f = fillIn(get(q, "tcStyle", "fill"));
+                  if (f) return paint(f, from);
+                  const ref = get(q, "tcStyle", "fillRef");
+                  if (!ref) return undefined;
+                  const idx = num(ref.attr.idx);
+                  const styled = idx >= 1001 ? get(formats, "bgFillStyleLst")?.kids[idx - 1001] : idx ? get(formats, "fillStyleLst")?.kids[idx - 1] : undefined;
+                  return styled ? paint(styled, themeLinks, color(ref.kids[0]) ?? undefined) : undefined;
+                })
+                .find((f) => f !== undefined);
           const span = { x: num(c.attr.gridSpan, 1), y: num(c.attr.rowSpan, 1) };
           const border = (side: "L" | "T" | "R" | "B") => {
             const own = lineCss(get(pr, `ln${side}`));
@@ -472,14 +492,26 @@ export function pptxToDeck(bytes: Buffer, title: string, stands = new Map<string
               const ln = get(q, "tcStyle", "tcBdr", whole && !outer ? inner : name);
               const found = lineCss(get(ln, "ln"));
               if (found !== null) return found;
+              const lref = get(ln, "lnRef");
+              if (lref) {
+                const idx = num(lref.attr.idx);
+                const styled = idx ? get(formats, "lnStyleLst")?.kids[idx - 1] : undefined;
+                const holder = color(lref.kids[0]) ?? undefined;
+                const pen = fillIn(styled);
+                if (styled && pen) {
+                  const col = paint(pen, themeLinks, holder);
+                  if (col) return `${round((num(styled.attr.w, 12700) / 9525) * k)}px solid ${col.css}`;
+                }
+              }
             }
             return "0";
           };
           const words = [...st].reverse().map((q) => get(q, "tcTxStyle")).filter(Boolean);
           const tint = words.map((q) => q!.kids.find((n) => /Clr$/.test(n.name))).find(Boolean);
+          const boldFlag = words.map((q) => q!.attr.b).find((b) => b === "on" || b === "off");
           const body = get(c, "txBody");
           const margins: El = { name: "bodyPr", attr: { lIns: pr?.attr.marL ?? "91440", rIns: pr?.attr.marR ?? "91440", tIns: pr?.attr.marT ?? "45720", bIns: pr?.attr.marB ?? "45720", anchor: pr?.attr.anchor ?? "t", ...(pr?.attr.vert ? { vert: pr.attr.vert } : {}) }, kids: [], text: "" };
-          const text = body ? renderText({ body: { ...body, kids: [margins, ...body.kids.filter((q) => q.name !== "bodyPr")] }, parents: [], styles: [get(pres, "defaultTextStyle")], title: false, baseColor: css(color(tint) ?? fromHex(scheme("tx1"))), bold: words.some((q) => q!.attr.b === "on") }, world(from)) : "";
+          const text = body ? renderText({ body: { ...body, kids: [margins, ...body.kids.filter((q) => q.name !== "bodyPr")] }, parents: [], styles: [get(pres, "defaultTextStyle")], title: false, baseColor: css(color(tint) ?? fromHex(scheme("tx1"))), bold: boldFlag === "on" }, world(from)) : "";
           const look = [fill?.css ? `background:${fill.css}` : "", ...(["L", "T", "R", "B"] as const).map((d) => { const b = border(d); return b === "0" ? "" : `border-${{ L: "left", T: "top", R: "right", B: "bottom" }[d]}:${b}`; })].filter(Boolean).join(";");
           return `<td${span.x > 1 ? ` colspan="${span.x}"` : ""}${span.y > 1 ? ` rowspan="${span.y}"` : ""}${look ? ` style="${look}"` : ""}>${text}</td>`;
         });
@@ -506,8 +538,8 @@ export function pptxToDeck(bytes: Buffer, title: string, stands = new Map<string
       break;
     }
     const whole: Space = { ox: 0, oy: 0, sx: k, sy: k, w: page.w, h: page.h, flipX: false, flipY: false };
-    const showLayout = S.attr.showMasterSp !== "0";
-    const showMaster = showLayout && layout?.attr.showMasterSp !== "0";
+    const showLayout = !off(S.attr.showMasterSp);
+    const showMaster = showLayout && !off(layout?.attr.showMasterSp);
     const tree = get(S, "cSld", "spTree");
     const content =
       (showMaster ? draw(masterTree, parts[2][1], whole, "master") + "\n" : "") +
@@ -524,7 +556,7 @@ export function pptxToDeck(bytes: Buffer, title: string, stands = new Map<string
     const notes = plainText(get(noteBody, "txBody")).trim();
     const defs = extraDefs.length ? `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${extraDefs.join("")}</defs></svg>` : "";
     return (
-      `<section class="scene"${S.attr.show === "0" ? " data-hidden" : ""} aria-label="${no}장 · ${escapeHtml(label || "제목 없음")}" style="background:${ground}" data-edit-id="s${no}" data-edit-kind="section">\n${defs}${backdrop}${content}\n` +
+      `<section class="scene"${off(S.attr.show) ? " data-hidden" : ""} aria-label="${no}장 · ${escapeHtml(label || "제목 없음")}" style="background:${ground}" data-edit-id="s${no}" data-edit-kind="section">\n${defs}${backdrop}${content}\n` +
       (notes ? `<aside class="notes">${notes.split("\n").map((l) => `<p>${escapeHtml(l)}</p>`).join("")}</aside>\n` : "") +
       "</section>"
     );

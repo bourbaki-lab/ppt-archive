@@ -133,6 +133,10 @@ export const readDocx: Reader = (bytes, _browser, signal) =>
         case "pict":
         case "object":
           return say(art(k));
+        case "del":
+        case "moveFrom":
+          for (const fc of inside(k, /^fldChar$/)) if (attr(fc, "fldCharType") === "end") fields.pop();
+          return "";
         default:
           return "";
       }
@@ -164,10 +168,10 @@ export const readDocx: Reader = (bytes, _browser, signal) =>
       const body = all(path ? pkg.xml(path) : undefined, part.slice(0, -1)).find((n) => attr(n, "id") === attr(k, "id"));
       if (!path || !body) return "";
       const mark = `[${name} ${++counts[part]}]`;
-      const [outerLinks, outerFields] = [links, fields];
-      [links, fields] = [pkg.links(path), []];
-      const words = blocks(body.kids).map(flat).join(" ").trim();
-      [links, fields] = [outerLinks, outerFields];
+      const outerLinks = links;
+      links = pkg.links(path);
+      const words = apart(() => blocks(body.kids)).map(flat).join(" ").trim();
+      links = outerLinks;
       notes.push(`${mark} ${words}`);
       return mark;
     }
@@ -321,6 +325,7 @@ export const readDocx: Reader = (bytes, _browser, signal) =>
             const left = line[at - 1].under?.cell ?? line[at - 1];
             left.wide = (left.wide ?? 1) + 1;
             line[at] = { ...BLANK, under: { cell: left, down: false, right: true } };
+            for (let i = 0; i < span; i++) open.delete(at + i);
           } else {
             const outer = inCell;
             inCell = true;
@@ -337,8 +342,10 @@ export const readDocx: Reader = (bytes, _browser, signal) =>
             const cell: Cell = { ...cellIn(words.join("\n")), wide: span };
             line[at] = cell;
             for (let i = 1; i < span; i++) line[at + i] = { ...BLANK, under: { cell, down: false, right: true } };
-            if (merge) open.set(at, cell);
-            else open.delete(at);
+            for (let i = 0; i < span; i++) {
+              if (merge) open.set(at + i, cell);
+              else open.delete(at + i);
+            }
           }
           at += span;
         }
@@ -382,6 +389,7 @@ export const readDocx: Reader = (bytes, _browser, signal) =>
     const list: Block[] = [];
     for (const el of body?.kids ?? []) {
       if (el.name === "tbl") {
+        if (carried) (list.push(block("words", carried.trim())), (carried = ""));
         const { rows, read, end } = openTable(el);
         for (const tr of rows) {
           read(tr);
@@ -488,10 +496,11 @@ function stylesOf(root: Maybe) {
   };
   let usual = "";
   for (const s of all(root, "style")) {
-    if ((attr(s, "type") ?? "paragraph") !== "paragraph") continue;
+    const kind = attr(s, "type") ?? "paragraph";
+    if (kind !== "paragraph" && kind !== "numbering") continue;
     const id = attr(s, "styleId") ?? "";
     const outline = val(get(s, "pPr", "outlineLvl"));
-    if (on(attr(s, "default"))) usual = id;
+    if (kind === "paragraph" && on(attr(s, "default"))) usual = id;
     known.set(id, { name: val(get(s, "name")) ?? "", base: val(get(s, "basedOn")) ?? "", outline: outline === undefined ? null : +outline, list: get(s, "pPr", "numPr"), size: num(val(get(s, "rPr", "sz"))) });
   }
   /** a style and those it builds on, nearest first */
@@ -677,6 +686,8 @@ function math(el: Maybe): string {
     case "limUpp": return `${part("e")}^${held(part("lim"))}`;
     case "acc": return part("e") + look("chr", "\u0302");
     case "m": return `[${all(el, "mr").map((r) => all(r, "e").map(math).join(", ")).join("; ")}]`;
+    case "del":
+    case "moveFrom": return "";
     case "eqArr": return parts().join("; ").replace(/&/g, "");
     default: return el.name.endsWith("Pr") ? "" : el.kids.map(math).join("");
   }

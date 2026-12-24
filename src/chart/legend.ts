@@ -51,7 +51,7 @@ export function keySpots(at: LegendAt, key: Key, widths: number[], rect: Rect, s
 
 /** The box that makes PowerPoint put the keys in the same places. `widths`: of the names in the slide's own font. */
 export function officeBox(at: LegendAt, key: Key, widths: number[], rect: Rect, size: number): Rect {
-  if (at === "right") return { x: rect.x - size / 2 - 2, y: rect.y, w: key.name + Math.max(...widths) + size, h: rect.h };
+  if (at === "right") return { x: rect.x - size / 2 - 2, y: rect.y, w: key.name + (widths.length ? Math.max(...widths) : 0) + size, h: rect.h };
   const gap = GAP * size;
   return { x: rect.x - gap - LEAD, y: rect.y, w: widths.reduce((n, v) => n + key.name + v + gap, gap), h: rect.h };
 }

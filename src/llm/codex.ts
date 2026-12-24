@@ -144,12 +144,13 @@ async function once(found: Found, a: Ask, setup: Setup): Promise<string> {
   // Its answer comes in one piece at the end. How it grows is only in its log, line by line as it came from the service.
   // So that is asked for, but not relied on.
   const log = (line: string) => {
-    const at = line.indexOf('{"type":"response.');
-    if (at < 0) return /^\s*error:/i.test(line) && (complaint += line + "\n");
+    const plain = line.replace(/\x1b\[[0-9;]*[a-zA-Z]/g, "");
+    const at = plain.indexOf('{"type":"response.');
+    if (at < 0) return /^\s*(?:error:|unexpected argument|unknown option|unrecognized)/i.test(plain) && (complaint += plain + "\n");
     seen = true;
     let event: any;
     try {
-      event = JSON.parse(line.slice(at));
+      event = JSON.parse(plain.slice(at));
     } catch {
       return;
     }
@@ -187,7 +188,7 @@ async function once(found: Found, a: Ask, setup: Setup): Promise<string> {
       if (/401|unauthorized/i.test(message)) throw explain(message);
     },
   });
-  const flag = noFlag(complaint);
+  const flag = code !== 0 ? noFlag(complaint) : undefined;
   if (flag) throw new NoSuchFlag(flag);
   if (failed || code !== 0) throw explain(failed || complaint);
   if (!answer)

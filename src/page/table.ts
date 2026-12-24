@@ -33,7 +33,9 @@ export function addTable(sheet: Sheet, table: HTMLTableElement, fillOf: (el: Ele
 
   const lines = (from: "x" | "y", size: "w" | "h") => {
     const all = cells.map((c) => sheet.rect(c)).flatMap((r) => [r[from], r[from] + r[size]]).sort((a, b) => a - b);
-    return all.filter((v, i) => !i || v - all[i - 1] > 1.5);
+    const kept: number[] = [];
+    for (const v of all) if (!kept.length || v - kept.at(-1)! > 1.5) kept.push(v);
+    return kept;
   };
   const xs = lines("x", "w");
   const ys = lines("y", "h");
@@ -55,15 +57,17 @@ export function addTable(sheet: Sheet, table: HTMLTableElement, fillOf: (el: Ele
     const inner = t ? { l: t.box.x - r.x, t: t.box.y - r.y, r: r.x + r.w - t.box.x - t.box.w, b: r.y + r.h - t.box.y - t.box.h } : { l: parseFloat(cs.paddingLeft), t: parseFloat(cs.paddingTop), r: parseFloat(cs.paddingRight), b: parseFloat(cs.paddingBottom) };
     const align = t?.para.align ?? alignOf(cs);
     const anchor = /top|baseline/.test(cs.verticalAlign) ? "t" : cs.verticalAlign === "bottom" ? "b" : "ctr";
+    const col = Math.min(Math.max(0, xs.length - 2), near(xs, r.x));
+    const rowIdx = Math.min(Math.max(0, ys.length - 2), near(ys, r.y));
     return {
-      col: near(xs, r.x),
-      row: near(ys, r.y),
-      cols: Math.max(1, near(xs, r.x + r.w) - near(xs, r.x)),
-      rows: Math.max(1, near(ys, r.y + r.h) - near(ys, r.y)),
+      col,
+      row: rowIdx,
+      cols: Math.max(1, near(xs, r.x + r.w) - col),
+      rows: Math.max(1, near(ys, r.y + r.h) - rowIdx),
       fill: fills[i] as Paint | null,
       borders: { l: edge("Left"), t: edge("Top"), r: edge("Right"), b: edge("Bottom") },
       // Only the side the text leans on keeps its margin; the other side is spare room for font differences.
-      pad: { l: align === "l" ? inner.l : 0, r: align === "r" ? inner.r : 0, t: anchor === "t" ? Math.max(0, inner.t) : 0, b: anchor === "b" ? Math.max(0, inner.b) : 0 },
+      pad: { l: align === "l" ? Math.max(0, inner.l) : 0, r: align === "r" ? Math.max(0, inner.r) : 0, t: anchor === "t" ? Math.max(0, inner.t) : 0, b: anchor === "b" ? Math.max(0, inner.b) : 0 },
       anchor,
       para: t?.para ?? null,
       ...(!t && !busy.has(c) && { blank: { run: { t: "", ...runStyle(cs, "가", parseFloat(cs.fontSize), color(cs.color, opacity) ?? { hex: "000000", a: 1 }) }, align } }),

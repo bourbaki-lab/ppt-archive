@@ -103,25 +103,35 @@ export function parsePath(d: string): Seg[] {
 function arc(x: number, y: number, rx: number, ry: number, turn: number, large: boolean, sweep: boolean, nx: number, ny: number): Seg[] {
   rx = Math.abs(rx);
   ry = Math.abs(ry);
-  if (!rx || !ry || (nx === x && ny === y)) return [["L", nx, ny]];
+  if (!rx || !ry || !Number.isFinite(rx) || !Number.isFinite(ry) || (nx === x && ny === y)) return [["L", nx, ny]];
   const phi = (turn * Math.PI) / 180;
   const co = Math.cos(phi);
   const si = Math.sin(phi);
   const dx = (x - nx) / 2;
   const dy = (y - ny) / 2;
+  const chord = Math.hypot(dx, dy);
+  if (!(chord > 0) || (rx > chord * 1e7 && ry > chord * 1e7)) return [["L", nx, ny]];
   const x1 = co * dx + si * dy;
   const y1 = -si * dx + co * dy;
-  const over = (x1 * x1) / (rx * rx) + (y1 * y1) / (ry * ry);
-  if (over > 1) {
-    rx *= Math.sqrt(over);
-    ry *= Math.sqrt(over);
+  const mag = Math.hypot(rx, ry);
+  const ax = rx / mag;
+  const ay = ry / mag;
+  const req = Math.hypot(x1 / ax, y1 / ay);
+  if (!Number.isFinite(req)) return [["L", nx, ny]];
+  if (req > mag) {
+    rx = ax * req;
+    ry = ay * req;
   }
-  const den = rx * rx * y1 * y1 + ry * ry * x1 * x1;
-  const k = (large === sweep ? -1 : 1) * Math.sqrt(Math.max(0, (rx * rx * ry * ry - den) / den));
+  const u = x1 / rx;
+  const v = y1 / ry;
+  const d2 = u * u + v * v;
+  if (!(d2 > 0) || !Number.isFinite(d2)) return [["L", nx, ny]];
+  const k = (large === sweep ? -1 : 1) * Math.sqrt(Math.max(0, (1 - d2) / d2));
   const cx1 = (k * rx * y1) / ry;
   const cy1 = (-k * ry * x1) / rx;
   const cx = co * cx1 - si * cy1 + (x + nx) / 2;
   const cy = si * cx1 + co * cy1 + (y + ny) / 2;
+  if (!Number.isFinite(cx) || !Number.isFinite(cy)) return [["L", nx, ny]];
   let from = Math.atan2((y1 - cy1) / ry, (x1 - cx1) / rx);
   let span = Math.atan2((-y1 - cy1) / ry, (-x1 - cx1) / rx) - from;
   if (sweep && span < 0) span += 2 * Math.PI;

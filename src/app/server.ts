@@ -28,8 +28,21 @@ const attachment = (name: string) => ({ "content-disposition": `attachment; file
 
 export async function serve(port = 0) {
   const token = randomBytes(24).toString("hex");
+  const tokenBytes = Buffer.from(token);
   const jobs = new Map<string, Job>();
-  const same = (given: string | null) => !!given && given.length === token.length && timingSafeEqual(Buffer.from(given), Buffer.from(token));
+  const same = (given: string | null) => {
+    if (!given) return false;
+    const bytes = Buffer.from(given);
+    return bytes.byteLength === tokenBytes.byteLength && timingSafeEqual(bytes, tokenBytes);
+  };
+  const readJson = async <T>(request: Request): Promise<T | null> => {
+    try {
+      const value = await request.json();
+      return value && typeof value === "object" ? (value as T) : null;
+    } catch {
+      return null;
+    }
+  };
   const bundle = Bun.build({ entrypoints: [join(UI, "app.ts")], target: "browser", minify: false });
 
   const page = async (path: string): Promise<Response> => {
@@ -69,15 +82,21 @@ export async function serve(port = 0) {
       return json({ links: now, choice: choice(), first });
     }
     if (what === "choice" && post) {
+      const body = await readJson<{ link: LinkId; model?: string }>(request);
+      if (!body) return refuse("요청 형식이 올바르지 않습니다.", 400);
       const before = JSON.stringify(choice());
-      await choose((await request.json()) as { link: LinkId; model?: string });
+      await choose(body);
       const same = JSON.stringify(choice()) === before;
       for (const job of jobs.values()) if (!same || !job.linked) job.relink();
       return json({ links: await links(), choice: choice() });
     }
-    if (what === "try" && post) return json(await tryOut((await request.json()) as { link: LinkId; model?: string }));
+    if (what === "try" && post) {
+      const body = await readJson<{ link: LinkId; model?: string }>(request);
+      if (!body) return refuse("요청 형식이 올바르지 않습니다.", 400);
+      return json(await tryOut(body));
+    }
     if (what === "designs") return json(await catalogue());
-    if (what === "stock" && Number(act) > 0 && Number(act) <= (designs().find((d) => d.id === id)?.slides.length ?? 0)) return new Response(new Uint8Array(await stockShot(id, Number(act))), { headers: { "content-type": "image/jpeg", "cache-control": "max-age=3600" } });
+    if (what === "stock" && Number.isInteger(Number(act)) && Number(act) > 0 && Number(act) <= (designs().find((d) => d.id === id)?.slides.length ?? 0)) return new Response(new Uint8Array(await stockShot(id, Number(act))), { headers: { "content-type": "image/jpeg", "cache-control": "max-age=3600" } });
     if (what === "decks") {
       if (request.method === "DELETE") return await dropDeck(id), json({ decks: await decks() });
       const file = await deckFile(id, act === "pptx" || act === "html" ? act : Number(a));
@@ -134,7 +153,13 @@ export async function serve(port = 0) {
       try {
         if (!url.pathname.startsWith("/api/")) return await page(url.pathname);
         if (!same(request.headers.get("x-hanjang") ?? (request.method === "GET" ? url.searchParams.get("k") : null))) return refuse("PPT 아카이브를 다시 켜 주세요.", 401);
-        return await api(request, url.pathname.slice(5).split("/").map(decodeURIComponent));
+        let parts: string[];
+        try {
+          parts = url.pathname.slice(5).split("/").map(decodeURIComponent);
+        } catch {
+          return refuse("잘못된 주소입니다.", 400);
+        }
+        return await api(request, parts);
       } catch (e) {
         if (e instanceof Trouble) return refuse(e.message);
         console.error(e);
@@ -152,20 +177,33 @@ function events(job: Job, signal: AbortSignal): Response {
   const words = new TextEncoder();
   const stream = new ReadableStream<Uint8Array>({
     start(to) {
+      let done = false;
+      let unwatch = () => {};
+      const beat = setInterval(() => send(""), 15_000);
+      off = () => {
+        if (done) return;
+        done = true;
+        clearInterval(beat);
+        unwatch();
+        try {
+          to.close();
+        } catch {}
+      };
       const send = (s: string) => {
+        if (done) return;
         try {
           to.enqueue(words.encode(s + "\n"));
         } catch {
           off();
         }
       };
-      const beat = setInterval(() => send(""), 15_000);
-      const unwatch = job.watch((v) => {
+      if (signal.aborted) return void off();
+      unwatch = job.watch((v) => {
         const now = JSON.stringify(v);
         if (now !== last) send((last = now));
       });
-      off = () => (clearInterval(beat), unwatch());
-      signal.addEventListener("abort", () => off());
+      if (done) unwatch();
+      else signal.addEventListener("abort", () => off(), { once: true });
     },
     cancel: () => off(),
   });

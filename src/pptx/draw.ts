@@ -18,10 +18,10 @@ export type Host = {
 
 /** The ids of the boxes that lines are tied to. */
 type Ties = Map<string, { id: number; geom: ShapeNode["geom"] }>;
-export function drawNode(n: Node, host: Host, ties: Ties = new Map()): string {
+export function drawNode(n: Node, host: Host, ties: Ties = new Map(), assigned?: Map<Node, number>): string {
   switch (n.k) {
     case "shape":
-      return n.wire ? connector(n, host, ties) : shape(n, host, n.key === undefined ? undefined : ties.get(n.key)?.id);
+      return n.wire ? connector(n, host, ties) : shape(n, host, assigned?.get(n));
     case "text":
       return textBox(n, host);
     case "table":
@@ -35,16 +35,26 @@ export function drawNode(n: Node, host: Host, ties: Ties = new Map()): string {
       return frame(big, `<a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/chart"><c:chart xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" r:id="${host.chart(big)}"/></a:graphicData>`, host);
     }
     case "group": {
-      const kids = n.kids.filter((k): k is Exclude<Node, { k: "group" }> => k.k !== "group");
-      const x = Math.min(...kids.map((k) => k.x));
-      const y = Math.min(...kids.map((k) => k.y));
-      // Lines lie below their boxes and come first, so the boxes get their ids now.
-      const own: Ties = new Map(kids.flatMap((k) => (k.k === "shape" && k.key ? [[k.key, { id: host.nextId(), geom: k.geom }] as const] : [])));
+      const leaves = (list: Node[]): Exclude<Node, { k: "group" }>[] => list.flatMap((k) => (k.k === "group" ? leaves(k.kids) : [k]));
+      const allLeaves = leaves(n.kids);
+      if (!allLeaves.length) return "";
+      const x = Math.min(...allLeaves.map((k) => k.x));
+      const y = Math.min(...allLeaves.map((k) => k.y));
+      // Lines lie below their boxes and come first, so each direct box gets a unique id now.
+      const own: Ties = new Map();
+      const ids = new Map<Node, number>();
+      for (const k of n.kids) {
+        if (k.k === "shape" && !k.wire && k.key) {
+          const nid = host.nextId();
+          ids.set(k, nid);
+          if (!own.has(k.key)) own.set(k.key, { id: nid, geom: k.geom });
+        }
+      }
       const size = `x="${emu(x)}" y="${emu(y)}"`;
-      const ext = `cx="${emu(Math.max(...kids.map((k) => k.x + k.w)) - x)}" cy="${emu(Math.max(...kids.map((k) => k.y + k.h)) - y)}"`;
+      const ext = `cx="${Math.max(0, emu(Math.max(...allLeaves.map((k) => k.x + k.w)) - x))}" cy="${Math.max(0, emu(Math.max(...allLeaves.map((k) => k.y + k.h)) - y))}"`;
       return (
         `<p:grpSp><p:nvGrpSpPr>${named(n, host)}<p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr>` +
-        `<p:grpSpPr><a:xfrm><a:off ${size}/><a:ext ${ext}/><a:chOff ${size}/><a:chExt ${ext}/></a:xfrm></p:grpSpPr>${n.kids.map((k) => drawNode(k, host, own)).join("")}</p:grpSp>`
+        `<p:grpSpPr><a:xfrm><a:off ${size}/><a:ext ${ext}/><a:chOff ${size}/><a:chExt ${ext}/></a:xfrm></p:grpSpPr>${n.kids.map((k) => drawNode(k, host, own, ids)).join("")}</p:grpSp>`
       );
     }
   }
@@ -57,8 +67,11 @@ const named = ({ name, alt, decor }: Named, host: Host, id = host.nextId()) => `
 const xfrm = (b: Box, tag = "a:xfrm") =>
   `<${tag}${Math.abs(b.rot) > 0.01 ? ` rot="${angle(b.rot)}"` : ""}><a:off x="${emu(b.x)}" y="${emu(b.y)}"/><a:ext cx="${Math.max(0, emu(b.w))}" cy="${Math.max(0, emu(b.h))}"/></${tag}>`;
 const preset = (name: string, adjust?: number) =>
-  `<a:prstGeom prst="${name}"><a:avLst>${adjust === undefined ? "" : `<a:gd name="adj" fmla="val ${Math.round(adjust * 1e5)}"/>`}</a:avLst></a:prstGeom>`;
-const rounded = (r: number, b: Box) => preset("roundRect", Math.min(0.5, r / Math.min(b.w, b.h)));
+  `<a:prstGeom prst="${name}"><a:avLst>${adjust === undefined || !Number.isFinite(adjust) ? "" : `<a:gd name="adj" fmla="val ${Math.round(adjust * 1e5)}"/>`}</a:avLst></a:prstGeom>`;
+const rounded = (r: number, b: Box) => {
+  const side = Math.min(b.w, b.h);
+  return preset("roundRect", side > 0 ? Math.min(0.5, Math.max(0, r / side)) : 0);
+};
 const frame = (b: Box & Named, data: string, host: Host) =>
   `<p:graphicFrame><p:nvGraphicFramePr>${named(b, host)}<p:cNvGraphicFramePr><a:graphicFrameLocks noGrp="1"/></p:cNvGraphicFramePr><p:nvPr/></p:nvGraphicFramePr>${xfrm({ ...b, rot: 0 }, "p:xfrm")}<a:graphic>${data}</a:graphic></p:graphicFrame>`;
 
@@ -75,7 +88,8 @@ function freeform(b: Box, pts: Seg[]): string {
 
 function shape(n: ShapeNode & Spoken, host: Host, id?: number): string {
   const { theme } = host;
-  const geometry = n.geom === "path" ? freeform(n, n.pts ?? []) : n.geom === "roundRect" ? rounded(n.r ?? 0, n) : preset(n.geom, n.slant === undefined ? undefined : n.slant / Math.min(n.w, n.h));
+  const side = Math.min(n.w, n.h);
+  const geometry = n.geom === "path" ? freeform(n, n.pts ?? []) : n.geom === "roundRect" ? rounded(n.r ?? 0, n) : preset(n.geom, n.slant === undefined ? undefined : side > 0 ? Math.max(0, n.slant / side) : 0);
   const t = n.text;
   const set = t && settle(t.paras);
   const words = set
@@ -90,6 +104,7 @@ const SITES = { top: 0, left: 1, bottom: 2, right: 3 };
 function connector(n: ShapeNode & Spoken, host: Host, ties: Ties): string {
   const { form, flat, from, to } = n.wire!;
   const pts = n.pts ?? [];
+  if (pts.length < 2) return "";
   const ends = pts.map((p) => p.slice(-2) as [number, number]);
   const [[x1, y1], [x2, y2]] = [ends[0], ends.at(-1)!];
   // Such a shape is told lying on its side when it sets out up or down: "along" is the way it sets out.
@@ -100,7 +115,7 @@ function connector(n: ShapeNode & Spoken, host: Host, ties: Ties): string {
   const [back, over] = [least(along) < 0, least(across) < 0];
   const part = (at: number, k: 0 | 1) => (at - ends[0][k]) / least(k === (flat ? 0 : 1) ? along : across);
   const [a, c] = flat ? ([0, 1] as const) : ([1, 0] as const);
-  const turns = form === "bentConnector5" ? [part(ends[1][a], a), part(ends[2][c], c), part(ends[3][a], a)] : form.endsWith("3") ? [ends.length > 2 ? part(ends[1][a], a) : 0.5] : [];
+  const turns = form === "bentConnector5" && ends.length >= 4 ? [part(ends[1][a], a), part(ends[2][c], c), part(ends[3][a], a)] : form.endsWith("3") ? [ends.length > 2 ? part(ends[1][a], a) : 0.5] : [];
   const box: Box = { x: (x1 + x2) / 2 - w / 2, y: (y1 + y2) / 2 - h / 2, w, h, rot: 0 };
   let flip = "";
   if (form === "straightConnector1") {
@@ -126,7 +141,7 @@ function connector(n: ShapeNode & Spoken, host: Host, ties: Ties): string {
 
 /** The paragraphs as PowerPoint has to be told, and how far below their place it would still put them. */
 function settle(paras: Paragraph[]): { paras: Paragraph[]; low: { t: number; ctr: number; b: number } } {
-  if (paras.some((p) => !p.seat)) return { paras, low: { t: 0, ctr: 0, b: 0 } };
+  if (!paras.length || paras.some((p) => !p.seat || !p.lines.flat().length)) return { paras, low: { t: 0, ctr: 0, b: 0 } };
   const lineHeights = paras.map((p) => clearOf(p.lineHeight, biggest(p.lines).size));
   const page = paras.map((p) => pageRow(p.before, p.lineHeight, p.lines.length, p.seat!.level));
   const office = paras.map((p, i) => officeRow(p.before, lineHeights[i], p.lines.length, biggest(p.lines).size, p.seat!.foot, p.seat!.mid));
@@ -156,9 +171,10 @@ function paragraphs(paras: Paragraph[], host: Host, forced?: string): string {
       const mark = !b
         ? "<a:buNone/>"
         : `<a:buClr>${host.theme.color(b.color)}</a:buClr>` +
-          (b.number === undefined ? `<a:buFont typeface="${esc(p.lines[0][0].ea)}"/><a:buChar char="${esc(b.mark)}"/>` : `<a:buFont typeface="+mj-lt"/><a:buAutoNum type="${COUNTERS.find(([re]) => re.test(b.mark))?.[1] ?? "arabicPeriod"}"${first > 1 ? ` startAt="${within(1, 32767, first)}"` : ""}/>`);
+          (b.number === undefined ? `<a:buFont typeface="${esc(p.lines[0]?.[0]?.ea ?? "맑은 고딕")}"/><a:buChar char="${esc(b.mark)}"/>` : `<a:buFont typeface="+mj-lt"/><a:buAutoNum type="${COUNTERS.find(([re]) => re.test(b.mark))?.[1] ?? "arabicPeriod"}"${first > 1 ? ` startAt="${within(1, 32767, first)}"` : ""}/>`);
       const shift = b ? -b.indent : (p.indent ?? 0);
-      const margin = `${shift < 0 ? ` marL="${emu(-shift)}"` : ""}${shift ? ` indent="${emu(shift)}"` : ""}`;
+      const shiftEmu = within(-51_206_400, 51_206_400, emu(shift));
+      const margin = `${shiftEmu < 0 ? ` marL="${within(0, 51_206_400, -shiftEmu)}"` : ""}${shiftEmu ? ` indent="${shiftEmu}"` : ""}`;
       const runs = p.lines.map((line) => line.map((r) => `<a:r>${runProps(r, host.theme, "a:rPr", r.link && host.link(r.link))}<a:t>${esc(r.t)}</a:t></a:r>`).join(""));
       return `<a:p><a:pPr${margin} algn="${forced ?? p.align}"><a:lnSpc><a:spcPts val="${within(0, 158400, p.lineHeight * 75)}"/></a:lnSpc><a:spcBef><a:spcPts val="${within(0, 158400, p.before * 75)}"/></a:spcBef>${mark}</a:pPr>${runs.join("<a:br/>")}</a:p>`;
     })
@@ -166,6 +182,7 @@ function paragraphs(paras: Paragraph[], host: Host, forced?: string): string {
 }
 
 function textBox(n: TextNode & Spoken, host: Host): string {
+  if (!n.paras.length) return "";
   const title = n.heading && host.takeTitle();
   const { align } = n.paras[0];
   // Fonts differ a little between machines. Spare room goes to the side the text does not lean on.
@@ -204,15 +221,23 @@ function textBox(n: TextNode & Spoken, host: Host): string {
 
 function picture(b: Box & Named, rel: string | null, crop: ImageNode["crop"], radius: number, alpha: number, host: Host): string {
   if (!rel || b.w <= 0 || b.h <= 0) return "";
-  const cut = Object.entries(crop).filter(([, v]) => v > 0.0005).map(([side, v]) => ` ${side}="${Math.round(v * 1e5)}"`).join("");
+  const cut = Object.entries(crop).filter(([, v]) => Number.isFinite(v) && v > 0.0005 && v < 1).map(([side, v]) => ` ${side}="${Math.round(v * 1e5)}"`).join("");
   const shapeOf = !radius ? preset("rect") : radius > Math.min(b.w, b.h) / 2 - 0.6 && Math.abs(b.w - b.h) < 1 ? preset("ellipse") : rounded(radius, b);
-  return `<p:pic><p:nvPicPr>${named(b, host)}<p:cNvPicPr><a:picLocks noChangeAspect="1"/></p:cNvPicPr><p:nvPr/></p:nvPicPr><p:blipFill><a:blip r:embed="${rel}"${alpha < 0.996 ? `><a:alphaModFix amt="${Math.round(alpha * 1e5)}"/></a:blip>` : "/>"}${cut ? `<a:srcRect${cut}/>` : ""}<a:stretch><a:fillRect/></a:stretch></p:blipFill><p:spPr>${xfrm(b)}${shapeOf}</p:spPr></p:pic>`;
+  return `<p:pic><p:nvPicPr>${named(b, host)}<p:cNvPicPr><a:picLocks noChangeAspect="1"/></p:cNvPicPr><p:nvPr/></p:nvPicPr><p:blipFill><a:blip r:embed="${rel}"${alpha < 0.996 ? `><a:alphaModFix amt="${within(0, 100_000, alpha * 1e5)}"/></a:blip>` : "/>"}${cut ? `<a:srcRect${cut}/>` : ""}<a:stretch><a:fillRect/></a:stretch></p:blipFill><p:spPr>${xfrm(b)}${shapeOf}</p:spPr></p:pic>`;
 }
 
 function table(n: TableNode & Spoken, host: Host): string {
+  if (!n.rowH.length || !n.colW.length) return "";
   const { theme } = host;
+  const maxR = n.rowH.length;
+  const maxC = n.colW.length;
   const grid: (Cell | null)[][] = n.rowH.map(() => n.colW.map(() => null));
-  for (const c of n.cells) for (let r = c.row; r < c.row + c.rows; r++) for (let k = c.col; k < c.col + c.cols; k++) if (grid[r]) grid[r][k] = c;
+  for (const c of n.cells) {
+    if (c.row < 0 || c.col < 0 || c.row >= maxR || c.col >= maxC) continue;
+    const endR = Math.min(maxR, c.row + Math.max(1, c.rows));
+    const endC = Math.min(maxC, c.col + Math.max(1, c.cols));
+    for (let r = c.row; r < endR; r++) for (let k = c.col; k < endC; k++) grid[r][k] = c;
+  }
   const edge = (side: "L" | "R" | "T" | "B", e: Edge) =>
     theme.line(e ? { solid: e.c, w: e.w, dash: e.dash ? [e.w * 3, e.w * 2] : null } : null, `a:ln${side}`);
   // Neighbouring cells share one line. PowerPoint draws whichever came last, so both must say the same.
@@ -221,7 +246,9 @@ function table(n: TableNode & Spoken, host: Host): string {
     const cells = row.map((c, k) => {
       if (!c) return "<a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr/></a:p></a:txBody><a:tcPr/></a:tc>";
       const first = c.row === r && c.col === k;
-      const span = (c.cols > 1 && k === c.col ? ` gridSpan="${c.cols}"` : "") + (c.rows > 1 && r === c.row ? ` rowSpan="${c.rows}"` : "") + (k > c.col ? ' hMerge="1"' : "") + (r > c.row ? ' vMerge="1"' : "");
+      const cols = Math.min(c.cols, maxC - c.col);
+      const rspan = Math.min(c.rows, maxR - c.row);
+      const span = (cols > 1 && k === c.col ? ` gridSpan="${cols}"` : "") + (rspan > 1 && r === c.row ? ` rowSpan="${rspan}"` : "") + (k > c.col ? ' hMerge="1"' : "") + (r > c.row ? ' vMerge="1"' : "");
       const set = c.para && settle([c.para]);
       const text = !first
         ? '<a:p><a:endParaRPr lang="ko-KR" sz="100"/></a:p>'

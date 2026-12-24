@@ -27,7 +27,7 @@ export class Theme {
   }
 
   color(c: Color): string {
-    const alpha = c.a < 0.996 ? `<a:alpha val="${Math.round(c.a * 1e5)}"/>` : "";
+    const alpha = c.a < 0.996 ? `<a:alpha val="${within(0, 100_000, c.a * 1e5)}"/>` : "";
     const slot = this.slots.get(c.hex);
     if (slot) return `<a:schemeClr val="${slot}">${alpha}</a:schemeClr>`;
     let open = this.shades.get(c.hex);
@@ -43,11 +43,13 @@ export class Theme {
   fill(p: Paint | null): string {
     if (!p) return "<a:noFill/>";
     if ("solid" in p) return `<a:solidFill>${this.color(p.solid)}</a:solidFill>`;
+    if (!p.stops.length) return "<a:noFill/>";
+    if (p.stops.length === 1) return `<a:solidFill>${this.color(p.stops[0].c)}</a:solidFill>`;
     const stops = [...p.stops]
       .sort((a, b) => a.at - b.at)
-      .map((s) => `<a:gs pos="${Math.round(Math.min(1, Math.max(0, s.at)) * 1e5)}">${this.color(s.c)}</a:gs>`)
+      .map((s) => `<a:gs pos="${within(0, 100_000, s.at * 1e5)}">${this.color(s.c)}</a:gs>`)
       .join("");
-    const pc = (v: number) => Math.round(v * 1e5);
+    const pc = (v: number) => (Number.isFinite(v) ? Math.round(v * 1e5) : 0);
     const shape =
       "center" in p
         ? `<a:path path="circle"><a:fillToRect l="${pc(p.center.x)}" t="${pc(p.center.y)}" r="${pc(1 - p.center.x)}" b="${pc(1 - p.center.y)}"/></a:path>`
@@ -79,7 +81,7 @@ export class Theme {
   }
 }
 
-export const angle = (deg: number) => Math.round((((deg % 360) + 360) % 360) * 60000);
+export const angle = (deg: number) => (Number.isFinite(deg) ? Math.round((((deg % 360) + 360) % 360) * 60000) : 0);
 
 export type RunStyle = Omit<Run, "t" | "w">;
 /** `link`: the relationship id of a hyperlink. */
