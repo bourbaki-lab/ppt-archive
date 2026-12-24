@@ -1,7 +1,7 @@
 // The screen itself, in a real browser: what it names, what it keeps, and where the keyboard goes. States that are hard
 // to bring about (a second window, a used-up plan, a slow program) are put in between the page and the real server.
 import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from "bun:test";
-import { existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, rmSync, truncateSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { chromium, type Browser, type Page } from "playwright-core";
@@ -409,6 +409,20 @@ describe.skipIf(!findChrome())("화면", () => {
     expect(await focused(page)).toBe("작은 것.md 빼기");
     expect(await page.locator(".over").count()).toBe(0);
     expect(await page.getByRole("button", { name: "샘플 5개 보기" }).isDisabled()).toBe(false);
+    await page.close();
+  });
+
+  test("1GB가 넘으면 GB로 말한다", async () => {
+    const page = await open({ state: (s) => (s.most = 1024 ** 3) });
+    const heavy = join(tmpdir(), `hanjang-heavy-${process.pid}.pdf`);
+    writeFileSync(heavy, "%PDF-1.7");
+    try {
+      truncateSync(heavy, 1.25 * 1024 ** 3); // takes no room on the disk
+      await page.locator("input[type=file]").first().setInputFiles(heavy);
+      expect(await text(page, ".over")).toContain("한 번에 1GB까지 올릴 수 있습니다. 지금은 1.25GB입니다.");
+    } finally {
+      rmSync(heavy);
+    }
     await page.close();
   });
 

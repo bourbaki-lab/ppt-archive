@@ -141,10 +141,10 @@ final class Drag: NSObject, NSDraggingInfo {
   check("받는 곳이 아닌 데 놓아도 화면이 바뀌지 않는다", await text("document.querySelector('h1').textContent").contains("시험 화면") && went.isEmpty, went)
 
   let big = desk.appendingPathComponent("큰 자료.pdf")
-  try! Data(count: 60_000_000).write(to: big)
+  try! Data(count: 330_000_000).write(to: big)
   app.application(NSApp, open: [note("독에 놓은 자료.html", "<p>독</p>"), big])
-  let docked = await until(20) { await text("seen.taken.slice(1).map((f) => [f.name, f.type, f.text.length])") == "[[\"독에 놓은 자료.html\",\"text/html\",8],[\"큰 자료.pdf\",\"application/pdf\",60000000]]" }
-  check("독에 놓은 자료가 이름과 종류와 내용으로 전해진다(60MB까지 해 봄)", docked)
+  let docked = await until(20) { await text("seen.taken.slice(1).map((f) => [f.name, f.type, f.text.length])") == "[[\"독에 놓은 자료.html\",\"text/html\",8],[\"큰 자료.pdf\",\"application/pdf\",330000000]]" }
+  check("독에 놓은 자료가 이름과 종류와 내용으로 전해진다(330MB까지 해 봄)", docked)
   asked = []
   app.application(NSApp, open: [desk.appendingPathComponent("없는 자료.pdf")])
   let told = await until(3) { asked.count == 1 }

@@ -6,6 +6,8 @@ import { Unreadable, type Picture, type Reader } from "./types.ts";
 /** letters of one file, and pictures: more than this no model reads with care */
 export const ROOM = 200_000;
 export const PICTURES = 40;
+/** Chrome hangs up on whoever hands it more than 100 MB in one go, and bytes grow by a third on their way. */
+export const PIECE = 16 << 20;
 
 export const readHtml: Reader = async (bytes, browser, signal) => {
   const html = decodeHtml(bytes);
@@ -25,6 +27,8 @@ export async function closedRoom(browser: Browser, serve: (path: string) => Serv
   const home = "https://hanjang.invalid/";
   const context = await browser.newContext({ javaScriptEnabled: scripts, acceptDownloads: false, serviceWorkers: "block", viewport: { width: 1280, height: 900 }, reducedMotion: "reduce", locale: "ko-KR" });
   const barred: string[] = [];
+  // One answer at a time: many heavy ones at once take ten times as long.
+  let sent: Promise<void> = Promise.resolve();
   await context.addInitScript(() => {
     const none = () => null;
     Object.assign(window, { open: none, print: none, alert: none, confirm: () => false, prompt: none });
@@ -34,7 +38,10 @@ export async function closedRoom(browser: Browser, serve: (path: string) => Serv
   await context.route(() => true, async (route) => {
     const url = new URL(route.request().url());
     const answer = url.href.startsWith(home) ? serve(url.pathname) : null;
-    if (answer) return route.fulfill({ contentType: answer.type, body: answer.body });
+    if (answer) {
+      const send = () => route.fulfill({ contentType: answer.type, body: answer.body });
+      return (sent = sent.then(send, send));
+    }
     barred.push(url.href);
     // "aborted" leaves the page where it is; any other failure would put an error page in its place.
     return route.abort("aborted");
@@ -210,21 +217,45 @@ function decode(bytes: Buffer): string {
   }
 }
 
+/** A picture that is handed to the page on its own, when the page asks for it. */
+export type Held = { type: string; body: Buffer };
+/** Puts a picture aside and gives its address. One that comes again, like a logo, is kept once. */
+export function hold(held: Held[]) {
+  const known = new Map<Buffer, string>();
+  return (type: string, body: Buffer) => known.get(body) ?? (known.set(body, `/held/${held.push({ type, body }) - 1}.${type.match(/^image\/(\w+)/)?.[1]}`), known.get(body)!);
+}
+/**
+ * A page heavier than one piece is handed over without its photographs, which follow one by one. Its own rule about where
+ * pictures may come from has to go then; nothing gets in or out of the room anyway.
+ */
+function lighten(html: string, held: Held[]): string {
+  if (html.length < PIECE) return html;
+  const put = hold(held);
+  return html
+    .replace(/data:(image\/[\w.+-]+);base64,([A-Za-z0-9+/]{50000,}=*)(?=["')\s])/g, (_, type, data) => put(type, Buffer.from(data, "base64")))
+    .replace(/<meta[^>]+http-equiv\s*=\s*["']?content-security-policy[^>]*>/gi, "");
+}
+
 export type Seen = { slides: number; text: string; pictures: Picture[]; missed: string[]; /** something it wanted from the network */ barred: boolean };
 
-/** Opens a page behind closed doors and reads what it shows. A page whose scripts run away is read without them. */
-export async function readPage(browser: Browser, html: string, signal?: AbortSignal): Promise<Seen> {
+/** Opens a page behind closed doors and reads what it shows. A page whose scripts run away is read without them. `held`: pictures it knows by their address. */
+export async function readPage(browser: Browser, html: string, signal?: AbortSignal, held: Held[] = []): Promise<Seen> {
   const wild = /<meta[^>]+http-equiv\s*=\s*["']?refresh[^>]*>/gi;
+  const body = lighten(html, held).replace(wild, "");
+  // All its photographs are on their way before a page counts as loaded.
+  const load = 6000 + 500 * held.length;
   for (const scripts of [true, false]) {
     let served = false;
     const room = await closedRoom(browser, (path) => {
+      const photo = held[Number(path.match(/^\/held\/(\d+)\.\w+$/)?.[1] ?? -1)];
+      if (photo) return photo;
       if (path !== "/" || served) return null; // a page that loads itself again stays as it is
       served = true;
-      return { type: "text/html; charset=utf-8", body: html.replace(wild, "") };
+      return { type: "text/html; charset=utf-8", body };
     }, { scripts, signal });
     try {
       // A page that tries to go elsewhere is never done loading, yet it can be read. One that answers nothing at all cannot.
-      await within(8000, room.page.goto(room.home, { waitUntil: "load", timeout: 6000 })).catch((e) => {
+      await within(load + 2000, room.page.goto(room.home, { waitUntil: "load", timeout: load })).catch((e) => {
         if (!scripts) throw e;
       });
       for (let deep = 0; deep < 4 && (await within(5000, room.page.evaluate(openFrames))); deep++) {
@@ -237,7 +268,7 @@ export async function readPage(browser: Browser, html: string, signal?: AbortSig
       }
       const walked = await within(30_000, room.page.evaluate(walk));
       if (new URL(room.page.url()).href.split("#")[0] !== room.home) throw new Error("다른 곳으로 감");
-      const taken = await takePictures(room.page, walked.shots, signal);
+      const taken = await takePictures(room.page, walked.shots, held.map((p) => p.body), signal);
       return finish(walked, taken, room.barred, !scripts && /<script/i.test(html));
     } catch (e) {
       signal?.throwIfAborted();
@@ -283,7 +314,7 @@ function sayHidden({ hidden, rows, columns }: Walked, text: string): string[] {
 }
 
 /** Half a minute for all of them together. */
-async function takePictures(page: Page, shots: Walked["shots"], signal?: AbortSignal): Promise<Taken> {
+async function takePictures(page: Page, shots: Walked["shots"], held: Buffer[], signal?: AbortSignal): Promise<Taken> {
   const until = Date.now() + 30_000;
   const pictures: Picture[] = [];
   let lost = 0;
@@ -292,9 +323,10 @@ async function takePictures(page: Page, shots: Walked["shots"], signal?: AbortSi
     const image = left > 0 ? await within(left, page.evaluate(develop, i)).catch(() => undefined) : undefined;
     signal?.throwIfAborted();
     if (image === undefined) lost++;
-    if (!image) continue;
+    const bytes = image && (image.held === undefined ? Buffer.from(image.data, "base64") : held[image.held]);
+    if (!image || !bytes) continue;
     if (pictures.length >= PICTURES) return { pictures, lost, over: true };
-    pictures.push({ name: `그림 ${pictures.length + 1}`, bytes: Buffer.from(image.data, "base64"), ext: image.ext, w: image.w, h: image.h, about: shot.about });
+    pictures.push({ name: `그림 ${pictures.length + 1}`, bytes, ext: image.ext, w: image.w, h: image.h, about: shot.about });
   }
   return { pictures, lost, over: false };
 }
@@ -488,21 +520,27 @@ declare global {
 }
 
 /** Runs in the page: a picture as bytes. Kinds that PowerPoint does not know become PNG. */
-async function develop(at: number): Promise<{ data: string; w: number; h: number; ext: "png" | "jpeg" | "gif" } | null> {
+async function develop(at: number): Promise<{ data: string; /** it never left our side */ held?: number; w: number; h: number; ext: "png" | "jpeg" | "gif" } | null> {
   const el = hanjangShots[at];
   const isCanvas = (e: Element): e is HTMLCanvasElement => e.localName === "canvas"; // what a frame holds is of another window's kind
   const isImage = (e: Element): e is HTMLImageElement => e.localName === "img";
   if (isCanvas(el)) return { data: el.toDataURL("image/png").split(",")[1], w: el.width, h: el.height, ext: "png" };
   const src = isImage(el) ? el.currentSrc || el.src : (el.getAttribute("href") ?? el.getAttribute("xlink:href") ?? "");
-  const image = new Image();
-  image.src = src;
-  await image.decode().catch(() => undefined);
+  const [, held, type] = src.match(/^(?:https:\/\/hanjang\.invalid)?\/held\/(\d+)\.(\w+)$/) ?? [];
+  let image = el as HTMLImageElement;
+  if (!held || !isImage(el) || !el.naturalWidth) {
+    image = new Image();
+    image.src = src;
+    await image.decode().catch(() => undefined);
+  }
   const [w, h] = [image.naturalWidth, image.naturalHeight];
   if (!w || !h) return null;
+  const kind = type?.match(/^(png|jpe?g|gif)$/)?.[1];
+  if (kind) return { data: "", held: +held, w, h, ext: kind === "png" ? "png" : kind === "gif" ? "gif" : "jpeg" };
   const known = src.match(/^data:image\/(png|jpe?g|gif);base64,(.*)$/s);
   if (known) return { data: decodeURIComponent(known[2]).replace(/\s/g, ""), w, h, ext: known[1] === "png" ? "png" : known[1] === "gif" ? "gif" : "jpeg" };
   // An SVG without a size of its own gets one that can be read.
-  const k = /^data:image\/svg/.test(src) ? Math.max(1, 1200 / w) : Math.min(1, 2400 / Math.max(w, h));
+  const k = /^data:image\/svg/.test(src) || type === "svg" ? Math.max(1, 1200 / w) : Math.min(1, 2400 / Math.max(w, h));
   const canvas = document.createElement("canvas");
   canvas.width = Math.round(w * k);
   canvas.height = Math.round(h * k);
@@ -904,7 +942,7 @@ function walk(): Walked {
     const alt = tidy(el.getAttribute("alt") ?? el.getAttribute("aria-label") ?? "");
     const [w, h] = [isImage(el) && el.naturalWidth ? el.naturalWidth : box.width, isImage(el) && el.naturalHeight ? el.naturalHeight : box.height];
     const small = Math.max(w, h) < 96 || Math.min(w, h) < 40 || (box.width > 0 && Math.max(box.width, box.height) < 48);
-    if (/^data:/i.test(src)) small || keep(el, alt || caption(el));
+    if (/^data:|^(https:\/\/hanjang\.invalid)?\/held\/\d+\.\w+$/i.test(src)) small || keep(el, alt || caption(el));
     else if (src && !(small && (el.getAttribute("width") || w > 0))) /^https?:\/\/(?!hanjang\.invalid)|^\/\//i.test(src) ? count.remote++ : count.apart++;
     return alt && !small ? ` [그림: ${alt}] ` : /[\p{L}\p{N}]/u.test(alt) && alt.length < 40 && !isLink(el) ? alt : "";
   };

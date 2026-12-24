@@ -28,8 +28,11 @@ type Level = "slide" | "layout" | "master";
 type Paint = { css: string; svg: string; defs: string; first: RGBA | null } | null;
 
 /** .pptx bytes -> one self-contained HTML deck. Words stay words, shapes become SVG or boxes, charts keep their numbers. */
-/** `stands`: measured by a browser for the voices of an earlier go. Without them a table of common fonts has to do. */
-export function pptxToDeck(bytes: Buffer, title: string, stands = new Map<string, Stands>()): Converted {
+/**
+ * `stands`: measured by a browser for the voices of an earlier go. Without them a table of common fonts has to do.
+ * `aside`: takes a picture and gives its address, for whoever does not want them all inside the deck.
+ */
+export function pptxToDeck(bytes: Buffer, title: string, stands = new Map<string, Stands>(), aside?: (type: string, data: Buffer) => string): Converted {
   const pkg = new Package(bytes);
   const main = pkg.linkOf("", "officeDocument") ?? pkg.names().find((n) => /(^|\/)presentation\.xml$/.test(n));
   const pres = main ? pkg.xml(main) : undefined;
@@ -91,7 +94,7 @@ export function pptxToDeck(bytes: Buffer, title: string, stands = new Map<string
       const kind = link?.path.split(".").pop()!.toLowerCase() ?? "";
       if (!data) return miss(link?.external ? "파일 밖에 있는 그림" : "빠진 그림"), null;
       if (!PICTURES[kind]) return miss(`${kind.toUpperCase()} 그림`), null;
-      return `data:${PICTURES[kind]};base64,${data.toString("base64")}`;
+      return aside ? aside(PICTURES[kind], data) : `data:${PICTURES[kind]};base64,${data.toString("base64")}`;
     };
     /** Recolouring stored next to a picture: opacity, grey, duotone. */
     const pictureEffects = (blip: Maybe, holder?: RGBA): string => {

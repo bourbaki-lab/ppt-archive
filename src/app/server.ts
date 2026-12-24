@@ -10,7 +10,8 @@ import { catalogue, deckFile, decks, dropDeck, Job, shut, stockShot, underWay } 
 
 const UI = join(import.meta.dir, "ui");
 const LINKS: LinkId[] = ["chatgpt", "codex", "claude-code", "anthropic", "openai", "gemini", "custom"];
-const MOST = 200 * 1024 * 1024;
+/** Brochures full of photographs are heavy. All of it is held in memory while a job lasts. */
+const MOST = 1024 ** 3;
 
 /** Open a file or an address with whatever this computer uses for it. */
 export function openOutside(what: string) {

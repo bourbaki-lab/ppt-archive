@@ -132,7 +132,7 @@ function showLink() {
 // ---- the first screen ----------------------------------------------------------------------------------------------
 const extension = (name: string) => name.slice(name.lastIndexOf(".")).toLowerCase();
 const MB = 1024 * 1024;
-const weight = (n: number) => (n < MB ? `${Math.max(1, Math.round(n / 1024))}KB` : `${(Math.ceil((n / MB) * 10) / 10).toLocaleString()}MB`);
+const weight = (n: number) => (n < MB ? `${Math.max(1, Math.round(n / 1024))}KB` : n < 1024 * MB ? `${(Math.ceil((n / MB) * 10) / 10).toLocaleString()}MB` : `${(Math.ceil((n / MB / 1024) * 100) / 100).toLocaleString()}GB`);
 
 const LATER = "발표를 만드는 중이라 새 자료를 받지 않습니다. 다 만든 뒤에 올려 주세요.";
 /** New files, from wherever they come. A finished deck makes way for them, samples only when the person says so. */

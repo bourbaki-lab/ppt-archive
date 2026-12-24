@@ -1,13 +1,14 @@
 import { pptxToDeck, type Converted } from "../read/index.ts";
 import { Package } from "../read/package.ts";
 import { all, get, type El, type Maybe } from "../read/xml.ts";
-import { readPage, ROOM, sayCut, shorten, table, underLock } from "./html.ts";
+import { hold, readPage, ROOM, sayCut, type Held, shorten, table, underLock } from "./html.ts";
 import { Unreadable, type Reader } from "./types.ts";
 
 /** A PowerPoint file becomes a deck first, and the deck is read like any other. */
 export const readPptx: Reader = async (bytes, browser, signal) => {
-  const deck = convert(bytes);
-  const seen = await readPage(browser, deck.html, signal);
+  const held: Held[] = [];
+  const deck = convert(bytes, held);
+  const seen = await readPage(browser, deck.html, signal, held);
   const { texts, still } = unseen(bytes, deck);
   const slides = seen.text.split(/\n\n(?=\[\d+장\])/).map((s, i) => [s, ...(texts.get(i + 1) ?? [])].join("\n\n"));
   const short = shorten(slides, ROOM, (n) => `(여기서 끊었습니다. ${n + 1}장부터는 글이 길어 넣지 않았습니다.)`);
@@ -16,7 +17,7 @@ export const readPptx: Reader = async (bytes, browser, signal) => {
   return { size: `${deck.slides}장`, text: short.text, pictures: seen.pictures, scans: [], missed };
 };
 
-function convert(bytes: Buffer): Converted {
+function convert(bytes: Buffer, held: Held[]): Converted {
   if (bytes.subarray(0, 4).toString("hex") === "d0cf11e0") {
     // Both an old file and a locked new one are this kind of box. The names of the drawers tell which.
     const has = (name: string) => bytes.includes(Buffer.from(name, "utf16le"));
@@ -25,7 +26,7 @@ function convert(bytes: Buffer): Converted {
   const lock = underLock(bytes);
   if (lock) throw new Unreadable(lock);
   try {
-    const deck = pptxToDeck(bytes, "발표");
+    const deck = pptxToDeck(bytes, "발표", undefined, hold(held));
     if (!deck.slides) throw new Unreadable("이 파워포인트 파일에는 장이 하나도 없습니다.");
     return deck;
   } catch (e) {

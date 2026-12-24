@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import type { Page } from "playwright-core";
-import { closedRoom, merged, PICTURES, ROOM, sayCut, sayPictures, sayPlaces, shorten, table, underLock, within, type Taken } from "./html.ts";
+import { closedRoom, merged, PICTURES, PIECE, ROOM, sayCut, sayPictures, sayPlaces, shorten, table, underLock, within, type Taken } from "./html.ts";
 import { Unreadable, type Picture, type Read, type Reader, type Scan } from "./types.ts";
 
 /**
@@ -20,19 +20,20 @@ export const readPdf: Reader = async (bytes, browser, signal) => {
   if (!bytes.subarray(0, 2048).includes("%PDF-")) throw new Unreadable(underLock(bytes) ?? "PDF 파일이 아닙니다. 파일을 다시 받거나, 원래 프로그램에서 PDF로 다시 저장해 올려 주세요.");
   const room = await closedRoom(browser, (path) => {
     if (path === "/") return { type: "text/html", body: "<!DOCTYPE html><title>pdf</title>" };
-    if (path === "/file.pdf") return { type: "application/pdf", body: bytes };
+    const [, from, to] = path.match(/^\/file\.pdf\/(\d+)-(\d+)$/) ?? [];
+    if (to) return { type: "application/octet-stream", body: bytes.subarray(+from, Math.min(+to, +from + PIECE)) };
     return PARTS.test(path) ? { type: path.endsWith("js") ? "text/javascript" : "application/octet-stream", body: readFileSync(join(HOME, path)) } : null;
   }, { signal });
   try {
     await room.page.goto(room.home);
-    return await readAll(room.page, signal);
+    return await readAll(room.page, bytes.length, signal);
   } finally {
     await room.close();
   }
 };
 
-async function readAll(page: Page, signal?: AbortSignal): Promise<Read> {
-  const count = await open(page);
+async function readAll(page: Page, size: number, signal?: AbortSignal): Promise<Read> {
+  const count = await open(page, size);
   const started = Date.now();
   const sheets: Sheet[] = [];
   const failed: number[] = [];
@@ -89,8 +90,8 @@ async function readAll(page: Page, signal?: AbortSignal): Promise<Read> {
   return { size: `${count}쪽`, text: pages.some((p) => p.text) ? text : "", pictures, scans, missed };
 }
 
-async function open(page: Page): Promise<number> {
-  const opened = await within(PATIENCE.open, page.evaluate(openFile, "/legacy/build/")).catch(() => ({ pages: 0, why: "slow" }));
+async function open(page: Page, size: number): Promise<number> {
+  const opened = await within(PATIENCE.open, page.evaluate(openFile, ["/legacy/build/", size, PIECE] as [string, number, number])).catch(() => ({ pages: 0, why: "slow" }));
   if (opened.why === "PasswordException") throw new Unreadable("암호가 걸린 PDF입니다. PDF를 열어 암호 없이 다시 저장한 뒤 올려 주세요.");
   if (opened.why === "slow") throw new Unreadable("PDF를 여는 데 너무 오래 걸려 멈췄습니다. 필요한 쪽만 따로 저장해 올려 주세요.");
   if (!opened.pages) throw new Unreadable("PDF 파일이 망가져 열지 못했습니다. 파일을 다시 받거나, PDF로 다시 저장해 올려 주세요.");
@@ -119,14 +120,20 @@ type Sheet = {
 
 declare const kept: { js: any; doc: any };
 
-/** Runs in the page. */
-async function openFile(build: string): Promise<{ pages: number; why: string }> {
+/** Runs in the page. Only those parts of the file are fetched that are looked at, so a heavy one opens as fast as a light one. */
+async function openFile([build, size, piece]: [string, number, number]): Promise<{ pages: number; why: string }> {
   const js = await import(`${build}pdf.min.mjs`);
   js.GlobalWorkerOptions.workerSrc = `${build}pdf.worker.min.mjs`;
+  const range = new js.PDFDataRangeTransport(size, null);
+  range.requestDataRange = async (from: number, to: number) => {
+    const part = new Uint8Array(to - from);
+    for (let at = from; at < to; at += piece) part.set(new Uint8Array(await (await fetch(`/file.pdf/${at}-${Math.min(to, at + piece)}`)).arrayBuffer()), at - from);
+    range.onDataRange(from, part);
+  };
   try {
     const doc = await js.getDocument({
-      url: "/file.pdf", cMapUrl: "/cmaps/", standardFontDataUrl: "/standard_fonts/", wasmUrl: "/wasm/", iccUrl: "/iccs/",
-      useWorkerFetch: false, disableRange: true, disableStream: true, enableXfa: false, verbosity: 0,
+      range, rangeChunkSize: 1 << 20, disableAutoFetch: true, cMapUrl: "/cmaps/", standardFontDataUrl: "/standard_fonts/", wasmUrl: "/wasm/", iccUrl: "/iccs/",
+      useWorkerFetch: false, disableStream: true, enableXfa: false, verbosity: 0,
     }).promise;
     Object.assign(globalThis, { kept: { js, doc } });
     return { pages: doc.numPages, why: "" };

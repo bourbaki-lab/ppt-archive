@@ -9,6 +9,7 @@ import { designs } from "../src/designs.ts";
 import { places } from "../src/llm/places.ts";
 import { sampleOf } from "../src/make/guide.ts";
 import { unzip } from "../src/zip.ts";
+import { heavyPdf } from "./material/make-heavy.ts";
 
 setDefaultTimeout(60_000);
 if (!process.env.HANJANG_DATA) throw new Error("저장소 폴더에서 bun test로 돌려 주세요. 그래야 사람이 쓰는 폴더를 건드리지 않습니다.");
@@ -208,6 +209,16 @@ describe.skipIf(!findChrome())("자료에서 발표까지", () => {
     expect(await (await call(`decks/${deck!.id}/pptx`)).text()).toBe("고친 것");
     await call(`decks/${deck!.id}`, { method: "DELETE" });
     expect((await call(`decks/${deck!.id}/html`)).status).toBe(404);
+  });
+
+  test("사진이 많은 330MB짜리 회사소개서로도 샘플을 보여 준다", async () => {
+    asked.length = 0;
+    const id = await attach("회사소개서.pdf", heavyPdf(330, 12));
+    const { files, samples } = await until(id, (v) => v.phase === "choosing" || v.phase === "failed");
+    expect(files).toEqual([{ name: "회사소개서.pdf", size: "12쪽", missed: [] }]);
+    expect(samples).toHaveLength(5);
+    expect(asked[0].words).toContain("Store 12 grew by 21 percent");
+    await post(`jobs/${id}/stop`);
   });
 
   test("전체 샘플에서 누른 것만 내 자료로 바꾸고, 만들다가 돌아와도 그대로 있다", async () => {
