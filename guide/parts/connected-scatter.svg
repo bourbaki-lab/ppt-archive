@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="560" viewBox="0 0 560 280" role="img" aria-label="방문자와 문의가 함께 움직인 경로">
+<line x1="60" y1="220.0" x2="525" y2="220.0" stroke="color-mix(in oklab,var(--line,#a3b5b5) 55%,var(--paper,#fffefa))" stroke-width="1"/>
+<text x="52" y="224.0" text-anchor="end" fill="var(--muted,#455d65)" font-size="12" font-weight="500">6</text>
+<line x1="60" y1="165.0" x2="525" y2="165.0" stroke="color-mix(in oklab,var(--line,#a3b5b5) 55%,var(--paper,#fffefa))" stroke-width="1"/>
+<text x="52" y="169.0" text-anchor="end" fill="var(--muted,#455d65)" font-size="12" font-weight="500">10</text>
+<line x1="60" y1="110.0" x2="525" y2="110.0" stroke="color-mix(in oklab,var(--line,#a3b5b5) 55%,var(--paper,#fffefa))" stroke-width="1"/>
+<text x="52" y="114.0" text-anchor="end" fill="var(--muted,#455d65)" font-size="12" font-weight="500">14</text>
+<line x1="60" y1="55.0" x2="525" y2="55.0" stroke="color-mix(in oklab,var(--line,#a3b5b5) 55%,var(--paper,#fffefa))" stroke-width="1"/>
+<text x="52" y="59.0" text-anchor="end" fill="var(--muted,#455d65)" font-size="12" font-weight="500">18</text>
+<line x1="60.0" y1="220" x2="60.0" y2="225" stroke="var(--line,#a3b5b5)" stroke-width="1"/>
+<text x="60.0" y="243" text-anchor="middle" fill="var(--muted,#455d65)" font-size="12" font-weight="500">8</text>
+<line x1="215.0" y1="220" x2="215.0" y2="225" stroke="var(--line,#a3b5b5)" stroke-width="1"/>
+<text x="215.0" y="243" text-anchor="middle" fill="var(--muted,#455d65)" font-size="12" font-weight="500">12</text>
+<line x1="370.0" y1="220" x2="370.0" y2="225" stroke="var(--line,#a3b5b5)" stroke-width="1"/>
+<text x="370.0" y="243" text-anchor="middle" fill="var(--muted,#455d65)" font-size="12" font-weight="500">16</text>
+<line x1="525.0" y1="220" x2="525.0" y2="225" stroke="var(--line,#a3b5b5)" stroke-width="1"/>
+<text x="525.0" y="243" text-anchor="middle" fill="var(--muted,#455d65)" font-size="12" font-weight="500">20</text>
+<line x1="60" y1="220" x2="525" y2="220" stroke="var(--ink,#172f37)" stroke-width="1"/>
+<text x="24" y="27" text-anchor="start" fill="var(--muted,#455d65)" font-size="13" font-weight="500">문의(건)</text>
+<text x="525" y="265" text-anchor="end" fill="var(--muted,#455d65)" font-size="12" font-weight="500">방문(명)</text>
+<line x1="137.5" y1="178.75" x2="447.5" y2="137.5" stroke="var(--main,#14746e)" stroke-width="2"/>
+<polyline points="439.04,134.59 447.5,137.5 440.1,142.52" fill="none" stroke="var(--main,#14746e)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<line x1="447.5" y1="137.5" x2="370.0" y2="82.5" stroke="var(--main,#14746e)" stroke-width="2"/>
+<polyline points="374.21,90.39 370,82.5 378.84,83.87" fill="none" stroke="var(--main,#14746e)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<line x1="370.0" y1="82.5" x2="215.0" y2="110.0" stroke="var(--main,#14746e)" stroke-width="2"/>
+<polyline points="223.58,112.54 215,110 222.18,104.66" fill="none" stroke="var(--main,#14746e)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="137.5" cy="178.75" r="5" fill="var(--point,#aa4829)"/>
+<text x="145.5" y="171.75" text-anchor="start" fill="var(--ink,#172f37)" font-size="15" font-weight="500">월</text>
+<circle cx="447.5" cy="137.5" r="5" fill="var(--point,#aa4829)"/>
+<text x="455.5" y="130.5" text-anchor="start" fill="var(--ink,#172f37)" font-size="15" font-weight="500">화</text>
+<circle cx="370.0" cy="82.5" r="5" fill="var(--point,#aa4829)"/>
+<text x="378.0" y="75.5" text-anchor="start" fill="var(--ink,#172f37)" font-size="15" font-weight="500">수</text>
+<circle cx="215.0" cy="110.0" r="5" fill="var(--point,#aa4829)"/>
+<text x="223.0" y="103.0" text-anchor="start" fill="var(--ink,#172f37)" font-size="15" font-weight="500">목</text>
+</svg>

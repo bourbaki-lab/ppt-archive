@@ -1,0 +1,2125 @@
+{
+  "groups": [
+    {
+      "key": "editorial",
+      "title": "설명·편집",
+      "question": "어떤 순서와 구성으로 설명할까?"
+    },
+    {
+      "key": "magnitude",
+      "title": "비교·순위·편차",
+      "question": "어느 쪽이 더 크고, 기준과 얼마나 다를까?"
+    },
+    {
+      "key": "time",
+      "title": "시간·변화",
+      "question": "언제 달라졌고 어떤 순서로 이어졌을까?"
+    },
+    {
+      "key": "distribution",
+      "title": "분포·불확실성",
+      "question": "값이 어디에 몰리고 얼마나 흩어질까?"
+    },
+    {
+      "key": "parts",
+      "title": "부분·전체·계층",
+      "question": "전체는 무엇으로 이루어졌을까?"
+    },
+    {
+      "key": "relation",
+      "title": "관계·흐름",
+      "question": "무엇이 연결되고 어디로 이동할까?"
+    },
+    {
+      "key": "space",
+      "title": "지도·공간",
+      "question": "어디에 있고 지역마다 어떻게 다를까?"
+    },
+    {
+      "key": "process",
+      "title": "절차·의사결정",
+      "question": "다음 단계는 무엇이며 누가 결정할까?"
+    }
+  ],
+  "charts": [
+    {
+      "id": "column",
+      "name": "세로 막대",
+      "nameEn": "Column Chart",
+      "group": "magnitude",
+      "needs": "항목 · 값",
+      "use": "항목이 몇 개 안 될 때 크기를 비교한다. 볼 막대 하나만 다른 색으로 칠한다.",
+      "watch": "세로축은 0에서 시작한다. 항목 이름이 길면 가로 막대를 쓴다.",
+      "chart": {
+        "type": "column",
+        "categories": [
+          "1월",
+          "2월",
+          "3월",
+          "4월",
+          "5월"
+        ],
+        "series": [
+          {
+            "name": "방문자",
+            "values": [
+              820,
+              932,
+              901,
+              1290,
+              1520
+            ],
+            "color": "#c3cad8",
+            "colors": [
+              null,
+              null,
+              null,
+              null,
+              "#14746e"
+            ]
+          }
+        ],
+        "labels": true,
+        "legend": "none",
+        "axis": {
+          "hide": true
+        }
+      }
+    },
+    {
+      "id": "bar",
+      "name": "가로 막대",
+      "nameEn": "Bar Chart",
+      "group": "magnitude",
+      "needs": "항목 · 값",
+      "use": "이름이 긴 항목을 큰 순서대로 견준다.",
+      "watch": "정렬 기준이 없으면 순위로 오해한다. 0에서 시작한다.",
+      "chart": {
+        "type": "bar",
+        "categories": [
+          "대기 시간",
+          "가격",
+          "맛",
+          "주차",
+          "소음"
+        ],
+        "series": [
+          {
+            "name": "불만",
+            "values": [
+              48,
+              27,
+              14,
+              7,
+              4
+            ],
+            "color": "#c3cad8",
+            "colors": [
+              "#aa4829",
+              null,
+              null,
+              null,
+              null
+            ]
+          }
+        ],
+        "labels": true,
+        "legend": "none",
+        "format": "0\"%\"",
+        "axis": {
+          "hide": true
+        }
+      }
+    },
+    {
+      "id": "line",
+      "name": "꺾은선",
+      "nameEn": "Line Chart",
+      "group": "time",
+      "needs": "시점 · 값",
+      "use": "시간에 따라 어떻게 바뀌었는지 보여 준다. 마지막 값만 적어도 충분하다.",
+      "watch": "선이 넷을 넘으면 볼 선만 색을 주고 나머지는 회색으로 둔다.",
+      "chart": {
+        "type": "line",
+        "categories": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "series": [
+          {
+            "name": "온라인",
+            "values": [
+              31,
+              38,
+              44,
+              52,
+              58
+            ],
+            "color": "#14746e"
+          },
+          {
+            "name": "매장",
+            "values": [
+              69,
+              62,
+              56,
+              48,
+              42
+            ],
+            "color": "#8a8f98"
+          }
+        ],
+        "labels": "last",
+        "legend": "top",
+        "format": "0\"%\""
+      }
+    },
+    {
+      "id": "stacked-column",
+      "name": "쌓은 세로 막대",
+      "nameEn": "Stacked Column",
+      "group": "parts",
+      "needs": "시점 · 구성 항목별 값",
+      "use": "전체가 얼마나 늘었고 그 안이 무엇으로 채워졌는지 함께 본다.",
+      "watch": "맨 아래 항목만 정확히 비교된다. 가장 중요한 항목을 맨 아래에 둔다.",
+      "chart": {
+        "type": "column",
+        "stacked": true,
+        "categories": [
+          "1분기",
+          "2분기",
+          "3분기",
+          "4분기"
+        ],
+        "series": [
+          {
+            "name": "구독",
+            "values": [
+              12,
+              15,
+              19,
+              24
+            ],
+            "color": "#14746e"
+          },
+          {
+            "name": "단품",
+            "values": [
+              9,
+              8,
+              7,
+              6
+            ],
+            "color": "#c3cad8"
+          }
+        ],
+        "labels": true,
+        "legend": "bottom"
+      }
+    },
+    {
+      "id": "column-line",
+      "name": "막대와 선",
+      "nameEn": "Column and Line",
+      "group": "time",
+      "needs": "시점 · 실제 값 · 목표나 평균",
+      "use": "실제 값은 막대로, 같은 단위의 목표나 평균은 선으로 겹쳐 본다.",
+      "watch": "막대와 선은 같은 축을 쓴다. 단위가 다르면 차트를 둘로 나눈다.",
+      "chart": {
+        "type": "column",
+        "categories": [
+          "7월",
+          "8월",
+          "9월",
+          "10월",
+          "11월"
+        ],
+        "series": [
+          {
+            "name": "실제",
+            "values": [
+              42,
+              51,
+              48,
+              63,
+              71
+            ],
+            "color": "#c3cad8"
+          },
+          {
+            "name": "목표",
+            "values": [
+              45,
+              50,
+              55,
+              60,
+              65
+            ],
+            "color": "#aa4829",
+            "line": true
+          }
+        ],
+        "labels": false,
+        "legend": "top"
+      }
+    },
+    {
+      "id": "pie",
+      "name": "원그래프",
+      "nameEn": "Pie Chart",
+      "group": "parts",
+      "needs": "구성 항목 · 비율(합 100)",
+      "use": "두세 조각의 몫을 한눈에 보여 준다.",
+      "watch": "조각이 넷을 넘거나 크기가 비슷하면 막대를 쓴다.",
+      "chart": {
+        "type": "pie",
+        "categories": [
+          "걷기",
+          "버스",
+          "자전거"
+        ],
+        "series": [
+          {
+            "name": "등교",
+            "values": [
+              52,
+              33,
+              15
+            ],
+            "colors": [
+              "#14746e",
+              "#c3cad8",
+              "#8a8f98"
+            ]
+          }
+        ],
+        "labels": true,
+        "legend": "right"
+      }
+    },
+    {
+      "id": "doughnut",
+      "name": "도넛",
+      "nameEn": "Doughnut Chart",
+      "group": "parts",
+      "needs": "구성 항목 · 비율(합 100)",
+      "use": "가운데에 핵심 숫자를 적고 둘레로 몫을 보여 준다.",
+      "watch": "가운데 글자는 따로 놓는다. 조각은 셋 안쪽으로 줄인다.",
+      "chart": {
+        "type": "doughnut",
+        "categories": [
+          "다시 신청",
+          "그만둠"
+        ],
+        "series": [
+          {
+            "name": "참가자",
+            "values": [
+              78,
+              22
+            ],
+            "colors": [
+              "#14746e",
+              "#d9dde4"
+            ]
+          }
+        ],
+        "labels": false,
+        "legend": "none"
+      }
+    },
+    {
+      "id": "treemap",
+      "name": "트리맵",
+      "nameEn": "Treemap",
+      "group": "parts",
+      "needs": "항목 · 값(더하면 전체가 되는 것)",
+      "use": "조각이 여섯을 넘어 원그래프로 읽기 어려울 때, 넓이로 몫을 보여 준다.",
+      "watch": "아주 작은 것들은 '그 밖'으로 묶는다. 더해도 전체가 되지 않는 숫자에는 쓰지 않는다.",
+      "diagram": {
+        "type": "treemap",
+        "format": "0\"%\"",
+        "items": [
+          {
+            "name": "인건비",
+            "value": 41,
+            "on": true
+          },
+          {
+            "name": "임차료",
+            "value": 18
+          },
+          {
+            "name": "재료비",
+            "value": 15
+          },
+          {
+            "name": "광고",
+            "value": 9
+          },
+          {
+            "name": "배송",
+            "value": 7
+          },
+          {
+            "name": "수도·전기",
+            "value": 6
+          },
+          {
+            "name": "그 밖",
+            "value": 4
+          }
+        ]
+      }
+    },
+    {
+      "id": "people",
+      "name": "사람 수 그림",
+      "nameEn": "Pictogram",
+      "group": "parts",
+      "needs": "모두 몇 명 · 무리마다 몇 명",
+      "use": "열 명 가운데 넷처럼, 비율을 사람 수로 바꿔 몸으로 느끼게 한다.",
+      "watch": "열 명이나 백 명으로 맞추면 셈이 쉽다. 200명까지 그려진다. 1,340명 가운데 1,120명처럼 큰 수는 열 명이나 스무 명으로 줄여 그리고, 진짜 수를 곁에 적는다. 40명을 넘기면 icon을 square로 바꾼다.",
+      "diagram": {
+        "type": "people",
+        "groups": [
+          {
+            "name": "혼자 산다",
+            "n": 4,
+            "on": true
+          },
+          {
+            "name": "함께 산다",
+            "n": 6
+          }
+        ]
+      }
+    },
+    {
+      "id": "waterfall",
+      "name": "폭포 차트",
+      "nameEn": "Waterfall Chart",
+      "group": "magnitude",
+      "needs": "시작 값 · 더하고 뺀 값 · 끝 값",
+      "use": "처음 값이 무엇 때문에 끝 값이 됐는지 더하기와 빼기로 이어 보여 준다. 받침(color: none)은 보이지 않는 막대다.",
+      "watch": "받침 값은 앞 막대의 끝 높이에서 셈한다. 0 아래로 내려가는 구간이 있으면 SVG로 그린다.",
+      "chart": {
+        "type": "column",
+        "stacked": true,
+        "categories": [
+          "지난해",
+          "새 손님",
+          "단가",
+          "해지",
+          "올해"
+        ],
+        "series": [
+          {
+            "name": "받침",
+            "values": [
+              0,
+              120,
+              162,
+              150,
+              0
+            ],
+            "color": "none"
+          },
+          {
+            "name": "합계",
+            "values": [
+              120,
+              null,
+              null,
+              null,
+              150
+            ],
+            "color": "#8a8f98"
+          },
+          {
+            "name": "늘어남",
+            "values": [
+              null,
+              42,
+              30,
+              null,
+              null
+            ],
+            "color": "#14746e",
+            "format": "\"+\"0"
+          },
+          {
+            "name": "줄어듦",
+            "values": [
+              null,
+              null,
+              null,
+              42,
+              null
+            ],
+            "color": "#aa4829",
+            "format": "\"−\"0"
+          }
+        ],
+        "labels": true,
+        "legend": "none",
+        "gap": 30,
+        "axis": {
+          "hide": true
+        }
+      }
+    },
+    {
+      "id": "gantt",
+      "name": "일정 막대",
+      "nameEn": "Gantt Chart",
+      "group": "time",
+      "needs": "할 일 · 시작 · 걸리는 기간",
+      "use": "여러 일이 언제 시작해 얼마나 걸리는지, 어디서 겹치는지 보여 준다. 받침이 시작 때, 막대가 걸리는 기간이다.",
+      "watch": "눈금은 주나 달의 번호다. 막대가 열을 넘으면 묶는다.",
+      "chart": {
+        "type": "bar",
+        "stacked": true,
+        "categories": [
+          "조사",
+          "설계",
+          "만들기",
+          "시험",
+          "공개"
+        ],
+        "series": [
+          {
+            "name": "시작",
+            "values": [
+              0,
+              2,
+              4,
+              9,
+              11
+            ],
+            "color": "none"
+          },
+          {
+            "name": "기간",
+            "values": [
+              3,
+              3,
+              6,
+              3,
+              1
+            ],
+            "color": "#c3cad8",
+            "colors": [
+              null,
+              null,
+              "#14746e",
+              null,
+              null
+            ]
+          }
+        ],
+        "labels": true,
+        "legend": "none",
+        "format": "0\"주\"",
+        "gap": 45,
+        "axis": {
+          "min": 0,
+          "max": 12,
+          "step": 2
+        }
+      }
+    },
+    {
+      "id": "timeline",
+      "name": "연표",
+      "nameEn": "Timeline",
+      "group": "time",
+      "needs": "때 · 있었던 일",
+      "use": "무슨 일이 어떤 순서로 있었는지, 어느 때가 고비였는지 보여 준다.",
+      "watch": "여덟 가지까지 적고 고비 하나만 짚는다. 사이가 얼마나 벌어졌는지가 중요하면 scale을 켠다.",
+      "diagram": {
+        "type": "timeline",
+        "items": [
+          {
+            "at": "2019",
+            "name": "가게를 열다",
+            "note": "8평에서 시작"
+          },
+          {
+            "at": "2020",
+            "name": "배달을 시작하다"
+          },
+          {
+            "at": "2021",
+            "name": "두 번째 가게"
+          },
+          {
+            "at": "2023",
+            "name": "공장을 짓다",
+            "note": "하루 3,000개",
+            "on": true
+          },
+          {
+            "at": "2024",
+            "name": "수출 시작"
+          }
+        ]
+      }
+    },
+    {
+      "id": "funnel",
+      "name": "깔때기",
+      "nameEn": "Funnel Chart",
+      "group": "relation",
+      "needs": "단계마다 남은 수",
+      "use": "단계를 지날수록 얼마나 남는지, 어디서 가장 많이 빠지는지 보여 준다. 받침은 (첫 값 − 값) ÷ 2다.",
+      "watch": "모두 같은 사람들을 따라간 수여야 한다. 기간이 다른 수를 섞지 않는다.",
+      "chart": {
+        "type": "bar",
+        "stacked": true,
+        "categories": [
+          "방문",
+          "가입",
+          "첫 주문",
+          "다시 주문"
+        ],
+        "series": [
+          {
+            "name": "받침",
+            "values": [
+              0,
+              290,
+              380,
+              440
+            ],
+            "color": "none"
+          },
+          {
+            "name": "남은 사람",
+            "values": [
+              1000,
+              420,
+              240,
+              120
+            ],
+            "color": "#c3cad8",
+            "colors": [
+              null,
+              "#14746e",
+              null,
+              null
+            ]
+          }
+        ],
+        "labels": true,
+        "legend": "none",
+        "format": "#,##0",
+        "gap": 12,
+        "axis": {
+          "min": 0,
+          "max": 1000,
+          "hide": true
+        }
+      }
+    },
+    {
+      "id": "scatter",
+      "name": "흩뿌린 점",
+      "nameEn": "Scatter Plot",
+      "group": "relation",
+      "needs": "대상마다 두 값",
+      "use": "두 값이 함께 움직이는지, 혼자 떨어진 대상이 있는지 본다.",
+      "watch": "함께 움직인다고 원인은 아니다. 짚을 점만 색을 준다.",
+      "chart": {
+        "type": "scatter",
+        "series": [
+          {
+            "name": "가게",
+            "x": [
+              1.2,
+              2.1,
+              2.9,
+              3.4,
+              4.8,
+              5.5,
+              6.1
+            ],
+            "values": [
+              12,
+              18,
+              24,
+              22,
+              35,
+              41,
+              39
+            ],
+            "color": "#c3cad8"
+          },
+          {
+            "name": "우리",
+            "x": [
+              4.1
+            ],
+            "values": [
+              44
+            ],
+            "color": "#aa4829"
+          }
+        ],
+        "legend": "top",
+        "dot": 14,
+        "xAxis": {
+          "title": "역에서 거리(100m)",
+          "min": 0,
+          "max": 7
+        },
+        "axis": {
+          "title": "하루 손님(명)",
+          "min": 0,
+          "max": 50
+        }
+      }
+    },
+    {
+      "id": "key-number",
+      "name": "핵심 수치형",
+      "nameEn": "Key Number Infographic",
+      "group": "editorial",
+      "needs": "대상 수 · 전체 수 · 기준일",
+      "use": "한 수치가 전체 중 얼마나 되는지 맥락과 함께 전한다.",
+      "watch": "비율 옆에 분모와 기간을 같은 화면에 둔다. 큰 숫자만 남기면 집계의 범위가 사라진다.",
+      "part": "parts/key-number.svg"
+    },
+    {
+      "id": "fact-sheet",
+      "name": "한 장 팩트시트",
+      "nameEn": "One Page Fact Sheet",
+      "group": "editorial",
+      "needs": "대상 개요 · 서로 다른 지표 · 단위",
+      "use": "한 기관이나 사업의 규모를 몇 가지 확인 가능한 사실로 소개한다.",
+      "watch": "각 숫자의 단위를 붙이고, 항목 수와 사람 수처럼 서로 더할 수 없는 수치는 따로 읽게 한다.",
+      "part": "parts/fact-sheet.svg"
+    },
+    {
+      "id": "ranked-list",
+      "name": "목록·리스트형",
+      "nameEn": "List Infographic",
+      "group": "editorial",
+      "needs": "항목 · 항목별 한 줄 설명",
+      "use": "여러 선택지나 요령을 짧은 설명과 함께 훑게 한다.",
+      "watch": "순위 근거가 없으면 번호를 우열처럼 보이게 하지 말고 각 행의 설명 길이를 맞춘다.",
+      "part": "parts/ranked-list.svg"
+    },
+    {
+      "id": "how-to",
+      "name": "단계별 사용법",
+      "nameEn": "Step by Step Instruction Graphic",
+      "group": "editorial",
+      "needs": "순서 · 단계의 행동 · 완료 상태",
+      "use": "독자가 손으로 따라 할 작업을 동사와 그림으로 나눈다.",
+      "watch": "단계마다 한 가지 행동을 넣고 결과물을 마지막에 보여 준다. 앞 단계로 돌아가는 선택지는 순서도로 표현한다.",
+      "part": "parts/how-to.svg"
+    },
+    {
+      "id": "before-after",
+      "name": "전후 비교 인포그래픽",
+      "nameEn": "Before and After Infographic",
+      "group": "editorial",
+      "needs": "동일 대상의 두 시점 · 단위",
+      "use": "바뀐 설계가 동일한 작업의 소요 시간에 준 차이를 보여 준다.",
+      "watch": "두 시점의 집계 대상과 시간 단위를 일치시킨다. 두 값을 분모 없이 퍼센트로만 표기하지 않는다.",
+      "part": "parts/before-after.svg"
+    },
+    {
+      "id": "comparison-table",
+      "name": "항목별 나란히 비교표",
+      "nameEn": "Side by Side Comparison Table",
+      "group": "editorial",
+      "needs": "대안 · 공통 속성 · 같은 단위",
+      "use": "같은 질문에 대한 대안별 답을 가로로 비교한다.",
+      "watch": "서로 다른 정의의 속성을 한 행에 넣지 않는다. 값이 없는 칸과 값이 0인 칸을 구분한다.",
+      "table": true,
+      "part": "parts/comparison-table.svg"
+    },
+    {
+      "id": "checklist",
+      "name": "행동 체크리스트",
+      "nameEn": "Action Checklist Infographic",
+      "group": "editorial",
+      "needs": "확인할 행동 · 현재 상태",
+      "use": "배포 직전에 남은 점검을 한 항목씩 확인하게 한다.",
+      "watch": "체크 하나로 판단할 수 있도록 문장을 쪼개고 완료 수는 실제 표시된 칸에서 센다.",
+      "part": "parts/checklist.svg"
+    },
+    {
+      "id": "myth-fact",
+      "name": "오해와 사실 정정형",
+      "nameEn": "Myth and Fact Graphic",
+      "group": "editorial",
+      "needs": "사실 · 오해의 표현 · 검증 근거",
+      "use": "비슷하게 들리는 통계 표현의 차이를 한 사례로 바로잡는다.",
+      "watch": "검증된 사실을 먼저 보여 주고 오해 문구는 분명히 표시한다. 정정 근거가 같은 화면에 있어야 한다.",
+      "part": "parts/myth-fact.svg"
+    },
+    {
+      "id": "visual-resume",
+      "name": "시각 이력서",
+      "nameEn": "Visual Resume Infographic",
+      "group": "editorial",
+      "needs": "기간 · 역할 · 확인 가능한 산출물",
+      "use": "인물의 경력과 결과물을 한 장에서 연결한다.",
+      "watch": "숙련도를 임의의 별점으로 바꾸지 말고 해당 역량을 사용한 일이나 결과를 붙인다.",
+      "part": "parts/visual-resume.svg"
+    },
+    {
+      "id": "graphical-abstract",
+      "name": "연구 그래픽 초록",
+      "nameEn": "Graphical Abstract",
+      "group": "editorial",
+      "needs": "연구 질문 · 방법 · 관찰 · 해석 범위",
+      "use": "연구에서 어떻게 비교했고 무엇을 관찰했는지 한 그림으로 요약한다.",
+      "watch": "표본과 측정 단위를 적고 관찰 결과만큼만 결론을 쓴다. 훈련용 자료는 실제 논문 결과와 구분한다.",
+      "part": "parts/graphical-abstract.svg"
+    },
+    {
+      "id": "qa",
+      "name": "문답 해설형",
+      "nameEn": "Question and Answer Infographic",
+      "group": "editorial",
+      "needs": "독자 질문 · 짧은 답 · 조건",
+      "use": "같은 자료에서 서로 다른 독자가 궁금해할 내용을 질문별로 찾는다.",
+      "watch": "질문은 한 가지 판단에 집중하고, 답이 적용되는 조건은 해당 답 옆에 둔다.",
+      "part": "parts/qa.svg"
+    },
+    {
+      "id": "annotated",
+      "name": "명칭 주석도",
+      "nameEn": "Annotated Parts Diagram",
+      "group": "editorial",
+      "needs": "대상 그림 · 부위 위치 · 명칭과 기능",
+      "use": "낯선 물건의 부분 이름과 역할을 실제 위치에 연결한다.",
+      "watch": "지시선이 다른 부품을 지나지 않게 한다. 외곽을 열어 내부를 보여 주려면 컷어웨이를 고른다.",
+      "part": "parts/annotated.svg"
+    },
+    {
+      "id": "grouped-bar",
+      "name": "묶은 막대그래프",
+      "nameEn": "Grouped Bar Chart",
+      "group": "magnitude",
+      "needs": "범주 · 계열 · 공통 단위",
+      "use": "항목마다 두 집단의 값을 같은 눈금에서 비교한다.",
+      "watch": "계열 순서는 모든 묶음에서 고정한다. 범주가 많으면 여러 작은 패널이 읽기 쉽다.",
+      "chart": {
+        "type": "bar",
+        "categories": [
+          "중앙관",
+          "동쪽관",
+          "서쪽관",
+          "남쪽관"
+        ],
+        "series": [
+          {
+            "name": "봄 대출",
+            "values": [
+              18,
+              31,
+              27,
+              14
+            ],
+            "color": "#14746e"
+          },
+          {
+            "name": "가을 대출",
+            "values": [
+              26,
+              39,
+              22,
+              32
+            ],
+            "color": "#aa4829"
+          }
+        ],
+        "labels": true,
+        "legend": "top",
+        "axis": {
+          "hide": true
+        }
+      }
+    },
+    {
+      "id": "dot-plot",
+      "name": "클리블랜드 점도표",
+      "nameEn": "Cleveland Dot Plot",
+      "group": "magnitude",
+      "needs": "범주 · 비교할 값 · 단위",
+      "use": "이름이 긴 범주의 값 차이를 점의 위치로 정밀하게 읽는다.",
+      "watch": "같은 눈금에서 점 중심을 비교하게 하고 값을 정렬한 기준을 제목이나 표에 남긴다.",
+      "part": "parts/dot-plot.svg"
+    },
+    {
+      "id": "change",
+      "name": "두 때의 차이(덤벨)",
+      "nameEn": "Dumbbell Chart",
+      "group": "magnitude",
+      "needs": "범주별 두 관측값 · 공통 척도",
+      "use": "같은 대상이 두 때나 두 조건 사이에서 얼마나 달라졌는지 선의 길이로 읽는다.",
+      "watch": "양 끝이 무엇인지 ends에 적는다. 때가 셋 이상이면 꺾은선을 쓴다.",
+      "diagram": {
+        "type": "change",
+        "ends": [
+          "2015년",
+          "2025년"
+        ],
+        "format": "0\"분\"",
+        "items": [
+          {
+            "name": "출근",
+            "from": 52,
+            "to": 41
+          },
+          {
+            "name": "집안일",
+            "from": 98,
+            "to": 74
+          },
+          {
+            "name": "운동",
+            "from": 18,
+            "to": 36,
+            "on": true
+          },
+          {
+            "name": "책 읽기",
+            "from": 24,
+            "to": 15
+          }
+        ]
+      }
+    },
+    {
+      "id": "bullet",
+      "name": "목표 달성 막대(불릿)",
+      "nameEn": "Bullet Graph",
+      "group": "magnitude",
+      "needs": "항목 · 지금 값 · 목표",
+      "use": "여러 항목이 저마다 목표에 얼마나 다가갔는지 한 줄씩 견준다.",
+      "watch": "단위가 같은 것끼리 모은다. 단위가 다르면 달성률(%)로 바꾼다.",
+      "diagram": {
+        "type": "bullet",
+        "format": "0\"%\"",
+        "items": [
+          {
+            "name": "신규 가입",
+            "value": 82,
+            "goal": 90
+          },
+          {
+            "name": "다시 방문",
+            "value": 64,
+            "goal": 55,
+            "on": true
+          },
+          {
+            "name": "문의 응답",
+            "value": 71,
+            "goal": 95
+          },
+          {
+            "name": "환불 처리",
+            "value": 88,
+            "goal": 85
+          }
+        ]
+      }
+    },
+    {
+      "id": "lollipop",
+      "name": "롤리팝 차트",
+      "nameEn": "Lollipop Chart",
+      "group": "magnitude",
+      "needs": "범주별 값 · 기준점",
+      "use": "막대 대신 선과 점을 써서 순위와 거리 차이를 가볍게 표현한다.",
+      "watch": "줄기가 시작되는 눈금을 표시한다. 점의 크기도 값과 함께 바꾸면 위치와 크기가 중복된다.",
+      "part": "parts/lollipop.svg"
+    },
+    {
+      "id": "diverging",
+      "name": "발산형 막대그래프",
+      "nameEn": "Diverging Bar Chart",
+      "group": "magnitude",
+      "needs": "기준 0 · 양수와 음수",
+      "use": "재고가 늘어난 지점과 줄어든 지점을 한 중심선 양쪽에 펼친다.",
+      "watch": "양쪽 척도의 간격을 맞추고 증가와 감소를 색뿐 아니라 부호와 위치로도 구분한다.",
+      "chart": {
+        "type": "bar",
+        "categories": [
+          "중앙관",
+          "동쪽관",
+          "서쪽관",
+          "남쪽관"
+        ],
+        "series": [
+          {
+            "name": "순증감",
+            "values": [
+              18,
+              -8,
+              12,
+              -5
+            ],
+            "color": "#14746e",
+            "colors": [
+              null,
+              "#aa4829",
+              null,
+              "#aa4829"
+            ]
+          }
+        ],
+        "labels": true,
+        "legend": "none",
+        "format": "+0;-0;0",
+        "axis": {
+          "min": -20,
+          "max": 20,
+          "step": 10
+        }
+      }
+    },
+    {
+      "id": "pareto",
+      "name": "파레토 차트",
+      "nameEn": "Pareto Chart",
+      "group": "magnitude",
+      "needs": "범주별 건수 · 내림차순 · 누적 비율",
+      "use": "어떤 소수의 원인이 전체 건수의 대부분을 설명하는지 찾는다.",
+      "watch": "막대는 건수, 선은 누적 비율이다. 합계가 100%가 되는 분모와 두 축을 각각 표시한다.",
+      "chart": {
+        "type": "column",
+        "categories": [
+          "누락",
+          "오기",
+          "중복",
+          "분류"
+        ],
+        "series": [
+          {
+            "name": "오류 비율",
+            "values": [
+              45,
+              30,
+              15,
+              10
+            ],
+            "color": "#14746e"
+          },
+          {
+            "name": "누적",
+            "values": [
+              45,
+              75,
+              90,
+              100
+            ],
+            "color": "#aa4829",
+            "line": true
+          }
+        ],
+        "labels": true,
+        "legend": "top",
+        "format": "0\"%\"",
+        "axis": {
+          "min": 0,
+          "max": 100,
+          "step": 25
+        },
+        "dot": 10
+      }
+    },
+    {
+      "id": "stacked-share",
+      "name": "100% 누적 막대",
+      "nameEn": "100 Percent Stacked Bar",
+      "group": "parts",
+      "needs": "집단별 구성 수 · 각 집단의 전체",
+      "use": "크기가 다른 집단을 각각 100%로 맞춰 내부의 구성 차이를 읽는다.",
+      "watch": "같은 색 순서를 유지한다. 막대의 같은 총길이는 두 집단의 인원이 같다는 뜻이 아니므로 표본 수도 적는다.",
+      "chart": {
+        "type": "bar",
+        "stacked": "percent",
+        "categories": [
+          "중앙",
+          "강변"
+        ],
+        "series": [
+          {
+            "name": "직접 방문",
+            "values": [
+              50,
+              30
+            ],
+            "color": "#14746e"
+          },
+          {
+            "name": "예약",
+            "values": [
+              30,
+              50
+            ],
+            "color": "#aa4829"
+          },
+          {
+            "name": "온라인",
+            "values": [
+              20,
+              20
+            ],
+            "color": "#386388"
+          }
+        ],
+        "labels": true,
+        "legend": "top",
+        "axis": {
+          "hide": true
+        }
+      }
+    },
+    {
+      "id": "circle-pack",
+      "name": "계층 원 패킹",
+      "nameEn": "Hierarchical Circle Packing",
+      "group": "parts",
+      "needs": "상위 그룹 · 하위 항목 · 양수 값",
+      "use": "원 안에 작은 원을 넣어 소속과 하위 항목 규모를 함께 보여 준다.",
+      "watch": "비교할 수치는 잎 원의 면적으로 나타낸다. 바깥 원의 빈틈까지 하위 값의 합처럼 해석하지 않는다.",
+      "part": "parts/circle-pack.svg"
+    },
+    {
+      "id": "org",
+      "name": "조직도·분류도",
+      "nameEn": "Organization Chart",
+      "group": "parts",
+      "needs": "맨 위 이름 · 그 아래 이름들",
+      "use": "누가 누구 아래에 있는지, 무엇이 무엇에 속하는지 보여 준다.",
+      "watch": "세 층까지가 읽기 좋다. 더 깊으면 볼 갈래 하나만 펼치고 나머지는 접는다.",
+      "diagram": {
+        "type": "org",
+        "root": {
+          "name": "대표",
+          "kids": [
+            {
+              "name": "제품",
+              "kids": [
+                "기획",
+                "개발"
+              ]
+            },
+            {
+              "name": "영업",
+              "on": true,
+              "kids": [
+                "국내",
+                "해외"
+              ]
+            },
+            {
+              "name": "운영",
+              "kids": [
+                "고객 응대",
+                "물류"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "mindmap",
+      "name": "마인드맵",
+      "nameEn": "Mind Map",
+      "group": "parts",
+      "needs": "가운데 물음 · 갈래 · 갈래마다 생각",
+      "use": "한 가지 물음에서 나온 생각을 갈래로 묶어 한눈에 보여 준다.",
+      "watch": "갈래는 셋에서 여섯, 갈래마다 생각은 둘이나 셋. 순서가 있는 이야기에는 쓰지 않는다.",
+      "diagram": {
+        "type": "mindmap",
+        "root": {
+          "name": "동네 도서관 다시 쓰기",
+          "kids": [
+            {
+              "name": "공간",
+              "kids": [
+                "조용한 방",
+                "떠들어도 되는 방"
+              ]
+            },
+            {
+              "name": "시간",
+              "on": true,
+              "kids": [
+                "밤 10시까지",
+                "일요일 오전"
+              ]
+            },
+            {
+              "name": "사람",
+              "kids": [
+                "은퇴한 사서",
+                "고등학생 도우미"
+              ]
+            },
+            {
+              "name": "책",
+              "kids": [
+                "동네 작가 서가",
+                "큰 글자 책"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "lorenz",
+      "name": "로렌츠 곡선",
+      "nameEn": "Lorenz Curve",
+      "group": "parts",
+      "needs": "작은 값부터 정렬한 관측치 · 누적 합",
+      "use": "관측 대상의 아래쪽 몇 퍼센트가 전체 양의 얼마를 갖는지 본다.",
+      "watch": "대상의 누적 비율과 양의 누적 비율을 구분한다. 대각선은 완전히 균등한 배분을 뜻한다.",
+      "part": "parts/lorenz.svg"
+    },
+    {
+      "id": "ecdf",
+      "name": "경험적 누적분포",
+      "nameEn": "Empirical Cumulative Distribution",
+      "group": "distribution",
+      "needs": "개별 관측값 · 누적 표본 비율",
+      "use": "주어진 시간 안에 끝난 관측이 전체 중 얼마인지 바로 읽는다.",
+      "watch": "값이 같으면 한 위치에서 함께 뛴다. 세로축은 개별 구간 빈도가 아니라 그 값 이하의 누적 비율이다.",
+      "part": "parts/ecdf.svg"
+    },
+    {
+      "id": "swarm",
+      "name": "비스웜 관측점도",
+      "nameEn": "Beeswarm Plot",
+      "group": "distribution",
+      "needs": "집단 · 개별 관측값",
+      "use": "표본 하나도 가리지 않고 값이 몰리는 곳을 보여 준다.",
+      "watch": "값 축을 고정한 채 수직 방향으로만 점을 비켜 놓는다. 퍼진 폭을 두 번째 측정값으로 해석하지 않는다.",
+      "part": "parts/swarm.svg"
+    },
+    {
+      "id": "density",
+      "name": "커널 밀도 곡선",
+      "nameEn": "Kernel Density Plot",
+      "group": "distribution",
+      "needs": "연속 관측값 · 평활 대역폭",
+      "use": "측정값이 한곳에 몰리는지, 봉우리가 둘인지 부드러운 곡선으로 살핀다.",
+      "watch": "대역폭을 적는다. 곡선 높이는 한 점에서의 확률이 아니며 구간 아래 면적이 확률에 대응한다.",
+      "part": "parts/density.svg"
+    },
+    {
+      "id": "heat",
+      "name": "히트맵",
+      "nameEn": "Heatmap",
+      "group": "distribution",
+      "needs": "가로 기준 · 세로 기준 · 칸마다 값",
+      "use": "요일과 시간처럼 두 기준이 만나는 어디에 몰리는지 색의 진하기로 찾는다.",
+      "watch": "칸마다 숫자를 함께 적는다. 정확한 값을 견주는 것이 목적이면 표를 쓴다.",
+      "diagram": {
+        "type": "heat",
+        "cols": [
+          "월",
+          "화",
+          "수",
+          "목",
+          "금",
+          "토",
+          "일"
+        ],
+        "rows": [
+          {
+            "name": "오전",
+            "values": [
+              12,
+              14,
+              13,
+              15,
+              18,
+              31,
+              28
+            ]
+          },
+          {
+            "name": "점심",
+            "values": [
+              38,
+              41,
+              36,
+              40,
+              47,
+              55,
+              49
+            ]
+          },
+          {
+            "name": "저녁",
+            "values": [
+              22,
+              25,
+              27,
+              30,
+              58,
+              72,
+              44
+            ]
+          }
+        ],
+        "on": [
+          [
+            2,
+            5
+          ]
+        ]
+      }
+    },
+    {
+      "id": "bump",
+      "name": "순위 변동 범프 차트",
+      "nameEn": "Bump Chart",
+      "group": "time",
+      "needs": "시점 · 대상 · 각 시점의 순위",
+      "use": "선이 교차한 지점에서 순위가 바뀐 대상을 찾는다.",
+      "watch": "1위를 위쪽에 고정한다. 순위 간격은 실제 점수 차이를 의미하지 않으므로 점수가 필요하면 따로 표시한다.",
+      "part": "parts/bump.svg"
+    },
+    {
+      "id": "step",
+      "name": "계단형 시계열",
+      "nameEn": "Step Chart",
+      "group": "time",
+      "needs": "변경 시점 · 그다음 변경 전까지 유지하는 값",
+      "use": "정원이 바뀐 날짜와 각 수준이 유지된 시간을 함께 읽는다.",
+      "watch": "연속적으로 변한 것처럼 비스듬히 잇지 않는다. 변경일 전후 어느 값이 적용되는지 정한다.",
+      "part": "parts/step.svg"
+    },
+    {
+      "id": "indexed",
+      "name": "기준값 100 지수 차트",
+      "nameEn": "Indexed Line Chart",
+      "group": "time",
+      "needs": "시계열별 시작값 · 각 시점의 값",
+      "use": "규모가 다른 두 계열의 상대적인 증가 속도를 비교한다.",
+      "watch": "각 계열의 시작값을 100으로 맞추고 시작 시점과 원래 단위를 표에 남긴다. 지수와 실제 건수를 혼동하지 않는다.",
+      "chart": {
+        "type": "line",
+        "categories": [
+          "1월",
+          "2월",
+          "3월",
+          "4월"
+        ],
+        "series": [
+          {
+            "name": "작은관",
+            "values": [
+              100,
+              110,
+              120,
+              130
+            ],
+            "color": "#14746e"
+          },
+          {
+            "name": "큰관",
+            "values": [
+              100,
+              105,
+              110,
+              120
+            ],
+            "color": "#aa4829"
+          }
+        ],
+        "labels": "last",
+        "legend": "top",
+        "dot": 10,
+        "axis": {
+          "title": "1월 = 100",
+          "min": 95,
+          "max": 135,
+          "step": 10
+        }
+      }
+    },
+    {
+      "id": "fan",
+      "name": "불확실성 팬 차트",
+      "nameEn": "Uncertainty Fan Chart",
+      "group": "time",
+      "needs": "시점별 중앙값 · 중첩된 분위수 구간",
+      "use": "같은 중심 경로에서도 미래 구간이 얼마나 넓어지는지 읽는다.",
+      "watch": "안쪽과 바깥쪽 구간의 포함 비율을 표시한다. 견본의 범위는 설명용 가정이며 관측 결과와 시각적으로 구분한다.",
+      "part": "parts/fan.svg"
+    },
+    {
+      "id": "connected-scatter",
+      "name": "시간 연결 산점도",
+      "nameEn": "Connected Scatterplot",
+      "group": "relation",
+      "needs": "시점마다 함께 잰 두 값 · 시간 순서",
+      "use": "두 지표가 함께 움직인 경로와 되돌아온 구간을 찾는다.",
+      "watch": "시간 순서를 점마다 표시한다. 선의 방향만으로 두 변수의 인과를 말할 수 없다.",
+      "part": "parts/connected-scatter.svg"
+    },
+    {
+      "id": "correlation",
+      "name": "상관행렬",
+      "nameEn": "Correlation Matrix",
+      "group": "relation",
+      "needs": "같은 관측 단위에서 잰 여러 변수",
+      "use": "여러 변수 쌍 중 같은 방향과 반대 방향으로 움직이는 쌍을 찾는다.",
+      "watch": "상관계수 0을 가운데 둔 색을 쓰고 칸에 부호를 표기한다. 자기 자신과의 상관은 대각선에서 1이다.",
+      "table": true,
+      "part": "parts/correlation.svg"
+    },
+    {
+      "id": "cohort",
+      "name": "코호트 잔존표",
+      "nameEn": "Cohort Retention Table",
+      "group": "relation",
+      "needs": "가입 시점 · 경과 기간 · 집단별 잔존 수",
+      "use": "같은 주에 들어온 사람끼리 묶고, 같은 경과 주의 재방문율을 비교한다.",
+      "watch": "분모는 각 행의 최초 인원이다. 아직 관측하지 못한 기간을 잔존율 0%로 채우지 않는다.",
+      "table": true,
+      "part": "parts/cohort.svg"
+    },
+    {
+      "id": "symbol-map",
+      "name": "비례기호 지도",
+      "nameEn": "Proportional Symbol Map",
+      "group": "space",
+      "needs": "위치 · 지점별 양수 수량",
+      "use": "가상의 지점별 방문량을 실제 위치에 놓인 원의 넓이로 비교한다.",
+      "watch": "반지름은 값의 제곱근에 비례하게 한다. 지역 전체를 칠하는 비율 지도와 다른 데이터가 필요하다.",
+      "part": "parts/symbol-map.svg"
+    },
+    {
+      "id": "bivariate-map",
+      "name": "이변량 단계구분도",
+      "nameEn": "Bivariate Choropleth Map",
+      "group": "space",
+      "needs": "지역별 두 비율 · 각 변수의 구간",
+      "use": "두 지표가 모두 높은 지역과 한 지표만 높은 지역을 구분한다.",
+      "watch": "두 축의 기준값과 색을 교차 범례에 적는다. 별개의 범례 두 개로는 혼합색을 읽기 어렵다.",
+      "part": "parts/bivariate-map.svg"
+    },
+    {
+      "id": "tile-map",
+      "name": "동일 면적 타일 지도",
+      "nameEn": "Equal Area Tile Grid Map",
+      "group": "space",
+      "needs": "지역 · 인접 관계의 약도 · 값",
+      "use": "크기가 작은 지역도 큰 지역과 같은 면적으로 보여 준다.",
+      "watch": "타일 위치는 지리적 근사임을 적는다. 타일 사이 거리나 넓이로 실측값을 읽지 않는다.",
+      "part": "parts/tile-map.svg"
+    },
+    {
+      "id": "korea",
+      "name": "시도 지도",
+      "nameEn": "Korea Tile Map",
+      "group": "space",
+      "needs": "시도 이름 · 값",
+      "use": "열일곱 시도의 값을 같은 크기 칸에 놓고 진하기로 견준다. 작은 세종도 큰 강원과 똑같이 보인다.",
+      "watch": "합계가 아니라 비율로 그린다. 합계로 그리면 사람이 많은 곳만 진해진다.",
+      "diagram": {
+        "type": "korea",
+        "format": "0.0",
+        "unit": "%",
+        "on": [
+          "전남"
+        ],
+        "values": {
+          "서울": 19.4,
+          "부산": 24.5,
+          "대구": 21.3,
+          "인천": 18.1,
+          "광주": 17.6,
+          "대전": 18.3,
+          "울산": 17.4,
+          "세종": 11.8,
+          "경기": 16.9,
+          "강원": 25.7,
+          "충북": 22.1,
+          "충남": 22.6,
+          "전북": 25.4,
+          "전남": 27.1,
+          "경북": 26.1,
+          "경남": 22.3,
+          "제주": 19.2
+        }
+      }
+    },
+    {
+      "id": "locator",
+      "name": "위치 안내 삽도",
+      "nameEn": "Locator Map",
+      "group": "space",
+      "needs": "광역 범위 · 확대 위치 · 랜드마크",
+      "use": "낯선 장소가 도시의 어느 쪽이며 주변에 무엇이 있는지 함께 알린다.",
+      "watch": "광역도에 확대 범위를 표시하고 두 도판의 동일 위치를 같은 기호로 잇는다. 약도에는 실제 축척으로 보일 눈금을 피한다.",
+      "part": "parts/locator.svg"
+    },
+    {
+      "id": "flow-map",
+      "name": "방향·물량 흐름 지도",
+      "nameEn": "Geographic Flow Map",
+      "group": "space",
+      "needs": "출발지 · 도착지 · 이동량",
+      "use": "한 지점에서 두 경로로 나뉜 양을 이동 방향과 함께 확인한다.",
+      "watch": "선의 폭을 같은 비율로 정하고 화살표로 방향을 표시한다. 양방향 흐름이면 왕복을 구분한다.",
+      "part": "parts/flow-map.svg"
+    },
+    {
+      "id": "service-blueprint",
+      "name": "서비스 블루프린트",
+      "nameEn": "Service Blueprint Infographic",
+      "group": "process",
+      "needs": "서비스 단계 · 고객 행동 · 접점 · 후방 업무",
+      "use": "고객에게 보이는 응대와 그 뒤에서 하는 일을 같은 단계 아래 놓는다.",
+      "watch": "가시선을 한 줄로 정하고 앞뒤 업무가 어느 접점에서 연결되는지 표시한다.",
+      "table": true,
+      "part": "parts/service-blueprint.svg"
+    },
+    {
+      "id": "steps",
+      "name": "단계",
+      "nameEn": "Process Steps",
+      "group": "process",
+      "needs": "차례대로 할 일 · 일마다 한 줄 설명",
+      "use": "처음부터 끝까지 한 방향으로 나아가는 일을 차례로 보여 준다.",
+      "watch": "셋에서 여섯까지. 되돌아가거나 갈라지는 곳이 있으면 순서도(flow)를 쓴다.",
+      "diagram": {
+        "type": "steps",
+        "items": [
+          {
+            "name": "신청",
+            "note": "누리집에서 신청서를 낸다"
+          },
+          {
+            "name": "심사",
+            "note": "이레 안에 끝난다"
+          },
+          {
+            "name": "선정",
+            "note": "문자로 결과를 알린다",
+            "on": true
+          },
+          {
+            "name": "지급",
+            "note": "매달 25일에 보낸다"
+          }
+        ]
+      }
+    },
+    {
+      "id": "flow",
+      "name": "순서도",
+      "nameEn": "Flowchart",
+      "group": "process",
+      "needs": "할 일 · 갈림길의 물음 · 이어지는 순서",
+      "use": "조건에 따라 길이 갈리거나 되돌아가는 일을 보여 준다.",
+      "watch": "물음은 마름모, 끝은 둥근 상자가 된다. 상자는 열 개까지. 갈림길의 선에는 '예'와 '아니오'를 적는다. 여러 부분이 이어진 모습은 system-map, 조건 따라 고르는 표는 decision-tree에 보기가 있다.",
+      "diagram": {
+        "type": "flow",
+        "nodes": [
+          {
+            "name": "환불 요청",
+            "kind": "end"
+          },
+          {
+            "name": "이레가 지났나?",
+            "kind": "ask"
+          },
+          {
+            "name": "포장을 뜯었나?",
+            "kind": "ask"
+          },
+          {
+            "name": "담당자 확인",
+            "on": true
+          },
+          {
+            "name": "바로 환불",
+            "kind": "end"
+          },
+          {
+            "name": "교환 안내",
+            "kind": "end"
+          }
+        ],
+        "links": [
+          [
+            "환불 요청",
+            "이레가 지났나?"
+          ],
+          [
+            "이레가 지났나?",
+            "교환 안내",
+            "예"
+          ],
+          [
+            "이레가 지났나?",
+            "포장을 뜯었나?",
+            "아니오"
+          ],
+          [
+            "포장을 뜯었나?",
+            "바로 환불",
+            "아니오"
+          ],
+          [
+            "포장을 뜯었나?",
+            "담당자 확인",
+            "예"
+          ],
+          [
+            "담당자 확인",
+            "바로 환불",
+            "승인"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "journey",
+      "name": "고객 여정 지도",
+      "nameEn": "Customer Journey Infographic",
+      "group": "process",
+      "needs": "사용자 목표 · 단계 · 행동 · 느낀 점",
+      "use": "한 사용자가 목표를 이루는 동안 불편을 겪는 순간을 짚는다.",
+      "watch": "누구의 어떤 과업인지 적고 감정 기록과 개선 아이디어를 나눈다. 가상 시나리오는 조사 결과와 구분한다.",
+      "part": "parts/journey.svg"
+    },
+    {
+      "id": "sipoc",
+      "name": "SIPOC 공정 개요도",
+      "nameEn": "SIPOC Process Overview",
+      "group": "process",
+      "needs": "공급자 · 입력 · 과정 · 출력 · 고객",
+      "use": "업무 범위와 앞뒤에서 넘겨받고 넘겨주는 대상을 한 번에 정의한다.",
+      "watch": "‘과정’에는 핵심 단계만 적고 입력 자료와 최종 산출물을 다른 칸에 둔다.",
+      "part": "parts/sipoc.svg"
+    },
+    {
+      "id": "cycle",
+      "name": "순환",
+      "nameEn": "Cycle Process Infographic",
+      "group": "process",
+      "needs": "반복되는 단계 · 다음 회차로 가는 조건",
+      "use": "끝이 다시 처음으로 이어지는 일을 보여 준다.",
+      "watch": "마지막에서 처음으로 정말 돌아가는지 확인한다. 한 번에 끝나는 일이면 단계(steps)로 그린다. 여섯 개를 넘기지 않는다.",
+      "diagram": {
+        "type": "cycle",
+        "center": "한 달에 한 바퀴",
+        "items": [
+          {
+            "name": "계획",
+            "note": "하나만 고른다"
+          },
+          {
+            "name": "실행",
+            "note": "작게 해 본다"
+          },
+          {
+            "name": "점검",
+            "note": "숫자로 본다",
+            "on": true
+          },
+          {
+            "name": "개선",
+            "note": "안 되면 버린다"
+          }
+        ]
+      }
+    },
+    {
+      "id": "causal-loop",
+      "name": "인과 순환 고리",
+      "nameEn": "Causal Loop Diagram",
+      "group": "relation",
+      "needs": "변수 · 원인 방향 · 같은 방향과 반대 방향 관계",
+      "use": "서로 영향을 주고받는 변수가 증폭이나 균형을 만드는 구조를 설명한다.",
+      "watch": "화살표 부호는 좋고 나쁨이 아니라 다른 조건이 같을 때 변화가 전달되는 방향이다.",
+      "part": "parts/causal-loop.svg"
+    },
+    {
+      "id": "fishbone",
+      "name": "원인 찾기(피시본)",
+      "nameEn": "Fishbone Diagram",
+      "group": "relation",
+      "needs": "일어난 문제 · 원인 갈래 · 갈래마다 원인",
+      "use": "한 가지 문제가 왜 생겼는지 원인을 갈래로 나눠 펼치고, 가장 큰 원인을 짚는다.",
+      "watch": "확인한 원인만 적는다. 짐작이면 짐작이라고 적는다. 해결 방법은 다음 장에 둔다.",
+      "diagram": {
+        "type": "fishbone",
+        "effect": "배송이 늦는다",
+        "note": "평균 2.4일 지연",
+        "causes": [
+          {
+            "name": "사람",
+            "kids": [
+              "저녁 근무자 부족",
+              "교육 기간 짧음"
+            ]
+          },
+          {
+            "name": "창고",
+            "on": true,
+            "kids": [
+              {
+                "name": "찾는 데 18분",
+                "on": true
+              },
+              "표지판 없음"
+            ]
+          },
+          {
+            "name": "차량",
+            "kids": [
+              "두 대 고장"
+            ]
+          },
+          {
+            "name": "주문",
+            "kids": [
+              "마감이 오후 6시",
+              "주소 오류"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "venn",
+      "name": "벤 다이어그램",
+      "nameEn": "Venn Diagram",
+      "group": "relation",
+      "needs": "겹치는 것 둘이나 셋 · 겹친 곳의 이름",
+      "use": "두 가지가 만나는 자리가 어디인지, 왜 그 자리가 중요한지 보여 준다.",
+      "watch": "겹친 곳에 이름이 없으면 그릴 까닭이 없다. 넷부터는 읽기 어려우니 표로 바꾼다. 원의 크기는 양이 아니다.",
+      "diagram": {
+        "type": "venn",
+        "sets": [
+          "잘하는 일",
+          "좋아하는 일",
+          "돈이 되는 일"
+        ],
+        "overlaps": [
+          {
+            "of": [
+              "잘하는 일",
+              "좋아하는 일"
+            ],
+            "name": "취미"
+          },
+          {
+            "of": [
+              "좋아하는 일",
+              "돈이 되는 일"
+            ],
+            "name": "꿈"
+          },
+          {
+            "of": [
+              "잘하는 일",
+              "돈이 되는 일"
+            ],
+            "name": "일"
+          },
+          {
+            "of": [
+              "잘하는 일",
+              "좋아하는 일",
+              "돈이 되는 일"
+            ],
+            "name": "오래 할 일",
+            "on": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "sankey",
+      "name": "흐름의 양(생키)",
+      "nameEn": "Sankey Diagram",
+      "group": "relation",
+      "needs": "어디서 · 어디로 · 얼마나",
+      "use": "사람이나 돈이 어디서 들어와 어디로 갈라지는지, 어디서 새는지 굵기로 보여 준다.",
+      "watch": "들어온 양과 나간 양이 맞는지 확인한다. 갈래가 열다섯을 넘으면 작은 것을 묶는다.",
+      "diagram": {
+        "type": "sankey",
+        "format": "#,##0\"명\"",
+        "on": [
+          "결제"
+        ],
+        "flows": [
+          [
+            "검색",
+            "첫 화면",
+            5200
+          ],
+          [
+            "광고",
+            "첫 화면",
+            3100
+          ],
+          [
+            "추천",
+            "첫 화면",
+            1700
+          ],
+          [
+            "첫 화면",
+            "상품",
+            6400
+          ],
+          [
+            "첫 화면",
+            "떠남",
+            3600
+          ],
+          [
+            "상품",
+            "결제",
+            1900
+          ],
+          [
+            "상품",
+            "나감",
+            4500
+          ]
+        ]
+      }
+    },
+    {
+      "id": "system-map",
+      "name": "구성도",
+      "nameEn": "System Map",
+      "group": "relation",
+      "needs": "부분들의 이름 · 무엇이 무엇으로 이어지는지",
+      "use": "여러 부분이 어떻게 이어져 하나로 움직이는지 보여 준다. 시스템 구성, 일이 오가는 길에 쓴다.",
+      "watch": "상자는 열 개까지. 줄이 서로 많이 가로지르면 덜 중요한 줄부터 뺀다.",
+      "diagram": {
+        "type": "flow",
+        "nodes": [
+          "앱",
+          "인증",
+          "주문",
+          "결제",
+          {
+            "name": "자료 저장소",
+            "on": true
+          },
+          "알림"
+        ],
+        "links": [
+          [
+            "앱",
+            "인증"
+          ],
+          [
+            "앱",
+            "주문"
+          ],
+          [
+            "주문",
+            "결제"
+          ],
+          [
+            "인증",
+            "자료 저장소"
+          ],
+          [
+            "결제",
+            "자료 저장소"
+          ],
+          [
+            "결제",
+            "알림"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "stock-flow",
+      "name": "저량·유량 모형도",
+      "nameEn": "Stock and Flow Diagram",
+      "group": "process",
+      "needs": "저장량 · 유입 속도 · 유출 속도 · 시간 단위",
+      "use": "쌓여 있는 양이 한 시간 동안 유입과 유출의 차이로 어떻게 바뀌는지 본다.",
+      "watch": "저량은 개, 유량은 개/시간처럼 단위를 나눈다. 같은 시간을 곱해야 두 수를 더할 수 있다.",
+      "part": "parts/stock-flow.svg"
+    },
+    {
+      "id": "pyramid",
+      "name": "피라미드",
+      "nameEn": "Hierarchy Pyramid Infographic",
+      "group": "parts",
+      "needs": "위계 단계 · 층별 역할",
+      "use": "상위 개념을 받치는 하위 조건과 실행 항목의 층을 읽는다.",
+      "watch": "층의 너비는 양이 아니다. 몇 명인지, 몇 퍼센트인지를 보이려면 막대나 깔때기를 쓴다. 층은 다섯을 넘기지 않는다.",
+      "diagram": {
+        "type": "pyramid",
+        "items": [
+          {
+            "name": "다시 찾는다",
+            "note": "이웃에게 권한다"
+          },
+          {
+            "name": "믿는다",
+            "note": "값을 묻지 않고 산다",
+            "on": true
+          },
+          {
+            "name": "써 본다",
+            "note": "작은 것부터 하나 산다"
+          },
+          {
+            "name": "안다",
+            "note": "이름을 들어 봤다"
+          }
+        ]
+      }
+    },
+    {
+      "id": "cohort-spark",
+      "name": "행별 추세 요약표",
+      "nameEn": "Sparkline Table",
+      "group": "time",
+      "needs": "항목별 같은 기간의 시계열 · 최신값",
+      "use": "작은 선을 행에 붙여 최근 값과 그 전의 움직임을 함께 본다.",
+      "watch": "행마다 축이 다른지 공통인지 알린다. 서로 다른 기관의 거대한 값과 작은 값을 미니 차트만 보고 비교하지 않는다.",
+      "part": "parts/cohort-spark.svg"
+    },
+    {
+      "id": "weighted",
+      "name": "가중 의사결정표",
+      "nameEn": "Weighted Decision Matrix",
+      "group": "process",
+      "needs": "대안 · 평가 기준 · 가중치 · 평점",
+      "use": "여러 기준을 합쳐 어떤 대안이 유리한지 계산해 비교한다.",
+      "watch": "점수가 클수록 좋은 방향으로 모든 기준을 통일하고 가중치의 합과 계산식을 보인다.",
+      "table": true,
+      "part": "parts/weighted.svg"
+    },
+    {
+      "id": "matrix",
+      "name": "2×2로 나누기",
+      "nameEn": "Two by Two Matrix",
+      "group": "process",
+      "needs": "가로 잣대 · 세로 잣대 · 네 칸의 이름이나 놓을 것들",
+      "use": "여러 후보를 두 잣대로 나눠, 먼저 할 것과 버릴 것을 가린다.",
+      "watch": "두 잣대가 서로 다른 것이어야 한다. '중요하다'와 '효과가 크다'처럼 비슷하면 한 줄로 늘어선다.",
+      "diagram": {
+        "type": "matrix",
+        "x": [
+          "하기 쉽다",
+          "하기 어렵다"
+        ],
+        "y": [
+          "효과가 작다",
+          "효과가 크다"
+        ],
+        "fields": [
+          {
+            "name": "먼저 한다",
+            "on": true
+          },
+          "계획을 세운다",
+          "틈날 때 한다",
+          "하지 않는다"
+        ],
+        "points": [
+          {
+            "name": "안내문 고치기",
+            "x": 14,
+            "y": 78
+          },
+          {
+            "name": "전화 줄이기",
+            "x": 32,
+            "y": 62
+          },
+          {
+            "name": "새 창구",
+            "x": 78,
+            "y": 86
+          },
+          {
+            "name": "앱 만들기",
+            "x": 86,
+            "y": 60
+          },
+          {
+            "name": "간판 바꾸기",
+            "x": 24,
+            "y": 24
+          },
+          {
+            "name": "로비 공사",
+            "x": 72,
+            "y": 16
+          }
+        ]
+      }
+    },
+    {
+      "id": "cumulative",
+      "name": "누적 흐름도(CFD)",
+      "nameEn": "Cumulative Flow Diagram",
+      "group": "time",
+      "needs": "시점별 완료·진행·대기 건수 · 누적 경계",
+      "use": "작업이 어느 상태에 쌓이고 있는지 색 띠의 세로 두께를 비교한다.",
+      "watch": "완료·진행·대기 영역을 일정한 순서로 쌓는다. 최상단은 그날까지 들어온 전체 항목 수다.",
+      "chart": {
+        "type": "area",
+        "stacked": true,
+        "categories": [
+          "월",
+          "화",
+          "수",
+          "목"
+        ],
+        "series": [
+          {
+            "name": "완료",
+            "values": [
+              1,
+              2,
+              4,
+              5
+            ],
+            "color": "#14746e"
+          },
+          {
+            "name": "진행",
+            "values": [
+              2,
+              3,
+              4,
+              3
+            ],
+            "color": "#78a8b6"
+          },
+          {
+            "name": "대기",
+            "values": [
+              2,
+              2,
+              1,
+              3
+            ],
+            "color": "#d5aa70"
+          }
+        ],
+        "labels": false,
+        "legend": "top",
+        "axis": {
+          "title": "작업(건)"
+        }
+      }
+    },
+    {
+      "id": "decision-tree",
+      "name": "조건 따라 고르기(결정 트리)",
+      "nameEn": "Decision Tree Infographic",
+      "group": "process",
+      "needs": "시작 질문 · 결과가 겹치지 않는 답 · 끝점",
+      "use": "몇 가지 조건을 차례로 물어 자신에게 맞는 결과에 도착하게 한다.",
+      "watch": "가지에 ‘예·아니오’가 어떤 질문의 답인지 붙인다. 어디로도 갈 수 없는 경우가 없는지 점검한다.",
+      "diagram": {
+        "type": "flow",
+        "nodes": [
+          {
+            "name": "비가 오나?",
+            "kind": "ask"
+          },
+          {
+            "name": "바람이 세나?",
+            "kind": "ask"
+          },
+          {
+            "name": "걸어간다",
+            "kind": "end"
+          },
+          {
+            "name": "우산을 쓴다",
+            "kind": "end"
+          },
+          {
+            "name": "버스를 탄다",
+            "kind": "end",
+            "on": true
+          }
+        ],
+        "links": [
+          [
+            "비가 오나?",
+            "걸어간다",
+            "아니오"
+          ],
+          [
+            "비가 오나?",
+            "바람이 세나?",
+            "예"
+          ],
+          [
+            "바람이 세나?",
+            "우산을 쓴다",
+            "아니오"
+          ],
+          [
+            "바람이 세나?",
+            "버스를 탄다",
+            "예"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "range-interval",
+      "name": "구간·오차막대 도표",
+      "nameEn": "Interval and Error Bar Chart",
+      "group": "distribution",
+      "needs": "집단별 대표값 · 구간 하한과 상한 · 구간의 정의",
+      "use": "평균이 비슷해도 불확실성 범위가 얼마나 다른지 확인한다.",
+      "watch": "수염이 표준편차인지 신뢰구간인지 표시한다. 구간의 겹침만으로 검정 결과를 단정하지 않는다.",
+      "part": "parts/range-interval.svg"
+    },
+    {
+      "id": "size-scale",
+      "name": "실물 크기 대조도",
+      "nameEn": "Relative Size Comparison",
+      "group": "editorial",
+      "needs": "비교 사물 · 같은 기준의 실제 길이",
+      "use": "숫자로 읽기 어려운 길이를 익숙한 사물에 견주어 보여 준다.",
+      "watch": "모두 같은 축척을 쓰고 어떤 치수를 잰 것인지 적는다. 그림 면적이 실제 길이의 비율을 대신하지 않게 한다.",
+      "part": "parts/size-scale.svg"
+    },
+    {
+      "id": "field-guide",
+      "name": "관찰 도감·식별표",
+      "nameEn": "Illustrated Identification Guide",
+      "group": "editorial",
+      "needs": "대상별 특징 · 공통 관찰 각도 · 이름",
+      "use": "비슷한 대상 몇 가지를 같은 기준으로 관찰하고 이름을 찾는다.",
+      "watch": "그림의 각도와 배율을 맞추고 색 외에도 구별할 수 있는 모양 특징을 적는다.",
+      "part": "parts/field-guide.svg"
+    }
+  ]
+}

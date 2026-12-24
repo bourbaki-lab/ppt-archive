@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="ko" data-editable-document="v1">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>별모래섬 걷기 축제 안내 · 종이 접기 펼침 발표 견본</title>
+<style>
+:root{--bg:#8fc3db;--desk:#bfe2f0;--desk-line:rgba(255,255,255,.35);--paper:#fdfbf4;--paper-2:#f4efe2;--ink:#17324d;--orange:#f26a21;--rust:#a54000;--teal:#1d9a8a;--sea:#dcf0f8;--sand:#f6e6c6;--muted:#5a7183;
+  --sans:-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;--mono:Menlo,"SF Mono",monospace;
+  --unfold:cubic-bezier(.32,.04,.18,1)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%}
+body{background:var(--bg);font-family:var(--sans);color:var(--ink);-webkit-font-smoothing:antialiased;word-break:keep-all}
+/* 기본(스크립트 없음): 장면을 위아래로 쌓고, 모든 장면의 최종 상태를 보여 준다 */
+.deck{display:grid;gap:24px;justify-content:center;padding:24px 0}
+.scene{position:relative;width:1280px;height:720px;overflow:hidden;perspective:2000px;perspective-origin:50% 45%;
+  background:repeating-linear-gradient(-32deg,transparent 0 26px,var(--desk-line) 26px 28px),var(--desk)}
+.hud,.notes{display:none}
+/* 발표 모드(스크립트가 html에 .is-deck을 붙인다): 책상(하늘색)은 덱에 깔고 장면은 투명하게 겹친다 */
+.is-deck,.is-deck body{height:100%;overflow:hidden;background:var(--desk)}
+.is-deck .deck{display:block;position:absolute;left:50%;top:50%;width:1280px;height:720px;margin:-360px 0 0 -640px;padding:0;transform-origin:center;
+  background:repeating-linear-gradient(-32deg,transparent 0 26px,var(--desk-line) 26px 28px),var(--desk)}
+.is-deck .scene{position:absolute;inset:0;visibility:hidden;background:none}
+.is-deck .scene.is-active,.is-deck .scene.is-leaving{visibility:visible}
+.is-deck .scene.is-leaving{z-index:2}
+.is-deck .hud{display:flex;position:absolute;left:0;right:0;bottom:0;height:30px;align-items:center;gap:16px;padding:0 80px;font:600 12px/1 var(--mono);color:var(--muted);z-index:10;pointer-events:none}
+.hud .bar{flex:1;height:3px;background:rgba(23,50,77,.14)}
+.hud .bar i{display:block;height:100%;background:var(--orange);transform-origin:left;transform:scaleX(0);transition:transform .5s ease}
+
+/* ── 책상 위 글자 ── */
+.tag{position:absolute;left:80px;top:30px;font:700 15px/1 var(--mono);letter-spacing:.12em;color:var(--rust)}
+.dh{position:absolute;left:80px;top:56px;font:800 44px/1.15 var(--sans);letter-spacing:-.03em}
+.dh em{font-style:normal;color:#c44e00}
+.credit{position:absolute;left:80px;top:664px;font:600 22px/1.2 var(--sans);color:var(--ink)}
+
+/* ── 리플릿: 패널(.pan)이 모여 한 장(.sheet)이 된다. 날개(.flap)는 접힌 축을 따라 열린다 ── */
+.sheet{position:absolute;left:80px;top:132px;width:1120px;height:520px;display:flex;transform-style:preserve-3d}
+.sheet.v{flex-direction:column}
+.pan{position:relative;flex:1;transform-style:preserve-3d}
+.pan>.in{position:absolute;inset:0;padding:34px 34px;background:var(--paper);backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;
+  box-shadow:0 26px 34px -20px rgba(23,50,77,.5)}
+/* 접힌 자국: 패널 경계에 옅은 골 */
+.sheet:not(.v) .pan+.pan>.in{box-shadow:inset 1px 0 0 rgba(23,50,77,.16),inset 16px 0 18px -16px rgba(23,50,77,.16),0 26px 34px -20px rgba(23,50,77,.5)}
+.sheet.v .pan+.pan>.in{box-shadow:inset 0 1px 0 rgba(23,50,77,.16),inset 0 16px 18px -16px rgba(23,50,77,.16),0 26px 34px -20px rgba(23,50,77,.5)}
+/* 날개의 뒷면(리플릿 겉면) */
+.flap::after{content:"";position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;transform:rotateY(180deg);
+  background:radial-gradient(circle at 78% 30%,var(--orange) 0 34px,transparent 35px),repeating-linear-gradient(0deg,transparent 0 18px,rgba(29,154,138,.18) 18px 21px),var(--paper-2);box-shadow:0 18px 30px -16px rgba(23,50,77,.5)}
+.fb::after,.ft::after{transform:rotateX(180deg)}
+/* 접힌 면 그림자: 펼쳐지는 동안만 짙다 */
+.flap>.in::after{content:"";position:absolute;inset:0;opacity:0;pointer-events:none}
+.fr>.in::after{background:linear-gradient(90deg,rgba(23,50,77,.55),rgba(23,50,77,.08))}
+.fl>.in::after{background:linear-gradient(270deg,rgba(23,50,77,.55),rgba(23,50,77,.08))}
+.fb>.in::after{background:linear-gradient(180deg,rgba(23,50,77,.55),rgba(23,50,77,.08))}
+.ft>.in::after{background:linear-gradient(0deg,rgba(23,50,77,.55),rgba(23,50,77,.08))}
+.fr{transform-origin:left center}.fl{transform-origin:right center}.fb{transform-origin:center top}.ft{transform-origin:center bottom}
+.acc{transform-origin:left center}
+
+/* ── 패널 안 글자 ── */
+.k{font:700 15px/1 var(--mono);letter-spacing:.12em;color:var(--rust)}
+.pt{margin-top:14px;font:800 36px/1.15 var(--sans);letter-spacing:-.03em}
+.tx{margin-top:12px;font:500 22px/1.5 var(--sans);color:var(--muted)}
+.big{font:800 74px/1 var(--sans);letter-spacing:-.05em}
+.big small{font-size:30px;margin-left:4px;letter-spacing:0}
+.band{position:absolute;left:0;right:0;top:0;height:14px}
+.list{list-style:none;margin-top:18px;display:grid;gap:12px}
+.list li{display:flex;align-items:baseline;gap:12px;font:600 24px/1.3 var(--sans)}
+.list li b{font:800 24px/1 var(--sans);min-width:96px}
+.dot{display:inline-block;width:14px;height:14px;border-radius:50%;flex:none;transform:translateY(-2px)}
+.ico{width:56px;height:56px;color:var(--ink)}
+svg text{font-family:var(--sans)}
+.row-in{display:flex;align-items:center;gap:30px;height:100%}
+.row-in .k{min-width:176px;font:800 24px/1.2 var(--sans);letter-spacing:0}
+.row-in p{font:600 26px/1.45 var(--sans)}
+table{border-collapse:collapse;width:100%;margin-top:18px;font:600 26px/1 var(--sans)}
+th{font:700 18px/1 var(--mono);letter-spacing:.08em;color:var(--muted);text-align:left;padding:10px 0;border-bottom:2px solid var(--ink)}
+td{padding:14px 0;border-bottom:1px dashed rgba(23,50,77,.3)}
+
+/* ── 움직임: 발표 모드의 현재 장면에만 건다. from = 시작 모습(접힘), 끝나면 기본(펼침) 상태 ── */
+/* 들어오는 장면: 접힌 리플릿이 오른쪽에서 밀려 들어온 뒤 한 칸씩 펼쳐진다 */
+.is-deck .scene.is-active .sheet{animation:slide-in .55s .22s cubic-bezier(.2,.8,.25,1) both}
+.is-deck .scene.is-active :is(.dh,.tag){animation:fade-in .5s .3s ease both}
+.is-deck .scene.is-active .fr{animation:unfold-r .8s calc(.8s + var(--d,0) * .34s) var(--unfold) both}
+.is-deck .scene.is-active .fl{animation:unfold-l .8s calc(.8s + var(--d,0) * .34s) var(--unfold) both}
+.is-deck .scene.is-active .fb{animation:unfold-b .8s calc(.8s + var(--d,0) * .34s) var(--unfold) both}
+.is-deck .scene.is-active .ft{animation:unfold-t .8s calc(.8s + var(--d,0) * .34s) var(--unfold) both}
+.is-deck .scene.is-active .flap>.in::after{animation:shade .8s calc(.8s + var(--d,0) * .34s) var(--unfold) both}
+.is-deck .scene.is-active .acc{animation:accordion 1.25s .78s linear both}
+@keyframes slide-in{from{transform:translateX(1000px) rotate(5deg)}}
+@keyframes fade-in{from{opacity:0;transform:translateX(40px)}}
+@keyframes unfold-r{from{transform:translateZ(2px) rotateY(-180deg)}}
+@keyframes unfold-l{from{transform:translateZ(4px) rotateY(180deg)}}
+@keyframes unfold-b{from{transform:translateZ(2px) rotateX(180deg)}}
+@keyframes unfold-t{from{transform:translateZ(4px) rotateX(-180deg)}}
+@keyframes shade{from{opacity:1}}
+/* 병풍 접기: 패널 폭 280px, 접힌 각도 80°→0° 사이를 실제 접힘 기하로 계산한 값 */
+@keyframes accordion{
+  0%{transform:translateX(calc(var(--i) * -231px)) translateZ(calc(var(--o) * 276px)) rotateY(calc(var(--sg) * 80deg))}
+  20%{transform:translateX(calc(var(--i) * -140px)) translateZ(calc(var(--o) * 242px)) rotateY(calc(var(--sg) * 60deg))}
+  42%{transform:translateX(calc(var(--i) * -66px)) translateZ(calc(var(--o) * 180px)) rotateY(calc(var(--sg) * 40deg))}
+  68%{transform:translateX(calc(var(--i) * -17px)) translateZ(calc(var(--o) * 96px)) rotateY(calc(var(--sg) * 20deg))}
+  100%{transform:translateX(0) translateZ(0) rotateY(0deg)}}
+/* 나가는 장면: 같은 접힘을 거꾸로 되감아 닫고, 접힌 리플릿을 왼쪽으로 치운다 */
+.is-deck .scene.is-leaving :is(.fr,.fl,.fb,.ft){animation-duration:.4s;animation-delay:0s;animation-timing-function:cubic-bezier(.5,0,.75,0);animation-direction:reverse;animation-fill-mode:both}
+.is-deck .scene.is-leaving .fr{animation-name:unfold-r}
+.is-deck .scene.is-leaving .fl{animation-name:unfold-l}
+.is-deck .scene.is-leaving .fb{animation-name:unfold-b}
+.is-deck .scene.is-leaving .ft{animation-name:unfold-t}
+.is-deck .scene.is-leaving .acc{animation:accordion .4s linear reverse both}
+.is-deck .scene.is-leaving .sheet{animation:slide-out .3s .38s cubic-bezier(.6,0,.85,.4) both}
+.is-deck .scene.is-leaving :is(.dh,.tag,.credit){animation:fade-out .3s ease both}
+@keyframes slide-out{to{transform:translateX(-1250px) rotate(-6deg)}}
+@keyframes fade-out{to{opacity:0}}
+.is-paused *,.is-paused *::after{animation-play-state:paused!important}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:0s!important;animation-delay:0s!important;transition-duration:0s!important}
+}
+/* data-diagram으로 그리는 인포그래픽의 색과 모양. 쓰는 법: guide/diagrams.md */
+.deck{--fig-main:#1d9a8a;--fig-point:#c04a06;--fig-look:soft;--fig-corner:0;--fig-line:2}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="wave" viewBox="0 0 40 12"><path d="M2 8c5-6 9-6 12 0s8 6 12 0 8-6 12 0" fill="none" stroke="#9fcfe2" stroke-width="2.4" stroke-linecap="round"/></symbol>
+    <symbol id="isle" viewBox="0 0 1120 520">
+      <rect width="1120" height="520" fill="#dcf0f8"/>
+      <use href="#wave" x="120" y="60" width="40" height="12"/><use href="#wave" x="220" y="150" width="40" height="12"/><use href="#wave" x="1050" y="430" width="40" height="12"/><use href="#wave" x="560" y="490" width="40" height="12"/><use href="#wave" x="360" y="40" width="40" height="12"/><use href="#wave" x="980" y="60" width="40" height="12"/>
+      <path d="M330 300C330 200 430 120 560 104 660 92 740 70 840 84 960 102 1070 170 1076 268 1082 360 1010 432 890 452 790 468 700 444 610 452 500 462 330 400 330 300z" fill="#f6e6c6" stroke="#17324d" stroke-width="3"/>
+      <path d="M345 330c65 70 155 100 245 98 90-3 150 8 230 4" fill="none" stroke="#f26a21" stroke-width="7" stroke-linecap="round"/>
+      <path d="M345 330c35-80 125-140 225-152 100-12 190-28 290-20 80 8 130 24 156 38" fill="none" stroke="#17324d" stroke-width="5" stroke-dasharray="16 11" stroke-linecap="round"/>
+      <path d="M345 330c105-25 195-30 275-44 60-10 90-28 120-24 60 14 120 38 200 56 50 12 80 18 110 12" fill="none" stroke="#1d9a8a" stroke-width="6" stroke-dasharray="1 12" stroke-linecap="round"/>
+      <path d="M716 262l24-40 24 40z" fill="#17324d"/>
+      <rect x="1006" y="168" width="20" height="40" fill="#fdfbf4" stroke="#17324d" stroke-width="3"/><path d="M1002 168h28l-14-16z" fill="#f26a21"/>
+      <rect x="318" y="322" width="34" height="16" fill="#17324d"/>
+      <circle cx="90" cy="96" r="38" fill="none" stroke="#17324d" stroke-width="2"/><path d="M90 62l10 34-10-6-10 6z" fill="#f26a21"/><text x="90" y="56" text-anchor="middle" font-size="22" font-weight="800" fill="#17324d">N</text>
+      <text x="322" y="300" text-anchor="end" font-size="24" font-weight="700" fill="#17324d">선착장</text>
+      <text x="740" y="208" text-anchor="middle" font-size="24" font-weight="700" fill="#17324d">별봉 212m</text>
+      <text x="1016" y="146" text-anchor="middle" font-size="24" font-weight="700" fill="#17324d">등대</text>
+      <text x="700" y="372" text-anchor="middle" font-size="34" font-weight="800" fill="#17324d" opacity=".55" letter-spacing="6">별모래섬</text>
+      <rect x="28" y="318" width="262" height="176" rx="10" fill="#fdfbf4" stroke="#17324d" stroke-width="2"/>
+      <path d="M48 360h52" stroke="#f26a21" stroke-width="7" stroke-linecap="round"/><text x="116" y="368" font-size="24" font-weight="700" fill="#17324d">해변길 6km</text>
+      <path d="M48 410h52" stroke="#17324d" stroke-width="5" stroke-dasharray="16 11" stroke-linecap="round"/><text x="116" y="418" font-size="24" font-weight="700" fill="#17324d">등대길 9km</text>
+      <path d="M48 460h52" stroke="#1d9a8a" stroke-width="6" stroke-dasharray="1 12" stroke-linecap="round"/><text x="116" y="468" font-size="24" font-weight="700" fill="#17324d">능선길 13km</text>
+    </symbol>
+  </defs>
+</svg>
+<main class="deck" aria-roledescription="발표" data-edit-id="deck" data-edit-kind="page">
+
+  <section class="scene" aria-label="1장 · 표지" data-edit-id="s1" data-edit-kind="section">
+    <p class="tag" data-edit-id="s1-tag" data-edit-kind="text">가상 자료 · 축제 안내 리플릿</p>
+    <p class="dh" style="font-size:30px;color:var(--muted)" data-edit-id="s1-lead" data-edit-kind="text">바다 건너 작은 섬에서 여는 이틀짜리 걷기 축제</p>
+    <div class="sheet">
+      <div class="pan flap fl" style="--d:1" data-edit-id="s1-left" data-edit-kind="figure">
+        <div class="in" style="padding:0;background:var(--sea)">
+          <svg viewBox="0 0 372 520" width="372" height="520" role="img" aria-label="바다 위 섬과 등대, 해를 그린 그림">
+            <circle cx="270" cy="120" r="54" fill="#f26a21"/>
+            <use href="#wave" x="40" y="80" width="52" height="16"/><use href="#wave" x="60" y="420" width="52" height="16"/><use href="#wave" x="250" y="460" width="52" height="16"/>
+            <path d="M0 330c70-70 150-110 240-104 70 4 110 40 132 70v224H0z" fill="#f6e6c6" stroke="#17324d" stroke-width="3"/>
+            <rect x="196" y="160" width="26" height="80" fill="#fdfbf4" stroke="#17324d" stroke-width="3"/><path d="M190 160h38l-19-22z" fill="#17324d"/><path d="M196 186h26M196 212h26" stroke="#f26a21" stroke-width="6"/>
+            <path d="M0 400c60-20 120-20 180 0s120 20 192 0v120H0z" fill="#bfe2f0" opacity=".8"/>
+          </svg>
+        </div>
+      </div>
+      <div class="pan" data-edit-id="s1-mid" data-edit-kind="group">
+        <div class="in">
+          <p class="k">제1회 · 2027년 5월</p>
+          <h1 class="big" style="margin-top:22px;font-size:70px;line-height:1.08" data-edit-id="s1-title" data-edit-kind="heading">별모래섬<br>걷기 축제</h1>
+          <p style="margin-top:22px;width:72px;height:8px;background:var(--orange)"></p>
+          <p class="tx" style="color:var(--ink);font-weight:700;font-size:26px" data-edit-id="s1-date" data-edit-kind="text">5월 15일 토요일<br>~ 16일 일요일</p>
+          <p class="tx" data-edit-id="s1-note" data-edit-kind="text">섬 이름과 일정은 모두 지어낸 가상 자료다.</p>
+        </div>
+      </div>
+      <div class="pan flap fr" style="--d:0" data-edit-id="s1-right" data-edit-kind="group">
+        <div class="in">
+          <p class="k">세 갈래 길</p>
+          <p class="pt">하루에 한 길씩</p>
+          <ul class="list">
+            <li><span class="dot" style="background:var(--orange)"></span><b>해변길</b>6km</li>
+            <li><span class="dot" style="background:var(--ink)"></span><b>등대길</b>9km</li>
+            <li><span class="dot" style="background:var(--teal)"></span><b>능선길</b>13km</li>
+          </ul>
+          <p class="tx" style="margin-top:30px">참가비 없음<br>사전 신청 선착순 300명</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="scene" aria-label="2장 · 코스 지도" data-edit-id="s2" data-edit-kind="section">
+    <p class="tag" data-edit-id="s2-tag" data-edit-kind="text">02 · 코스 지도</p>
+    <h2 class="dh" data-edit-id="s2-title" data-edit-kind="heading">섬 한 바퀴를 <em>세 갈래 길</em>로 나눴다</h2>
+    <div class="sheet v" role="img" aria-label="별모래섬 지도. 선착장에서 해변길 6km, 등대길 9km, 능선길 13km가 갈라진다" data-edit-id="s2-map" data-edit-kind="figure">
+      <div class="pan"><div class="in" style="padding:0"><svg viewBox="0 0 1120 260" width="1120" height="260" aria-hidden="true"><use href="#isle" width="1120" height="520"/></svg></div></div>
+      <div class="pan flap fb" style="--d:0"><div class="in" style="padding:0"><svg viewBox="0 260 1120 260" width="1120" height="260" aria-hidden="true"><use href="#isle" width="1120" height="520"/></svg></div></div>
+    </div>
+  </section>
+
+  <section class="scene" aria-label="3장 · 세 코스 비교" data-edit-id="s3" data-edit-kind="section">
+    <p class="tag" data-edit-id="s3-tag" data-edit-kind="text">03 · 코스 고르기</p>
+    <h2 class="dh" data-edit-id="s3-title" data-edit-kind="heading">내 걸음에 맞는 <em>길 하나</em>를 고른다</h2>
+    <div class="sheet">
+      <div class="pan flap fl" style="--d:1" data-edit-id="s3-c1" data-edit-kind="card"><div class="in">
+        <span class="band" style="background:var(--orange)"></span>
+        <p class="k">쉬움 · 약 2시간</p><p class="pt">해변길</p><p class="big" style="margin-top:12px">6<small>km</small></p>
+        <svg viewBox="0 0 300 70" width="300" height="70" style="margin-top:14px" role="img" aria-label="높낮이가 거의 없는 평지 길"><path d="M0 56h300" stroke="#f26a21" stroke-width="5" fill="none"/><path d="M0 60h300" stroke="#17324d" stroke-opacity=".2" stroke-width="2"/></svg>
+        <p class="tx">모래사장과 갯바위를 따라 걷는 평지 길</p></div></div>
+      <div class="pan" data-edit-id="s3-c2" data-edit-kind="card"><div class="in">
+        <span class="band" style="background:var(--ink)"></span>
+        <p class="k">보통 · 약 3시간</p><p class="pt">등대길</p><p class="big" style="margin-top:12px">9<small>km</small></p>
+        <svg viewBox="0 0 300 70" width="300" height="70" style="margin-top:14px" role="img" aria-label="언덕 두 개를 넘는 길"><path d="M0 60c40 0 50-34 80-34s40 34 70 34 50-46 85-46 40 46 65 46" stroke="#17324d" stroke-width="5" fill="none"/></svg>
+        <p class="tx">언덕 두 개를 넘어 하얀 등대까지</p></div></div>
+      <div class="pan flap fr" style="--d:0" data-edit-id="s3-c3" data-edit-kind="card"><div class="in">
+        <span class="band" style="background:var(--teal)"></span>
+        <p class="k">어려움 · 약 5시간</p><p class="pt">능선길</p><p class="big" style="margin-top:12px">13<small>km</small></p>
+        <svg viewBox="0 0 300 70" width="300" height="70" style="margin-top:14px" role="img" aria-label="오르내림이 잦은 바위 능선 길"><path d="M0 62l30-22 20 10 30-36 22 20 26-28 30 30 24-16 34 24 30-12 34 30" stroke="#1d9a8a" stroke-width="5" fill="none" stroke-linejoin="round"/></svg>
+        <p class="tx">섬 꼭대기 바위 능선, 밧줄 잡는 구간이 있다</p></div></div>
+    </div>
+  </section>
+
+  <section class="scene" aria-label="4장 · 하루 일정" data-edit-id="s4" data-edit-kind="section">
+    <p class="tag" data-edit-id="s4-tag" data-edit-kind="text">04 · 하루 일정</p>
+    <h2 class="dh" data-edit-id="s4-title" data-edit-kind="heading">하루는 <em>네 칸</em>으로 흐른다</h2>
+    <div class="sheet">
+      <div class="pan acc" style="--i:0;--o:0;--sg:-1" data-edit-id="s4-t1" data-edit-kind="card"><div class="in">
+        <svg class="ico" viewBox="0 0 56 56" aria-hidden="true"><path d="M14 52V6" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><path d="M14 8h30l-8 10 8 10H14z" fill="#f26a21"/></svg>
+        <p class="big" style="margin-top:28px;font-size:60px">09:00</p><p class="pt" style="font-size:30px">출발 신고</p><p class="tx">선착장 천막에서 이름을 적고 도장 지도를 받는다</p></div></div>
+      <div class="pan acc" style="--i:1;--o:1;--sg:1" data-edit-id="s4-t2" data-edit-kind="card"><div class="in" style="background:#fbf3e6">
+        <svg class="ico" viewBox="0 0 56 56" aria-hidden="true"><path d="M6 26h44c0 14-10 24-22 24S6 40 6 26z" fill="#f26a21"/><path d="M20 20c0-6 6-6 6-12M32 20c0-6 6-6 6-12" stroke="currentColor" stroke-width="3.5" fill="none" stroke-linecap="round"/></svg>
+        <p class="big" style="margin-top:28px;font-size:60px">11:30</p><p class="pt" style="font-size:30px">점심 장터</p><p class="tx">바닷가 마을 주민이 차린 국수와 주먹밥</p></div></div>
+      <div class="pan acc" style="--i:2;--o:0;--sg:-1" data-edit-id="s4-t3" data-edit-kind="card"><div class="in">
+        <svg class="ico" viewBox="0 0 56 56" aria-hidden="true"><path d="M22 42V10l26-6v32" stroke="currentColor" stroke-width="4" fill="none" stroke-linejoin="round"/><circle cx="15" cy="43" r="8" fill="#f26a21"/><circle cx="41" cy="37" r="8" fill="#f26a21"/></svg>
+        <p class="big" style="margin-top:28px;font-size:60px">14:00</p><p class="pt" style="font-size:30px">등대 음악회</p><p class="tx">등대 앞 풀밭에서 30분짜리 작은 공연</p></div></div>
+      <div class="pan acc" style="--i:3;--o:1;--sg:1" data-edit-id="s4-t4" data-edit-kind="card"><div class="in" style="background:#fbf3e6">
+        <svg class="ico" viewBox="0 0 56 56" aria-hidden="true"><path d="M4 40h48" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><path d="M12 40a16 16 0 0 1 32 0z" fill="#f26a21"/><path d="M28 8v8M8 20l6 5M48 20l-6 5" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/></svg>
+        <p class="big" style="margin-top:28px;font-size:60px">17:30</p><p class="pt" style="font-size:30px">완주 도장</p><p class="tx">노을 언덕에서 마지막 도장을 찍는다</p></div></div>
+    </div>
+  </section>
+
+  <section class="scene" aria-label="5장 · 준비물과 약속" data-edit-id="s5" data-edit-kind="section">
+    <p class="tag" data-edit-id="s5-tag" data-edit-kind="text">05 · 준비물과 약속</p>
+    <h2 class="dh" data-edit-id="s5-title" data-edit-kind="heading">가볍게, 그러나 <em>이것만은</em> 챙긴다</h2>
+    <div class="sheet v">
+      <div class="pan flap ft" style="--d:0" data-edit-id="s5-r1" data-edit-kind="group"><div class="in" style="padding:0 40px"><div class="row-in">
+        <p class="k">꼭 챙길 것</p>
+        <svg viewBox="0 0 230 60" width="230" height="60" aria-hidden="true"><rect x="8" y="12" width="24" height="44" rx="6" fill="#1d9a8a"/><rect x="13" y="4" width="14" height="10" rx="2" fill="#17324d"/><path d="M62 44c0-18 14-30 30-30s30 12 30 30z" fill="#f26a21"/><path d="M52 46h80" stroke="#17324d" stroke-width="5" stroke-linecap="round"/><path d="M154 20h44M160 32h56M154 44h40" stroke="#17324d" stroke-width="4" stroke-linecap="round"/></svg>
+        <p>물 1리터 · 모자 · 바람막이 · 길든 운동화</p></div></div></div>
+      <div class="pan" data-edit-id="s5-r2" data-edit-kind="group"><div class="in" style="padding:0 40px"><div class="row-in">
+        <p class="k">섬에서 지킬 것</p>
+        <svg viewBox="0 0 230 60" width="230" height="60" aria-hidden="true"><path d="M10 50c30-40 60-40 90-20s60 20 90-10" stroke="#17324d" stroke-width="5" stroke-dasharray="12 9" fill="none" stroke-linecap="round"/><circle cx="208" cy="18" r="12" fill="#f26a21"/></svg>
+        <p>표시된 길로만 걷고, 쓰레기는 되가져간다</p></div></div></div>
+      <div class="pan flap fb" style="--d:1" data-edit-id="s5-r3" data-edit-kind="group"><div class="in" style="padding:0 40px"><div class="row-in">
+        <p class="k">날씨가 나쁘면</p>
+        <svg viewBox="0 0 230 60" width="230" height="60" aria-hidden="true"><path d="M10 22h120c14 0 14-18 0-18M10 38h150c16 0 16 20 0 20M10 30h90" stroke="#1d9a8a" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M180 8l30 48h-60z" fill="#f26a21"/><path d="M180 24v16" stroke="#fdfbf4" stroke-width="5" stroke-linecap="round"/></svg>
+        <p>배가 뜨지 않는 날은 축제를 하루 미룬다(가상 규칙)</p></div></div></div>
+    </div>
+  </section>
+
+  <section class="scene" aria-label="6장 · 오시는 길" data-edit-id="s6" data-edit-kind="section">
+    <p class="tag" data-edit-id="s6-tag" data-edit-kind="text">06 · 오시는 길</p>
+    <h2 class="dh" data-edit-id="s6-title" data-edit-kind="heading">배를 타고 <em>40분</em>, 섬에 닿는다</h2>
+    <div class="sheet">
+      <div class="pan" data-edit-id="s6-route" data-edit-kind="figure"><div class="in" style="background:var(--sea)">
+        <svg viewBox="0 0 492 452" width="492" height="452" role="img" aria-label="푸른항에서 별모래섬 선착장까지 배로 40분">
+          <use href="#wave" x="60" y="70" width="52" height="16"/><use href="#wave" x="360" y="380" width="52" height="16"/><use href="#wave" x="120" y="320" width="52" height="16"/>
+          <rect x="0" y="330" width="150" height="90" fill="#f6e6c6" stroke="#17324d" stroke-width="3"/><rect x="120" y="340" width="70" height="16" fill="#17324d"/>
+          <text x="18" y="400" font-size="26" font-weight="800" fill="#17324d">푸른항</text>
+          <path d="M350 40c40-14 100-6 120 30 20 40-10 90-60 96-50 6-90-30-80-70z" fill="#f6e6c6" stroke="#17324d" stroke-width="3"/>
+          <text x="360" y="110" font-size="24" font-weight="800" fill="#17324d">별모래섬</text>
+          <path d="M196 346C260 300 280 240 330 160" fill="none" stroke="#17324d" stroke-width="4" stroke-dasharray="3 12" stroke-linecap="round"/>
+          <g transform="translate(236 250)"><path d="M-30 0h60l-12 16h-36z" fill="#f26a21"/><path d="M-4 0v-30l22 24z" fill="#fdfbf4" stroke="#17324d" stroke-width="2.5"/></g>
+          <text x="300" y="300" font-size="56" font-weight="800" fill="#c44e00">40분</text>
+        </svg></div></div>
+      <div class="pan flap fr" style="--d:0" data-edit-id="s6-table" data-edit-kind="table"><div class="in" style="padding:40px 48px">
+        <p class="k">배 시간표 · 가상</p>
+        <table><thead><tr><th>들어가는 배</th><th>나오는 배</th></tr></thead>
+          <tbody><tr><td>07:30</td><td>16:00</td></tr><tr><td>08:30</td><td>18:00</td></tr><tr><td>09:30</td><td>19:00</td></tr></tbody></table>
+        <p class="tx" style="margin-top:22px">축제 이틀 동안 배를 하루 세 번씩 더 띄운다.</p></div></div>
+    </div>
+  </section>
+
+  <section class="scene" aria-label="7장 · 마무리" data-edit-id="s7" data-edit-kind="section">
+    <p class="tag" data-edit-id="s7-tag" data-edit-kind="text">07 · 신청</p>
+    <h2 class="dh" data-edit-id="s7-title" data-edit-kind="heading">바람 부는 날, <em>섬을 한 바퀴</em></h2>
+    <div class="sheet v" style="top:132px;height:500px">
+      <div class="pan" data-edit-id="s7-top" data-edit-kind="group"><div class="in" style="padding:40px 56px;background:#c04a06;color:var(--paper)">
+        <p class="k" style="color:var(--paper)">신청 받는 곳 · 가상</p>
+        <p class="big" style="margin-top:22px;font-size:64px">섬 마을 사무소</p>
+        <p class="tx" style="color:var(--paper);font-size:26px;font-weight:600">5월 8일까지 · 선착순 300명</p></div></div>
+      <div class="pan flap fb" style="--d:0" data-edit-id="s7-bottom" data-edit-kind="group"><div class="in" style="padding:40px 56px">
+        <p class="k">신청할 때 적는 것</p>
+        <p class="pt" style="font-size:34px">이름 · 연락처 · 고른 길 하나</p>
+        <p class="tx">접수 확인 문자에 도장 지도 받는 곳이 적혀 온다.</p></div></div>
+    </div>
+    <p class="credit" data-edit-id="s7-credit" data-edit-kind="caption">견본 · 가상 자료</p>
+  </section>
+
+  <div class="hud" aria-hidden="true"><span data-counter>1 / 7</span><span class="bar"><i data-progress></i></span><span>← → 넘기기 · P 멈춤</span></div>
+</main>
+<script>
+/* 발표 런타임: 화면 맞춤, 장면 넘기기(키보드·클릭·#번호), 움직임 다시 재생. 스크립트가 없으면 장면이 위아래로 쌓여 그대로 읽힌다.
+   덧붙인 기능: P 키로 움직임 멈춤·다시 재생(.is-paused). */
+(function () {
+  var root = document.documentElement, deck = document.querySelector(".deck");
+  var scenes = [].slice.call(document.querySelectorAll(".scene"));
+  if (!deck || !scenes.length) return;
+  root.classList.add("is-deck");
+  var cur = -1, counter = document.querySelector("[data-counter]"), bar = document.querySelector("[data-progress]");
+  function fit() { deck.style.transform = "scale(" + Math.min(innerWidth / 1280, innerHeight / 720) + ")"; }
+  function step(d) { var n = cur + d; while (scenes[n] && scenes[n].hasAttribute("data-hidden")) n += d; if (scenes[n]) go(n); }
+  function go(n, quiet) {
+    n = Math.max(0, Math.min(scenes.length - 1, n));
+    if (n === cur) return;
+    var prev = scenes[cur];
+    if (prev) {
+      prev.classList.remove("is-active");
+      prev.classList.add("is-leaving");
+      setTimeout(function () { prev.classList.remove("is-leaving"); }, 700);
+    }
+    var next = scenes[n];
+    void next.offsetWidth;
+    next.classList.add("is-active");
+    cur = n;
+    if (counter) counter.textContent = n + 1 + " / " + scenes.length;
+    if (bar) bar.style.transform = "scaleX(" + (n + 1) / scenes.length + ")";
+    if (!quiet) history.replaceState(null, "", "#" + (n + 1));
+  }
+  addEventListener("keydown", function (e) {
+    if (["ArrowRight", "ArrowDown", "PageDown", " ", "Enter"].indexOf(e.key) > -1) { e.preventDefault(); step(1); }
+    else if (["ArrowLeft", "ArrowUp", "PageUp", "Backspace"].indexOf(e.key) > -1) { e.preventDefault(); step(-1); }
+    else if (e.key === "Home") go(0);
+    else if (e.key === "End") go(scenes.length - 1);
+    else if (e.key === "p" || e.key === "P") root.classList.toggle("is-paused");
+  });
+  deck.addEventListener("click", function (e) {
+    if (e.target.closest("a,button,input,label")) return;
+    var r = deck.getBoundingClientRect();
+    step(e.clientX < r.left + r.width / 3 ? -1 : 1);
+  });
+  addEventListener("resize", fit);
+  addEventListener("hashchange", function () { var h = parseInt(location.hash.slice(1), 10); if (h > 0) go(h - 1, true); });
+  fit();
+  var start = parseInt(location.hash.slice(1), 10);
+  go(start > 0 ? start - 1 : 0, true);
+})();
+</script>
+</body>
+</html>

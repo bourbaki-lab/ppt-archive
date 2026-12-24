@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PPT 아카이브</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M6 4h14l6 6v18H6z' fill='%23fffdf9' stroke='%23211d19' stroke-width='2'/%3E%3Cpath d='M20 4v6h6' fill='%23e4572e' stroke='%23211d19' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/app.css">
+</head>
+<body>
+<header class="top">
+  <button class="mark" id="home" type="button">PPT 아카이브</button>
+  <div class="link" id="link"></div>
+</header>
+<main id="stage" tabindex="-1"></main>
+<p class="unseen" id="said" role="status"></p>
+<p class="toast" id="toast" role="status" popover="manual"></p>
+<dialog id="settings" aria-labelledby="settings-title"></dialog>
+<dialog id="zoom" aria-label="크게 보기"></dialog>
+<dialog id="ask" aria-labelledby="ask-title"></dialog>
+<script type="module" src="/app.js"></script>
+</body>
+</html>

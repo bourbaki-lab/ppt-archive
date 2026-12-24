@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="560" viewBox="0 0 560 280" role="img" aria-label="예측이 멀어질수록 벌어지는 띠">
+<line x1="60" y1="220.0" x2="525" y2="220.0" stroke="color-mix(in oklab,var(--line,#a3b5b5) 55%,var(--paper,#fffefa))" stroke-width="1"/>
+<text x="52" y="224.0" text-anchor="end" fill="var(--muted,#455d65)" font-size="12" font-weight="500">10</text>
+<line x1="60" y1="165.0" x2="525" y2="165.0" stroke="color-mix(in oklab,var(--line,#a3b5b5) 55%,var(--paper,#fffefa))" stroke-width="1"/>
+<text x="52" y="169.0" text-anchor="end" fill="var(--muted,#455d65)" font-size="12" font-weight="500">20</text>
+<line x1="60" y1="110.0" x2="525" y2="110.0" stroke="color-mix(in oklab,var(--line,#a3b5b5) 55%,var(--paper,#fffefa))" stroke-width="1"/>
+<text x="52" y="114.0" text-anchor="end" fill="var(--muted,#455d65)" font-size="12" font-weight="500">30</text>
+<line x1="60" y1="55.0" x2="525" y2="55.0" stroke="color-mix(in oklab,var(--line,#a3b5b5) 55%,var(--paper,#fffefa))" stroke-width="1"/>
+<text x="52" y="59.0" text-anchor="end" fill="var(--muted,#455d65)" font-size="12" font-weight="500">40</text>
+<line x1="60.0" y1="220" x2="60.0" y2="225" stroke="var(--line,#a3b5b5)" stroke-width="1"/>
+<text x="60.0" y="243" text-anchor="middle" fill="var(--muted,#455d65)" font-size="12" font-weight="500">관측</text>
+<line x1="215.0" y1="220" x2="215.0" y2="225" stroke="var(--line,#a3b5b5)" stroke-width="1"/>
+<text x="215.0" y="243" text-anchor="middle" fill="var(--muted,#455d65)" font-size="12" font-weight="500">+1주</text>
+<line x1="370.0" y1="220" x2="370.0" y2="225" stroke="var(--line,#a3b5b5)" stroke-width="1"/>
+<text x="370.0" y="243" text-anchor="middle" fill="var(--muted,#455d65)" font-size="12" font-weight="500">+2주</text>
+<line x1="525.0" y1="220" x2="525.0" y2="225" stroke="var(--line,#a3b5b5)" stroke-width="1"/>
+<text x="525.0" y="243" text-anchor="middle" fill="var(--muted,#455d65)" font-size="12" font-weight="500">+3주</text>
+<line x1="60" y1="220" x2="525" y2="220" stroke="var(--ink,#172f37)" stroke-width="1"/>
+<text x="24" y="27" text-anchor="start" fill="var(--muted,#455d65)" font-size="13" font-weight="500">수요(건)</text>
+<polygon points="60,165 215,176 370,176 525,176 525,88 370,110 215,132 60,165" fill="color-mix(in oklab,var(--main,#14746e) 22%,var(--paper,#fffefa))" stroke-width="0" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="60,165 215,165 370,159.5 525,154 525,110 370,126.5 215,143 60,165" fill="color-mix(in oklab,var(--main,#14746e) 58%,var(--paper,#fffefa))" stroke-width="0" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="60,165 215,154 370,143 525,132" fill="none" stroke="var(--main,#14746e)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="60.0" cy="165.0" r="5" fill="var(--main,#14746e)"/>
+<circle cx="85" cy="21" r="5" fill="color-mix(in oklab,var(--main,#14746e) 42%,var(--paper,#fffefa))"/>
+<text x="96" y="25" text-anchor="start" fill="var(--muted,#455d65)" font-size="13" font-weight="500">바깥 80%</text>
+<circle cx="241" cy="21" r="5" fill="color-mix(in oklab,var(--main,#14746e) 58%,var(--paper,#fffefa))"/>
+<text x="252" y="25" text-anchor="start" fill="var(--muted,#455d65)" font-size="13" font-weight="500">안쪽 50%</text>
+<circle cx="397" cy="21" r="5" fill="var(--main,#14746e)"/>
+<text x="408" y="25" text-anchor="start" fill="var(--muted,#455d65)" font-size="13" font-weight="500">중앙값</text>
+</svg>

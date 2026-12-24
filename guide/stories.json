@@ -1,0 +1,489 @@
+{
+  "frames": [
+    {
+      "id": "answer-first",
+      "name": "결론 먼저",
+      "nameEn": "Answer First",
+      "when": "바쁜 사람에게 결정을 받을 때",
+      "minutes": "5~10분",
+      "slides": [
+        "결론과 부탁할 일 한 문장",
+        "왜 그런지 이유 셋",
+        "이유마다 증거 한 장 → column, line, people",
+        "다른 안과 견준 표 → comparison-table",
+        "위험과 막을 방법 → matrix",
+        "오늘 정할 일, 담당자, 날짜"
+      ],
+      "tips": [
+        "첫 장만 보고도 결정할 수 있어야 한다",
+        "이유는 서로 겹치지 않게 나눈다"
+      ],
+      "designs": [
+        "executive-summary",
+        "action-title",
+        "consulting",
+        "data-story"
+      ]
+    },
+    {
+      "id": "scqa",
+      "name": "상황·문제·질문·답",
+      "nameEn": "SCQA",
+      "when": "문제가 있다는 것부터 설득해야 할 때",
+      "minutes": "7~15분",
+      "slides": [
+        "상황: 모두가 아는 지금",
+        "문제: 달라진 것, 숫자 하나 → line, change",
+        "질문: 그래서 무엇을 정해야 하나",
+        "답: 한 문장",
+        "답이 통하는 증거 → column, people",
+        "다음에 할 일 → steps, gantt"
+      ],
+      "tips": [
+        "상황에는 듣는 사람이 고개를 끄덕일 말만 쓴다",
+        "질문은 한 문장으로 못 박는다"
+      ],
+      "designs": [
+        "scqa",
+        "consulting",
+        "big-number",
+        "photo-essay"
+      ]
+    },
+    {
+      "id": "before-after",
+      "name": "예전과 지금",
+      "nameEn": "Before and After",
+      "when": "바뀐 결과를 보고하거나 바꾸자고 할 때",
+      "minutes": "5~10분",
+      "slides": [
+        "무엇이 달라졌나 한 줄",
+        "예전 모습과 불편 → fishbone, journey",
+        "바꾼 것 하나",
+        "같은 자로 잰 전후 비교 → change, grouped-bar",
+        "사람들이 한 말",
+        "이어서 할 일 → steps"
+      ],
+      "tips": [
+        "전후는 같은 단위와 같은 기간으로 잰다",
+        "나빠진 것도 하나 적는다"
+      ],
+      "designs": [
+        "before-after",
+        "case-study",
+        "changelog",
+        "quote"
+      ]
+    },
+    {
+      "id": "ten-twenty-thirty",
+      "name": "10장 20분 30포인트",
+      "nameEn": "10/20/30",
+      "when": "투자자나 심사위원 앞에서",
+      "minutes": "20분",
+      "slides": [
+        "회사와 한 줄 소개",
+        "문제 → people, waterfall",
+        "해결",
+        "돈 버는 법 → doughnut, sankey",
+        "제품이나 기술 → system-map",
+        "시장에 알리는 법 → funnel",
+        "경쟁 → matrix, comparison-table",
+        "팀 → org",
+        "숫자와 계획 → column-line, gantt",
+        "지금 상태와 부탁할 일 → bullet"
+      ],
+      "tips": [
+        "글자는 30포인트 아래로 내리지 않는다",
+        "시간이 줄면 장수를 먼저 줄인다"
+      ],
+      "designs": [
+        "ten-twenty-thirty",
+        "pitch",
+        "market-size",
+        "product-detail"
+      ]
+    },
+    {
+      "id": "assertion-evidence",
+      "name": "주장과 증거",
+      "nameEn": "Assertion Evidence",
+      "when": "연구나 실험 결과를 알릴 때",
+      "minutes": "10~20분",
+      "slides": [
+        "물음",
+        "잰 방법 → steps",
+        "주장 1과 증거 그림 → scatter, line",
+        "주장 2와 증거 그림 → grouped-bar, heat",
+        "주장 3과 증거 그림",
+        "틀릴 수 있는 점 → range-interval",
+        "그래서 할 일"
+      ],
+      "tips": [
+        "제목은 낱말이 아니라 문장이다",
+        "증거는 글머리표가 아니라 그림이나 차트다"
+      ],
+      "designs": [
+        "assertion-evidence",
+        "academic",
+        "data-viz",
+        "research-page"
+      ]
+    },
+    {
+      "id": "one-idea",
+      "name": "한 장에 한마디",
+      "nameEn": "One Idea per Slide",
+      "when": "강연처럼 말이 주인공일 때",
+      "minutes": "5~18분",
+      "slides": [
+        "물음이나 장면으로 열기",
+        "모두가 믿는 것",
+        "그게 틀린 순간",
+        "새로 알게 된 것",
+        "보기 둘셋",
+        "처음 물음에 답하기"
+      ],
+      "tips": [
+        "화면의 말은 열두 글자 안쪽이 좋다",
+        "설명은 발표자 노트에 쓴다"
+      ],
+      "designs": [
+        "takahashi",
+        "lessig",
+        "zen",
+        "keynote",
+        "manifesto"
+      ]
+    },
+    {
+      "id": "pechakucha",
+      "name": "스무 장 20초씩",
+      "nameEn": "PechaKucha",
+      "when": "작업이나 하루를 빠르게 소개할 때",
+      "minutes": "6분 40초",
+      "slides": [
+        "시작 장면 1장",
+        "사람과 장소 3장",
+        "하는 일 8장",
+        "어려웠던 일 4장",
+        "남은 것 3장",
+        "끝 장면 1장"
+      ],
+      "tips": [
+        "한 장에 두 문장만 말한다",
+        "그림이 먼저, 글은 한 줄"
+      ],
+      "designs": [
+        "pechakucha",
+        "portfolio",
+        "editorial",
+        "link-in-bio"
+      ]
+    },
+    {
+      "id": "lesson",
+      "name": "한 걸음씩",
+      "nameEn": "Step by Step",
+      "when": "모르는 사람에게 가르칠 때",
+      "minutes": "10~40분",
+      "slides": [
+        "오늘 할 수 있게 될 것",
+        "이미 아는 것에서 시작",
+        "새로운 것 하나 → annotated, venn",
+        "같이 해 보기 → steps, flow",
+        "혼자 해 보기",
+        "자주 틀리는 곳 → myth-fact",
+        "한 줄로 정리"
+      ],
+      "tips": [
+        "한 장에 새 낱말은 하나만",
+        "답은 다음 장에 둔다"
+      ],
+      "designs": [
+        "lesson",
+        "sketchnote",
+        "chalkboard",
+        "quiz",
+        "glossary"
+      ]
+    },
+    {
+      "id": "options",
+      "name": "안 견주기",
+      "nameEn": "Compare the Options",
+      "when": "둘셋 가운데 하나를 고르게 할 때",
+      "minutes": "5~10분",
+      "slides": [
+        "무엇을 언제까지 고르는 자리인가",
+        "고르는 잣대 셋",
+        "안마다 한 장: 모습, 값, 나쁜 점 하나",
+        "나란히 견주기 → comparison-table, weighted",
+        "권하는 안과 까닭 → matrix",
+        "고른 다음 할 일 → steps, gantt"
+      ],
+      "tips": [
+        "안보다 잣대를 먼저 보여 준다",
+        "권하는 안에도 나쁜 점을 하나 적는다"
+      ],
+      "designs": [
+        "executive-summary",
+        "action-title",
+        "harvey-ball",
+        "pricing",
+        "listing"
+      ]
+    },
+    {
+      "id": "incident",
+      "name": "사고 되짚기",
+      "nameEn": "Incident Review",
+      "when": "장애나 사고를 알리고 다시 없게 하자고 할 때",
+      "minutes": "10~15분",
+      "slides": [
+        "한 줄 요약: 언제, 얼마나, 지금은 괜찮은가",
+        "시간 순서대로 있었던 일 → timeline",
+        "누가 얼마나 불편했나 → people, line",
+        "왜 생겼나 → fishbone",
+        "어떻게 막았나 → system-map, flow",
+        "다시 없게 할 일, 맡은 사람, 날짜"
+      ],
+      "tips": [
+        "누구 탓인지가 아니라 무엇이 그렇게 되게 했는지를 적는다",
+        "아직 모르는 것은 모른다고 적는다"
+      ],
+      "designs": [
+        "status-page",
+        "live-blog",
+        "radar"
+      ]
+    },
+    {
+      "id": "call",
+      "name": "함께하자고 부르기",
+      "nameEn": "Call to Join",
+      "when": "후원, 지원, 참여를 부탁할 때",
+      "minutes": "5~10분",
+      "slides": [
+        "한 사람의 이야기",
+        "지금 모자란 것, 숫자 하나 → people",
+        "함께하면 이렇게 된다",
+        "돈과 시간이 가는 곳 → sankey, doughnut",
+        "여기까지 왔다 → bullet",
+        "할 수 있는 일 하나와 마감"
+      ],
+      "tips": [
+        "부탁은 한 가지로 좁힌다",
+        "받은 것을 어떻게 썼는지 언제 알릴지 약속한다"
+      ],
+      "designs": [
+        "fundraising",
+        "job-posting",
+        "manifesto",
+        "invitation"
+      ]
+    },
+    {
+      "id": "walkthrough",
+      "name": "따라 하기",
+      "nameEn": "Walkthrough",
+      "when": "쓰는 법이나 바뀐 절차를 알려 줄 때",
+      "minutes": "5~15분",
+      "slides": [
+        "끝난 모습 먼저",
+        "준비할 것",
+        "전체 단계 → steps",
+        "단계마다 한 장 → annotated",
+        "이럴 때는 이렇게 → flow, decision-tree",
+        "스스로 점검하고 물어볼 곳 → checklist"
+      ],
+      "tips": [
+        "단계는 동사로 적는다: 누른다, 적는다, 낸다",
+        "예외는 단계 사이에 끼우지 말고 뒤로 모은다"
+      ],
+      "designs": [
+        "docs-guide",
+        "public-notice",
+        "recipe",
+        "walking-map"
+      ]
+    },
+    {
+      "id": "voices",
+      "name": "들은 말 전하기",
+      "nameEn": "What We Heard",
+      "when": "면담, 설문, 게시판 의견을 보고할 때",
+      "minutes": "10~15분",
+      "slides": [
+        "누구에게 얼마나 물었나 → people",
+        "가장 많이 나온 말 → treemap, bar",
+        "한 사람의 말을 그대로",
+        "말에서 나온 갈래 → mindmap",
+        "뜻밖의 말",
+        "바꿀 것 셋과 날짜"
+      ],
+      "tips": [
+        "몇 명 가운데 몇 명인지 늘 함께 적는다",
+        "반대하는 말도 한 장 둔다"
+      ],
+      "designs": [
+        "interview",
+        "forum",
+        "quote"
+      ]
+    },
+    {
+      "id": "look-back",
+      "name": "걸어온 길",
+      "nameEn": "Looking Back",
+      "when": "기념일이나 한 해를 돌아볼 때",
+      "minutes": "10~15분",
+      "slides": [
+        "지금 모습 한 장면",
+        "처음",
+        "어려웠던 때",
+        "달라진 숫자 → change, line",
+        "한 줄로 본 길 → timeline",
+        "다음에 채울 빈자리"
+      ],
+      "tips": [
+        "해마다 한 장씩 늘어놓지 않고 고비 셋만 고른다",
+        "숫자는 처음과 지금 둘만 견준다"
+      ],
+      "designs": [
+        "exhibition",
+        "newsletter",
+        "museum-record"
+      ]
+    },
+    {
+      "id": "ghost",
+      "name": "제목만 먼저",
+      "nameEn": "Ghost Deck",
+      "when": "자료를 모으기 전에 순서부터 잡을 때",
+      "minutes": "초안",
+      "slides": [
+        "장마다 결론 제목만 쓴다",
+        "제목만 이어 읽어 본다",
+        "빠진 이유를 채운다",
+        "장마다 필요한 증거를 빈 상자로 둔다"
+      ],
+      "tips": [
+        "제목을 이어 읽었을 때 말이 되면 나머지는 채우기만 하면 된다"
+      ],
+      "designs": [
+        "ghost-deck"
+      ]
+    }
+  ],
+  "devices": [
+    {
+      "id": "in-medias-res",
+      "name": "한가운데서 시작",
+      "nameEn": "In Medias Res",
+      "how": "인사와 차례 대신 가장 중요한 순간 하나로 연다. 그다음 장에서 '여기까지 어떻게 왔는지' 돌아간다.",
+      "slides": "첫 장 1장",
+      "example": "표지 다음 첫 말: \"11월 3일 새벽 두 시, 주문이 멈췄습니다.\"",
+      "watch": "두 장 안에 무슨 발표인지 알려 준다."
+    },
+    {
+      "id": "nut-graph",
+      "name": "그래서 무슨 이야기인지 한 문단",
+      "nameEn": "Nut Graph",
+      "how": "여는 이야기 바로 뒤에 '이 발표는 무엇이고 왜 지금 들어야 하는지'를 두 문장으로 말한다.",
+      "slides": "2~3번째 장",
+      "example": "\"오늘은 주문이 멈춘 까닭과, 다시는 멈추지 않게 할 두 가지를 말씀드립니다.\"",
+      "watch": "차례를 읽는 것으로 대신하지 않는다."
+    },
+    {
+      "id": "curiosity-gap",
+      "name": "빈칸 남기기",
+      "nameEn": "Curiosity Gap",
+      "how": "아는 것과 모르는 것 사이를 벌려 놓고 바로 다음 장에서 답한다. 제목을 물음으로 쓴다.",
+      "slides": "이어지는 2장",
+      "example": "\"손님 열에 일곱이 그만두는 곳은 결제가 아닙니다\" → 다음 장: \"주소 입력입니다\"",
+      "watch": "답을 너무 늦추면 짜증이 난다. 한 장만 기다리게 한다."
+    },
+    {
+      "id": "open-loop",
+      "name": "열어 둔 물음",
+      "nameEn": "Open Loop",
+      "how": "앞에서 던진 물음을 끝에서 닫는다. 가운데 장에 한 번 다시 꺼내 잊지 않게 한다.",
+      "slides": "앞 1장, 끝 1장",
+      "example": "앞: \"왜 수요일만 손님이 줄까요?\" 끝: \"수요일 답은 옆 가게 휴무일이었습니다.\"",
+      "watch": "연 물음은 반드시 닫는다. 동시에 둘 넘게 열지 않는다."
+    },
+    {
+      "id": "planted-object",
+      "name": "미리 보여 둔 것",
+      "nameEn": "Chekhov's Gun",
+      "how": "앞 장에 작은 물건이나 숫자를 하나 보여 두고, 뒤에서 그것이 답이 되게 한다. 뒤에 쓰지 않을 것은 앞에서도 뺀다.",
+      "slides": "앞 1장, 뒤 1장",
+      "example": "2장 구석의 '하루 40리터'가 6장에서 한 해 낭비를 셈하는 숫자가 된다.",
+      "watch": "덱에 남은 그림과 숫자를 하나씩 짚어 보고 쓰임이 없으면 지운다."
+    },
+    {
+      "id": "red-herring",
+      "name": "그럴듯한 오답",
+      "nameEn": "Red Herring",
+      "how": "모두가 짐작하는 원인을 먼저 놓고 자료로 지운다. 그 뒤에 진짜 원인을 보여 준다.",
+      "slides": "2~3장",
+      "example": "\"값이 비싸서일까요? 값을 내린 달에도 줄었습니다.\"",
+      "watch": "듣는 사람의 짐작을 비웃지 않는다. 왜 그렇게 보였는지 함께 말한다."
+    },
+    {
+      "id": "dramatic-irony",
+      "name": "듣는 사람이 먼저 아는 것",
+      "nameEn": "Dramatic Irony",
+      "how": "결과를 먼저 알려 주고 그때 사람들이 무엇을 몰랐는지 되짚는다. 실패를 돌아볼 때 좋다.",
+      "slides": "2~4장",
+      "example": "\"사흘 뒤 이 다리는 끊깁니다. 그날 점검표에는 '이상 없음'이라고 적혔습니다.\"",
+      "watch": "실제로 있었던 사람을 놀림거리로 만들지 않는다."
+    },
+    {
+      "id": "limits-first",
+      "name": "못 믿을 구석 먼저 밝히기",
+      "nameEn": "Unreliable Narrator",
+      "how": "자료의 약한 곳을 스스로 먼저 말한다. 숨겼다가 질문에서 들키는 것보다 믿음을 얻는다.",
+      "slides": "1장",
+      "example": "\"설문은 앱을 쓰는 분께만 물었습니다. 그만둔 분의 말은 여기 없습니다.\"",
+      "watch": "한계를 말한 뒤에는 그래도 말할 수 있는 것을 바로 잇는다."
+    },
+    {
+      "id": "framing",
+      "name": "어떤 틀로 말할지",
+      "nameEn": "Framing Effect",
+      "how": "같은 숫자라도 무엇을 기준으로 말하느냐에 따라 다르게 들린다. 두 가지 말을 나란히 놓고 고른다.",
+      "slides": "1장",
+      "example": "\"열에 하나가 실패\"와 \"열에 아홉이 성공\"을 함께 적는다.",
+      "watch": "한쪽만 보여 주면 속이는 것이 된다. 전체 수를 같이 쓴다."
+    },
+    {
+      "id": "loss",
+      "name": "하지 않으면 잃는 것",
+      "nameEn": "Loss Aversion",
+      "how": "얻는 것보다 그냥 두면 잃는 것을 먼저 보인다. 돈, 시간, 사람 가운데 하나로 센다.",
+      "slides": "1장",
+      "example": "\"그대로 두면 한 달에 410만 원이 새어 나갑니다.\"",
+      "watch": "겁을 주려고 부풀리지 않는다. 셈한 방법을 노트에 적는다."
+    },
+    {
+      "id": "objective-correlative",
+      "name": "마음을 물건으로",
+      "nameEn": "Objective Correlative",
+      "how": "감정을 말로 설명하지 않고 물건이나 장면 하나로 보여 준다. 그림을 고를 때 쓴다.",
+      "slides": "1~2장",
+      "example": "'외롭다' 대신 한 벌만 놓인 숟가락.",
+      "watch": "누구나 바로 알아보는 물건을 고른다."
+    },
+    {
+      "id": "kicker",
+      "name": "마지막 한 줄",
+      "nameEn": "Kicker",
+      "how": "끝 장에 '감사합니다' 대신 기억할 한 줄이나 부탁할 일을 남긴다. 첫 장의 말과 이어지면 더 좋다.",
+      "slides": "마지막 1장",
+      "example": "첫 장 \"주문이 멈췄습니다\" → 끝 장 \"다음 11월 3일에는 자고 있겠습니다.\"",
+      "watch": "새 자료를 꺼내지 않는다."
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="560" viewBox="0 0 560 280" role="img" aria-label="같은 닷새에 측정한 세 지표">
+<text x="185" y="31" text-anchor="middle" fill="var(--ink,#172f37)" font-size="16" font-weight="500">방문</text>
+<text x="92" y="83" text-anchor="end" fill="var(--ink,#172f37)" font-size="16" font-weight="500">방문</text>
+<text x="293" y="31" text-anchor="middle" fill="var(--ink,#172f37)" font-size="16" font-weight="500">대출</text>
+<text x="92" y="143" text-anchor="end" fill="var(--ink,#172f37)" font-size="16" font-weight="500">대출</text>
+<text x="401" y="31" text-anchor="middle" fill="var(--ink,#172f37)" font-size="16" font-weight="500">대기</text>
+<text x="92" y="203" text-anchor="end" fill="var(--ink,#172f37)" font-size="16" font-weight="500">대기</text>
+<rect x="134" y="47" width="101" height="54" rx="0" fill="var(--main,#14746e)"/>
+<text x="184" y="80" text-anchor="middle" fill="var(--paper,#fffefa)" font-size="19" font-weight="700">+1.00</text>
+<rect x="242" y="47" width="101" height="54" rx="0" fill="var(--main,#14746e)"/>
+<text x="292" y="80" text-anchor="middle" fill="var(--paper,#fffefa)" font-size="19" font-weight="700">+0.90</text>
+<rect x="350" y="47" width="101" height="54" rx="0" fill="var(--point,#aa4829)"/>
+<text x="400" y="80" text-anchor="middle" fill="var(--paper,#fffefa)" font-size="19" font-weight="700">-0.92</text>
+<rect x="134" y="107" width="101" height="54" rx="0" fill="var(--main,#14746e)"/>
+<text x="184" y="140" text-anchor="middle" fill="var(--paper,#fffefa)" font-size="19" font-weight="700">+0.90</text>
+<rect x="242" y="107" width="101" height="54" rx="0" fill="var(--main,#14746e)"/>
+<text x="292" y="140" text-anchor="middle" fill="var(--paper,#fffefa)" font-size="19" font-weight="700">+1.00</text>
+<rect x="350" y="107" width="101" height="54" rx="0" fill="var(--point,#aa4829)"/>
+<text x="400" y="140" text-anchor="middle" fill="var(--paper,#fffefa)" font-size="19" font-weight="700">-0.98</text>
+<rect x="134" y="167" width="101" height="54" rx="0" fill="var(--point,#aa4829)"/>
+<text x="184" y="200" text-anchor="middle" fill="var(--paper,#fffefa)" font-size="19" font-weight="700">-0.92</text>
+<rect x="242" y="167" width="101" height="54" rx="0" fill="var(--point,#aa4829)"/>
+<text x="292" y="200" text-anchor="middle" fill="var(--paper,#fffefa)" font-size="19" font-weight="700">-0.98</text>
+<rect x="350" y="167" width="101" height="54" rx="0" fill="var(--main,#14746e)"/>
+<text x="400" y="200" text-anchor="middle" fill="var(--paper,#fffefa)" font-size="19" font-weight="700">+1.00</text>
+<text x="286" y="251" text-anchor="middle" fill="var(--muted,#455d65)" font-size="13" font-weight="500">＋ 함께 늘어남   /   − 반대로 움직임</text>
+</svg>

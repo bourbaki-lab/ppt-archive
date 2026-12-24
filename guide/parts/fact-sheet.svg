@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="560" viewBox="0 0 560 280" role="img" aria-label="도서관 한 곳의 운영 규모">
+<text x="24" y="54" text-anchor="start" fill="var(--ink,#172f37)" font-size="28" font-weight="750">강변 작은도서관</text>
+<line x1="24" y1="71" x2="533" y2="71" stroke="var(--main,#14746e)" stroke-width="3"/>
+<text x="25" y="119" text-anchor="start" fill="var(--muted,#455d65)" font-size="15" font-weight="500">자료실</text>
+<text x="25" y="177" text-anchor="start" fill="var(--main,#14746e)" font-size="43" font-weight="750">3</text>
+<text x="25" y="209" text-anchor="start" fill="var(--ink,#172f37)" font-size="17" font-weight="500">곳</text>
+<text x="199" y="119" text-anchor="start" fill="var(--muted,#455d65)" font-size="15" font-weight="500">소장 도서</text>
+<text x="199" y="177" text-anchor="start" fill="var(--point,#aa4829)" font-size="43" font-weight="750">840</text>
+<text x="199" y="209" text-anchor="start" fill="var(--ink,#172f37)" font-size="17" font-weight="500">권</text>
+<text x="373" y="119" text-anchor="start" fill="var(--muted,#455d65)" font-size="15" font-weight="500">정기 프로그램</text>
+<text x="373" y="177" text-anchor="start" fill="var(--third,#386388)" font-size="43" font-weight="750">12</text>
+<text x="373" y="209" text-anchor="start" fill="var(--ink,#172f37)" font-size="17" font-weight="500">개</text>
+</svg>

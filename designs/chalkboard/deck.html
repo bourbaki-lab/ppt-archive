@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="ko" data-editable-document="v1">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>다리는 왜 버틸까 · 분필 선 그리기 발표 견본</title>
+<style>
+:root{--bg:#0f1714;--board-c:#1f2d27;--chalk:#eceee4;--yel:#f3dc72;--pink:#f4a3bf;--dim:#a9b5ad;--wood:#5d3c21;
+  --sans:-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;--mono:Menlo,"SF Mono",monospace;
+  --board:radial-gradient(70% 60% at 28% 30%,rgba(255,255,255,.055),transparent 70%),radial-gradient(45% 40% at 82% 72%,rgba(255,255,255,.04),transparent 70%),repeating-linear-gradient(172deg,rgba(255,255,255,.018) 0 46px,transparent 46px 130px),#1f2d27}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%}
+body{background:var(--bg);font-family:var(--sans);color:var(--chalk);-webkit-font-smoothing:antialiased;word-break:keep-all}
+/* 기본(스크립트 없음): 장면을 위아래로 쌓고, 모든 장면의 최종 상태를 보여 준다 */
+.deck{display:grid;gap:24px;justify-content:center;padding:24px 0}
+.scene{position:relative;width:1280px;height:720px;overflow:hidden;background:var(--board)}
+/* 나무 칠판 틀 */
+.scene::after{content:"";position:absolute;inset:0;z-index:4;pointer-events:none;border:16px solid var(--wood);
+  border-image:repeating-linear-gradient(90deg,#6b4628 0 34px,#5a3a1f 34px 58px,#704a2a 58px 96px) 16;box-shadow:inset 0 0 0 2px #3a2614,inset 0 0 60px rgba(0,0,0,.5)}
+/* 지우개 자국: 지나가는 동안만 보인다 */
+.scene::before{content:"";position:absolute;top:0;bottom:0;left:-40%;width:30%;z-index:3;pointer-events:none;opacity:0;
+  background:linear-gradient(90deg,transparent,rgba(236,238,228,.09) 30%,rgba(236,238,228,.16) 55%,rgba(236,238,228,.05) 80%,transparent)}
+.hud,.notes{display:none}
+/* 발표 모드: 칠판은 덱에 한 장 깔고, 장면의 분필 그림만 지우고 다시 그린다 */
+.is-deck,.is-deck body{height:100%;overflow:hidden}
+.is-deck .deck{display:block;position:absolute;left:50%;top:50%;width:1280px;height:720px;margin:-360px 0 0 -640px;padding:0;transform-origin:center;background:var(--board)}
+.is-deck .scene{position:absolute;inset:0;visibility:hidden;background:none}
+.is-deck .scene.is-active,.is-deck .scene.is-leaving{visibility:visible}
+.is-deck .scene.is-leaving{z-index:2}
+.is-deck .hud{display:flex;position:absolute;left:0;right:0;bottom:0;height:16px;align-items:center;gap:16px;padding:0 60px;font:600 11px/1 var(--mono);color:rgba(236,238,228,.6);z-index:10;pointer-events:none}
+.hud .bar{flex:1;height:3px;background:rgba(236,238,228,.15)}
+.hud .bar i{display:block;height:100%;background:var(--yel);transform-origin:left;transform:scaleX(0);transition:transform .5s ease}
+
+/* ── 분필 글씨: 글자 면에 칠판색 점을 섞어 거칠게 ── */
+.ch{position:absolute;color:transparent;-webkit-background-clip:text;background-clip:text;
+  background:radial-gradient(circle at 20% 30%,rgba(31,45,39,.6) 0 .8px,transparent 1.3px) 0 0/7px 6px,radial-gradient(circle at 70% 65%,rgba(31,45,39,.5) 0 .7px,transparent 1.2px) 0 0/5px 9px,var(--c,var(--chalk));
+  -webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 0 3px rgba(236,238,228,.12))}
+.tag{left:96px;top:66px;font:700 18px/1 var(--mono);letter-spacing:.14em;--c:var(--yel)}
+.h{left:96px;top:100px;width:1100px;font:800 52px/1.2 var(--sans);letter-spacing:-.02em}
+.y{--c:var(--yel)}.p{--c:var(--pink)}.d{--c:var(--dim)}
+.lb{font:700 26px/1.35 var(--sans)}
+.sm{font:600 23px/1.45 var(--sans)}
+/* ── 분필 선: pathLength=1이라 모든 선이 같은 방식으로 그려진다 ── */
+.board-svg{position:absolute;overflow:visible;filter:url(#chalk)}
+.ln{fill:none;stroke:var(--chalk);stroke-width:5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1 1.02}
+.ln.y{stroke:var(--yel)}.ln.p{stroke:var(--pink)}.ln.d{stroke:var(--dim)}
+.ln.thin{stroke-width:3}.ln.bold{stroke-width:7}
+.fillc{fill:var(--chalk)}
+
+/* ── 움직임: 발표 모드의 현재 장면에만 건다. from = 시작 모습, 끝나면 기본(최종) 상태 ── */
+/* 선 그리기: 한 획씩 이어서 */
+.is-deck .scene.is-active .ln{animation:draw var(--t,.8s) calc(.46s + var(--d,0) * .22s) cubic-bezier(.45,.05,.3,1) both}
+@keyframes draw{from{stroke-dashoffset:1.01}}
+/* 글자: 분필 가루가 번지듯 흐릿하게 퍼졌다가 또렷해진다 */
+.is-deck .scene.is-active .ch{animation:dust 1s calc(.36s + var(--d,0) * .22s) ease-out both}
+@keyframes dust{0%{opacity:0;filter:blur(10px) drop-shadow(0 0 3px rgba(236,238,228,.12));transform:translate(3px,4px) scale(1.04)}45%{opacity:.7;filter:blur(3px) drop-shadow(0 0 3px rgba(236,238,228,.12))}100%{opacity:1;filter:blur(0) drop-shadow(0 0 3px rgba(236,238,228,.12));transform:none}}
+/* 장면 전환: 지우개가 왼쪽에서 오른쪽으로 지나가며 지난 판서를 지운다 */
+.is-deck .scene.is-leaving{-webkit-mask-image:linear-gradient(90deg,transparent 0 45%,#000 55% 100%);mask-image:linear-gradient(90deg,transparent 0 45%,#000 55% 100%);
+  -webkit-mask-size:250% 100%;mask-size:250% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;animation:erase .62s cubic-bezier(.4,0,.6,1) both}
+@keyframes erase{from{-webkit-mask-position:100% 0;mask-position:100% 0}to{-webkit-mask-position:0 0;mask-position:0 0}}
+.is-deck .scene.is-active::before{animation:smear .62s cubic-bezier(.4,0,.6,1) both}
+@keyframes smear{0%{transform:translateX(0);opacity:0}12%{opacity:1}88%{opacity:1}100%{transform:translateX(533%);opacity:0}}
+.is-paused *,.is-paused *::before{animation-play-state:paused!important}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:0s!important;animation-delay:0s!important;transition-duration:0s!important}
+}
+/* data-diagram으로 그리는 인포그래픽의 색과 모양. 쓰는 법: guide/diagrams.md */
+.deck{--fig-main:#eceee4;--fig-point:#f3dc72;--fig-look:line;--fig-corner:4;--fig-line:3}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <filter id="chalk" x="-3%" y="-3%" width="106%" height="106%">
+      <feTurbulence type="fractalNoise" baseFrequency=".95" numOctaves="1" seed="7" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="3.5" xChannelSelector="R" yChannelSelector="G" result="rough"/>
+      <feColorMatrix in="n" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 2.4 0 0 0 -.45" result="holes"/>
+      <feComposite in="rough" in2="holes" operator="in"/>
+    </filter>
+  </defs>
+</svg>
+<main class="deck" aria-roledescription="발표" data-edit-id="deck" data-edit-kind="page">
+
+  <section class="scene" aria-label="1장 · 표지" data-edit-id="s1" data-edit-kind="section">
+    <p class="ch tag" style="--d:0" data-edit-id="s1-tag" data-edit-kind="text">가상 자료 · 시민 야간 강좌 2강</p>
+    <h1 class="ch" style="left:96px;top:160px;font:800 112px/1.06 var(--sans);letter-spacing:-.04em;--d:1" data-edit-id="s1-title" data-edit-kind="heading">다리는<br>왜 버틸까</h1>
+    <p class="ch y lb" style="left:100px;top:432px;--d:3" data-edit-id="s1-sub" data-edit-kind="text">보 · 아치 · 트러스가 힘을 나르는 길</p>
+    <p class="ch d sm" style="left:100px;top:580px;--d:4" data-edit-id="s1-note" data-edit-kind="caption">강좌와 강사는 지어낸 가상 자료다</p>
+    <svg class="board-svg" style="left:610px;top:170px" width="620" height="420" viewBox="0 0 620 420" role="img" aria-label="강 위에 놓인 아치 다리와 그 위를 지나는 자동차" data-edit-id="s1-bridge" data-edit-kind="figure">
+      <path class="ln" style="--d:0" pathLength="1" d="M0 290H120L150 390"/>
+      <path class="ln" style="--d:0" pathLength="1" d="M620 290H500L470 390"/>
+      <path class="ln bold" style="--d:1;--t:1s" pathLength="1" d="M120 290Q310 40 500 290"/>
+      <path class="ln thin" style="--d:2;--t:1s" pathLength="1" d="M150 290Q310 82 470 290"/>
+      <path class="ln" style="--d:3" pathLength="1" d="M20 150H600"/>
+      <path class="ln thin" style="--d:4;--t:.5s" pathLength="1" d="M177 150V226M234 150V185M386 150V185M443 150V226M120 150V290M500 150V290"/>
+      <path class="ln y" style="--d:5;--t:.6s" pathLength="1" d="M262 146V132Q264 122 278 122H302Q312 122 318 134L326 138V146Z"/>
+      <path class="ln y thin" style="--d:6;--t:.4s" pathLength="1" d="M270 150a7 7 0 1 0 14 0a7 7 0 1 0-14 0M304 150a7 7 0 1 0 14 0a7 7 0 1 0-14 0"/>
+      <path class="ln d thin" style="--d:6" pathLength="1" d="M180 350q15-10 30 0t30 0t30 0M300 376q15-10 30 0t30 0t30 0M340 336q15-10 30 0t30 0"/>
+    </svg>
+  </section>
+
+  <section class="scene" aria-label="2장 · 무게가 가는 길" data-edit-id="s2" data-edit-kind="section">
+    <p class="ch tag" data-edit-id="s2-tag" data-edit-kind="text">01 · 다리가 하는 일</p>
+    <h2 class="ch h" style="--d:.5" data-edit-id="s2-title" data-edit-kind="heading">다리의 일은 <span class="ch y" style="position:static">무게를 땅까지</span> 나르는 것이다</h2>
+    <svg class="board-svg" style="left:140px;top:210px" width="1000" height="400" viewBox="0 0 1000 400" role="img" aria-label="다리 위 짐의 무게가 상판을 따라 양쪽 받침으로 가서 땅으로 내려간다" data-edit-id="s2-flow" data-edit-kind="diagram">
+      <path class="ln" style="--d:0" pathLength="1" d="M110 200H890M110 236H890M110 200V236M890 200V236"/>
+      <path class="ln" style="--d:1;--t:.5s" pathLength="1" d="M160 236L128 300H192ZM840 236L808 300H872Z"/>
+      <path class="ln d thin" style="--d:2;--t:.5s" pathLength="1" d="M80 300H240M100 300l-16 18M130 300l-16 18M160 300l-16 18M190 300l-16 18M220 300l-16 18M760 300H920M780 300l-16 18M810 300l-16 18M840 300l-16 18M870 300l-16 18M900 300l-16 18"/>
+      <path class="ln" style="--d:2" pathLength="1" d="M450 200V112H550V200"/>
+      <path class="ln y bold" style="--d:3;--t:.5s" pathLength="1" d="M500 10V92M482 72L500 94 518 72"/>
+      <path class="ln y bold" style="--d:4;--t:.9s" pathLength="1" d="M470 218H196M216 204L194 218 216 232"/>
+      <path class="ln y bold" style="--d:4;--t:.9s" pathLength="1" d="M530 218H804M784 204L806 218 784 232"/>
+      <path class="ln y bold" style="--d:5.5;--t:.5s" pathLength="1" d="M160 312V384M144 366L160 386 176 366M840 312V384M824 366L840 386 856 366"/>
+    </svg>
+    <p class="ch y lb" style="left:684px;top:226px;--d:4" data-edit-id="s2-l1" data-edit-kind="text">① 짐의 무게</p>
+    <p class="ch lb" style="left:300px;top:358px;--d:5" data-edit-id="s2-l2" data-edit-kind="text">② 상판을 따라 양쪽으로</p>
+    <p class="ch lb" style="left:350px;top:560px;--d:6.5" data-edit-id="s2-l3" data-edit-kind="text">③ 받침을 지나 땅이 받는다</p>
+  </section>
+
+  <section class="scene" aria-label="3장 · 보" data-edit-id="s3" data-edit-kind="section">
+    <p class="ch tag" data-edit-id="s3-tag" data-edit-kind="text">02 · 보(들보)</p>
+    <h2 class="ch h" style="--d:.5" data-edit-id="s3-title" data-edit-kind="heading">가운데를 누르면 <span class="ch y" style="position:static">위는 눌리고</span> <span class="ch p" style="position:static">아래는 늘어난다</span></h2>
+    <svg class="board-svg" style="left:140px;top:220px" width="1000" height="380" viewBox="0 0 1000 380" role="img" aria-label="양끝이 받쳐진 보가 가운데 짐 때문에 아래로 휜다. 윗면은 안쪽으로 눌리고 아랫면은 바깥쪽으로 당겨진다" data-edit-id="s3-beam" data-edit-kind="diagram">
+      <path class="ln" style="--d:0;--t:1s" pathLength="1" d="M140 160Q500 250 860 160M140 200Q500 290 860 200M140 160V200M860 160V200"/>
+      <path class="ln" style="--d:1;--t:.5s" pathLength="1" d="M160 192L132 248H188ZM840 192L812 248H868Z"/>
+      <path class="ln d thin" style="--d:1.5;--t:.4s" pathLength="1" d="M110 248H210M790 248H890"/>
+      <path class="ln bold" style="--d:2;--t:.5s" pathLength="1" d="M500 20V190M482 170L500 192 518 170"/>
+      <path class="ln y bold" style="--d:3;--t:.6s" pathLength="1" d="M300 150L410 176M392 160L412 177 388 186"/>
+      <path class="ln y bold" style="--d:3;--t:.6s" pathLength="1" d="M700 150L590 176M608 160L588 177 612 186"/>
+      <path class="ln p bold" style="--d:4.5;--t:.6s" pathLength="1" d="M430 290L320 270M338 258L318 270 334 286"/>
+      <path class="ln p bold" style="--d:4.5;--t:.6s" pathLength="1" d="M570 290L680 270M662 258L682 270 666 286"/>
+    </svg>
+    <p class="ch y lb" style="left:150px;top:300px;--d:3.5" data-edit-id="s3-top" data-edit-kind="text">윗면: 눌린다(압축)</p>
+    <p class="ch p lb" style="left:470px;top:540px;--d:5" data-edit-id="s3-bottom" data-edit-kind="text">아랫면: 늘어난다(인장)</p>
+    <p class="ch d sm" style="left:96px;top:620px;--d:6" data-edit-id="s3-note" data-edit-kind="caption">그래서 받침 사이가 멀수록 보는 약해진다.</p>
+  </section>
+
+  <section class="scene" aria-label="4장 · 아치" data-edit-id="s4" data-edit-kind="section">
+    <p class="ch tag" data-edit-id="s4-tag" data-edit-kind="text">03 · 아치</p>
+    <h2 class="ch h" style="--d:.5" data-edit-id="s4-title" data-edit-kind="heading">아치는 무게를 <span class="ch y" style="position:static">누르는 힘</span>으로 바꿔 양끝으로 보낸다</h2>
+    <svg class="board-svg" style="left:140px;top:210px" width="1000" height="440" viewBox="0 0 1000 440" role="img" aria-label="돌을 쌓은 반원 아치. 위에서 누른 무게가 아치를 따라 양끝으로 내려가고, 발치에서는 바깥으로 미는 힘이 생겨 받침이 버틴다" data-edit-id="s4-arch" data-edit-kind="diagram">
+      <path class="ln bold" style="--d:0;--t:1s" pathLength="1" d="M200 380A300 300 0 0 1 800 380"/>
+      <path class="ln" style="--d:.6;--t:1s" pathLength="1" d="M270 380A230 230 0 0 1 730 380"/>
+      <path class="ln thin" style="--d:1.6;--t:.6s" pathLength="1" d="M699 265L760 230M648 204L693 150M579 164L603 98M500 150V80M421 164L397 98M352 204L307 150M301 265L240 230M200 380H270M730 380H800"/>
+      <path class="ln d" style="--d:2;--t:.5s" pathLength="1" d="M120 380H290L306 432H104ZM880 380H710L694 432H896Z"/>
+      <path class="ln bold" style="--d:2.6;--t:.4s" pathLength="1" d="M500 0V58M484 40L500 60 516 40"/>
+      <path class="ln y bold" style="--d:3.2;--t:.9s" pathLength="1" d="M478 116A265 265 0 0 0 236 366M222 344L236 368 258 352"/>
+      <path class="ln y bold" style="--d:3.2;--t:.9s" pathLength="1" d="M522 116A265 265 0 0 1 764 366M778 344L764 368 742 352"/>
+      <path class="ln p bold" style="--d:5;--t:.5s" pathLength="1" d="M190 330H86M106 314L84 330 106 346"/>
+      <path class="ln p bold" style="--d:5;--t:.5s" pathLength="1" d="M810 330H914M894 314L916 330 894 346"/>
+    </svg>
+    <p class="ch y lb" style="left:880px;top:300px;--d:4" data-edit-id="s4-l1" data-edit-kind="text">돌과 돌이<br>서로 민다</p>
+    <p class="ch p lb" style="left:96px;top:470px;--d:5.5" data-edit-id="s4-l2" data-edit-kind="text">바깥으로<br>미는 힘</p>
+    <p class="ch sm" style="left:360px;top:652px;--d:6" data-edit-id="s4-l3" data-edit-kind="text">양끝의 받침(교대)이 버텨 줘야 아치가 선다</p>
+  </section>
+
+  <section class="scene" aria-label="5장 · 삼각형" data-edit-id="s5" data-edit-kind="section">
+    <p class="ch tag" data-edit-id="s5-tag" data-edit-kind="text">04 · 트러스의 비밀</p>
+    <h2 class="ch h" style="--d:.5" data-edit-id="s5-title" data-edit-kind="heading">네모는 찌그러지고 <span class="ch y" style="position:static">세모는 버틴다</span></h2>
+    <svg class="board-svg" style="left:140px;top:210px" width="1000" height="360" viewBox="0 0 1000 360" role="img" aria-label="모서리를 핀으로 이은 네모틀은 옆에서 밀면 평행사변형으로 찌그러지지만, 세모틀은 밀어도 모양이 그대로다" data-edit-id="s5-shapes" data-edit-kind="diagram">
+      <path class="ln" style="--d:0;--t:1s" pathLength="1" d="M150 320V140H330V320Z"/>
+      <path class="ln y bold" style="--d:1.2;--t:.5s" pathLength="1" d="M40 140H132M112 124L134 140 112 156"/>
+      <path class="ln p" style="--d:2.2;--t:1s" pathLength="1" d="M150 320L236 140H416L330 320"/>
+      <path class="ln" style="--d:3.4;--t:1s" pathLength="1" d="M620 320L720 140L820 320Z"/>
+      <path class="ln y bold" style="--d:4.4;--t:.5s" pathLength="1" d="M600 140H702M682 124L704 140 682 156"/>
+      <path class="ln d thin" style="--d:1;--t:.3s" pathLength="1" d="M150 320m-7 0a7 7 0 1 0 14 0a7 7 0 1 0-14 0M330 320m-7 0a7 7 0 1 0 14 0a7 7 0 1 0-14 0M620 320m-7 0a7 7 0 1 0 14 0a7 7 0 1 0-14 0M820 320m-7 0a7 7 0 1 0 14 0a7 7 0 1 0-14 0M720 140m-7 0a7 7 0 1 0 14 0a7 7 0 1 0-14 0"/>
+    </svg>
+    <p class="ch p lb" style="left:316px;top:590px;--d:3" data-edit-id="s5-sq" data-edit-kind="text">네모: 밀면 찌그러진다</p>
+    <p class="ch y lb" style="left:760px;top:590px;--d:5" data-edit-id="s5-tri" data-edit-kind="text">세모: 밀어도 그대로</p>
+  </section>
+
+  <section class="scene" aria-label="6장 · 트러스 속 힘" data-edit-id="s6" data-edit-kind="section">
+    <p class="ch tag" data-edit-id="s6-tag" data-edit-kind="text">05 · 트러스</p>
+    <h2 class="ch h" style="--d:.5" data-edit-id="s6-title" data-edit-kind="heading">세모를 이어 붙이면 힘이 <span class="ch y" style="position:static">막대마다 나뉜다</span></h2>
+    <svg class="board-svg" style="left:140px;top:200px" width="1000" height="400" viewBox="0 0 1000 400" role="img" aria-label="세모를 이어 만든 트러스 다리. 가운데에 짐을 올리면 위쪽 막대는 눌리고 아래쪽 막대는 당겨진다" data-edit-id="s6-truss" data-edit-kind="diagram">
+      <path class="ln y bold" style="--d:0;--t:.9s" pathLength="1" d="M180 170H820"/>
+      <path class="ln p bold" style="--d:.8;--t:.9s" pathLength="1" d="M100 310H900"/>
+      <path class="ln" style="--d:1.6;--t:1.6s" pathLength="1" d="M100 310L180 170L260 310L340 170L420 310L500 170L580 310L660 170L740 310L820 170L900 310"/>
+      <path class="ln d" style="--d:2.4;--t:.4s" pathLength="1" d="M100 310L74 360H126ZM900 310L874 360H926Z"/>
+      <path class="ln bold" style="--d:3;--t:.5s" pathLength="1" d="M500 30V150M484 132L500 152 516 132"/>
+    </svg>
+    <p class="ch y lb" style="left:140px;top:300px;--d:3.6" data-edit-id="s6-top" data-edit-kind="text">위쪽 막대: 눌린다</p>
+    <p class="ch p lb" style="left:470px;top:530px;--d:4" data-edit-id="s6-bottom" data-edit-kind="text">아래쪽 막대: 당겨진다</p>
+    <p class="ch d sm" style="left:96px;top:606px;--d:4.6" data-edit-id="s6-note" data-edit-kind="caption">빗변 막대는 자리마다 눌리기도, 당겨지기도 한다.</p>
+  </section>
+
+  <section class="scene" aria-label="7장 · 정리와 마무리" data-edit-id="s7" data-edit-kind="section">
+    <p class="ch tag" data-edit-id="s7-tag" data-edit-kind="text">06 · 오늘의 판서</p>
+    <h2 class="ch h" style="--d:.5" data-edit-id="s7-title" data-edit-kind="heading">세 다리, 세 가지 버티는 법</h2>
+    <svg class="board-svg" style="left:96px;top:200px" width="1088" height="160" viewBox="0 0 1088 160" role="img" aria-label="보, 아치, 트러스의 작은 그림" data-edit-id="s7-icons" data-edit-kind="figure">
+      <path class="ln" style="--d:0" pathLength="1" d="M30 80Q160 110 290 80M30 110Q160 140 290 110M30 80V110M290 80V110"/>
+      <path class="ln y" style="--d:.5;--t:.6s" pathLength="1" d="M160 10V70M148 56L160 72 172 56"/>
+      <path class="ln" style="--d:1.5" pathLength="1" d="M420 140A140 120 0 0 1 700 140M460 140A100 84 0 0 1 660 140"/>
+      <path class="ln" style="--d:3" pathLength="1" d="M800 140H1060M840 70H1020M800 140L840 70L880 140L920 70L960 140L1000 70L1040 140L1060 140M1020 70L1060 140"/>
+    </svg>
+    <p class="ch sm" style="left:96px;top:378px;width:320px;--d:1" data-edit-id="s7-a" data-edit-kind="text"><b class="y" style="color:var(--yel)">보</b> · 휘면서 버틴다. 위는 눌리고 아래는 늘어난다</p>
+    <p class="ch sm" style="left:480px;top:378px;width:320px;--d:2.5" data-edit-id="s7-b" data-edit-kind="text"><b style="color:var(--yel)">아치</b> · 누르는 힘으로 바꿔 양끝 받침으로 보낸다</p>
+    <p class="ch sm" style="left:864px;top:378px;width:320px;--d:4" data-edit-id="s7-c" data-edit-kind="text"><b style="color:var(--yel)">트러스</b> · 세모를 이어 힘을 막대마다 나눈다</p>
+    <p class="ch p lb" style="left:96px;top:540px;--d:5.5" data-edit-id="s7-next" data-edit-kind="text">다음 시간 · 줄에 매단 다리는 어떻게 버틸까</p>
+    <p class="ch d sm" style="left:96px;top:620px;--d:6.5" data-edit-id="s7-credit" data-edit-kind="caption">견본 · 가상 자료</p>
+  </section>
+
+  <div class="hud" aria-hidden="true"><span data-counter>1 / 7</span><span class="bar"><i data-progress></i></span><span>← → 넘기기 · P 멈춤</span></div>
+</main>
+<script>
+/* 발표 런타임: 화면 맞춤, 장면 넘기기(키보드·클릭·#번호), 움직임 다시 재생. 스크립트가 없으면 장면이 위아래로 쌓여 그대로 읽힌다.
+   덧붙인 기능: P 키로 움직임 멈춤·다시 재생(.is-paused). */
+(function () {
+  var root = document.documentElement, deck = document.querySelector(".deck");
+  var scenes = [].slice.call(document.querySelectorAll(".scene"));
+  if (!deck || !scenes.length) return;
+  root.classList.add("is-deck");
+  var cur = -1, counter = document.querySelector("[data-counter]"), bar = document.querySelector("[data-progress]");
+  function fit() { deck.style.transform = "scale(" + Math.min(innerWidth / 1280, innerHeight / 720) + ")"; }
+  function step(d) { var n = cur + d; while (scenes[n] && scenes[n].hasAttribute("data-hidden")) n += d; if (scenes[n]) go(n); }
+  function go(n, quiet) {
+    n = Math.max(0, Math.min(scenes.length - 1, n));
+    if (n === cur) return;
+    var prev = scenes[cur];
+    if (prev) {
+      prev.classList.remove("is-active");
+      prev.classList.add("is-leaving");
+      setTimeout(function () { prev.classList.remove("is-leaving"); }, 700);
+    }
+    var next = scenes[n];
+    void next.offsetWidth;
+    next.classList.add("is-active");
+    cur = n;
+    if (counter) counter.textContent = n + 1 + " / " + scenes.length;
+    if (bar) bar.style.transform = "scaleX(" + (n + 1) / scenes.length + ")";
+    if (!quiet) history.replaceState(null, "", "#" + (n + 1));
+  }
+  addEventListener("keydown", function (e) {
+    if (["ArrowRight", "ArrowDown", "PageDown", " ", "Enter"].indexOf(e.key) > -1) { e.preventDefault(); step(1); }
+    else if (["ArrowLeft", "ArrowUp", "PageUp", "Backspace"].indexOf(e.key) > -1) { e.preventDefault(); step(-1); }
+    else if (e.key === "Home") go(0);
+    else if (e.key === "End") go(scenes.length - 1);
+    else if (e.key === "p" || e.key === "P") root.classList.toggle("is-paused");
+  });
+  deck.addEventListener("click", function (e) {
+    if (e.target.closest("a,button,input,label")) return;
+    var r = deck.getBoundingClientRect();
+    step(e.clientX < r.left + r.width / 3 ? -1 : 1);
+  });
+  addEventListener("resize", fit);
+  addEventListener("hashchange", function () { var h = parseInt(location.hash.slice(1), 10); if (h > 0) go(h - 1, true); });
+  fit();
+  var start = parseInt(location.hash.slice(1), 10);
+  go(start > 0 ? start - 1 : 0, true);
+})();
+</script>
+</body>
+</html>

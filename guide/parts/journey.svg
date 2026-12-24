@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="560" viewBox="0 0 560 280" role="img" aria-label="책 한 권을 빌리는 여정">
+<text x="119" y="37" text-anchor="middle" fill="var(--ink,#172f37)" font-size="17" font-weight="700">찾기</text>
+<text x="278" y="37" text-anchor="middle" fill="var(--ink,#172f37)" font-size="17" font-weight="700">예약하기</text>
+<text x="437" y="37" text-anchor="middle" fill="var(--ink,#172f37)" font-size="17" font-weight="700">수령하기</text>
+<line x1="65" y1="161" x2="507" y2="161" stroke="color-mix(in oklab,var(--line,#a3b5b5) 55%,var(--paper,#fffefa))" stroke-width="1"/>
+<text x="52" y="165" text-anchor="end" fill="var(--muted,#455d65)" font-size="12" font-weight="500">1</text>
+<line x1="65" y1="113" x2="507" y2="113" stroke="color-mix(in oklab,var(--line,#a3b5b5) 55%,var(--paper,#fffefa))" stroke-width="1"/>
+<text x="52" y="117" text-anchor="end" fill="var(--muted,#455d65)" font-size="12" font-weight="500">3</text>
+<line x1="65" y1="65" x2="507" y2="65" stroke="color-mix(in oklab,var(--line,#a3b5b5) 55%,var(--paper,#fffefa))" stroke-width="1"/>
+<text x="52" y="69" text-anchor="end" fill="var(--muted,#455d65)" font-size="12" font-weight="500">5</text>
+<polyline points="119,89 278,137 437,65" fill="none" stroke="var(--main,#14746e)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="119" cy="89" r="6" fill="var(--main,#14746e)"/>
+<text x="131" y="83" text-anchor="start" fill="var(--ink,#172f37)" font-size="13" font-weight="500">4점</text>
+<circle cx="278" cy="137" r="6" fill="var(--main,#14746e)"/>
+<text x="278" y="160" text-anchor="middle" fill="var(--ink,#172f37)" font-size="13" font-weight="500">2점</text>
+<circle cx="437" cy="65" r="6" fill="var(--main,#14746e)"/>
+<text x="449" y="59" text-anchor="start" fill="var(--ink,#172f37)" font-size="13" font-weight="500">5점</text>
+<text x="119" y="209" text-anchor="middle" fill="var(--ink,#172f37)" font-size="14" font-weight="500">위치 확인</text>
+<text x="278" y="209" text-anchor="middle" fill="var(--ink,#172f37)" font-size="14" font-weight="500">날짜 입력 불편</text>
+<text x="437" y="209" text-anchor="middle" fill="var(--ink,#172f37)" font-size="14" font-weight="500">바로 수령</text>
+<text x="36" y="247" text-anchor="start" fill="var(--muted,#455d65)" font-size="13" font-weight="500">만족도 1~5점 · 책 한 권을 예약하는 가상 이용자</text>
+</svg>

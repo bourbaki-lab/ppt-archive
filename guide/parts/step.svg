@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="560" viewBox="0 0 560 280" role="img" aria-label="예약 정원이 바뀌는 날">
+<line x1="60" y1="220.0" x2="525" y2="220.0" stroke="color-mix(in oklab,var(--line,#a3b5b5) 55%,var(--paper,#fffefa))" stroke-width="1"/>
+<text x="52" y="224.0" text-anchor="end" fill="var(--muted,#455d65)" font-size="12" font-weight="500">0</text>
+<line x1="60" y1="178.75" x2="525" y2="178.75" stroke="color-mix(in oklab,var(--line,#a3b5b5) 55%,var(--paper,#fffefa))" stroke-width="1"/>
+<text x="52" y="182.75" text-anchor="end" fill="var(--muted,#455d65)" font-size="12" font-weight="500">5</text>
+<line x1="60" y1="137.5" x2="525" y2="137.5" stroke="color-mix(in oklab,var(--line,#a3b5b5) 55%,var(--paper,#fffefa))" stroke-width="1"/>
+<text x="52" y="141.5" text-anchor="end" fill="var(--muted,#455d65)" font-size="12" font-weight="500">10</text>
+<line x1="60" y1="96.25" x2="525" y2="96.25" stroke="color-mix(in oklab,var(--line,#a3b5b5) 55%,var(--paper,#fffefa))" stroke-width="1"/>
+<text x="52" y="100.25" text-anchor="end" fill="var(--muted,#455d65)" font-size="12" font-weight="500">15</text>
+<line x1="60" y1="55.0" x2="525" y2="55.0" stroke="color-mix(in oklab,var(--line,#a3b5b5) 55%,var(--paper,#fffefa))" stroke-width="1"/>
+<text x="52" y="59.0" text-anchor="end" fill="var(--muted,#455d65)" font-size="12" font-weight="500">20</text>
+<line x1="60.0" y1="220" x2="60.0" y2="225" stroke="var(--line,#a3b5b5)" stroke-width="1"/>
+<text x="60.0" y="243" text-anchor="middle" fill="var(--muted,#455d65)" font-size="12" font-weight="500">5/1</text>
+<line x1="215.0" y1="220" x2="215.0" y2="225" stroke="var(--line,#a3b5b5)" stroke-width="1"/>
+<text x="215.0" y="243" text-anchor="middle" fill="var(--muted,#455d65)" font-size="12" font-weight="500">5/4</text>
+<line x1="421.6666666666667" y1="220" x2="421.6666666666667" y2="225" stroke="var(--line,#a3b5b5)" stroke-width="1"/>
+<text x="421.6666666666667" y="243" text-anchor="middle" fill="var(--muted,#455d65)" font-size="12" font-weight="500">5/8</text>
+<line x1="525.0" y1="220" x2="525.0" y2="225" stroke="var(--line,#a3b5b5)" stroke-width="1"/>
+<text x="525.0" y="243" text-anchor="middle" fill="var(--muted,#455d65)" font-size="12" font-weight="500">5/10</text>
+<line x1="60" y1="220" x2="525" y2="220" stroke="var(--ink,#172f37)" stroke-width="1"/>
+<text x="24" y="27" text-anchor="start" fill="var(--muted,#455d65)" font-size="13" font-weight="500">예약 정원(명)</text>
+<polyline points="60,137.5 215,137.5 215,88 421.67,88 421.67,121 525,121" fill="none" stroke="var(--main,#14746e)" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="60.0" cy="137.5" r="5" fill="var(--main,#14746e)"/>
+<text x="68.0" y="129.5" text-anchor="start" fill="var(--ink,#172f37)" font-size="13" font-weight="500">10</text>
+<circle cx="215.0" cy="88.0" r="5" fill="var(--main,#14746e)"/>
+<text x="223.0" y="80.0" text-anchor="start" fill="var(--ink,#172f37)" font-size="13" font-weight="500">16</text>
+<circle cx="421.6666666666667" cy="121.0" r="5" fill="var(--main,#14746e)"/>
+<text x="429.6666666666667" y="113.0" text-anchor="start" fill="var(--ink,#172f37)" font-size="13" font-weight="500">12</text>
+</svg>

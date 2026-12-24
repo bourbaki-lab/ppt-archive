@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>변환 시험 덱</title>
+<style>
+:root{--bg:#ffffff;--ink:#14213d;--muted:#5b6478;--accent:#d1495b;--second:#2e6f95;--third:#edae49}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#ddd;color:var(--ink);font-family:"Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all}
+.deck{display:grid;gap:24px;justify-content:center}
+.scene{position:relative;width:1280px;height:720px;overflow:hidden;background:var(--bg);padding:48px 64px}
+.is-deck body{background:#000}
+.is-deck .deck{display:block;position:fixed;inset:0;width:1280px;height:720px}
+.is-deck .scene{position:absolute;inset:0;visibility:hidden}
+.is-deck .scene.is-active{visibility:visible}
+h2{font-size:44px;line-height:1.2;margin-bottom:28px}
+.row{display:flex;gap:28px;align-items:flex-start}
+.cap{font-size:18px;color:var(--muted);margin-top:8px}
+svg{display:block}
+.notes{display:none}
+</style>
+</head>
+<body>
+<main class="deck">
+<section class="scene" aria-label="1장 · 둥근 번짐">
+<h2>둥근 번짐</h2>
+<svg width="1152" height="520" viewBox="0 0 1152 520" role="img" aria-label="번짐 다섯 가지">
+<defs>
+<radialGradient id="a"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#d1495b"/><stop offset="1" stop-color="#14213d"/></radialGradient>
+<radialGradient id="b" gradientUnits="userSpaceOnUse" cx="860" cy="100" r="200"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#d1495b"/><stop offset="1" stop-color="#14213d"/></radialGradient>
+<radialGradient id="c" gradientUnits="userSpaceOnUse" cx="300" cy="500" r="360"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#edae49"/><stop offset="1" stop-color="#2e6f95"/></radialGradient>
+<linearGradient id="d" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#2e6f95"/><stop offset="1" stop-color="#14213d"/></linearGradient>
+</defs>
+<rect width="200" height="200" fill="url(#a)"/>
+<circle cx="340" cy="100" r="100" fill="url(#a)"/>
+<rect x="560" width="592" height="200" fill="url(#b)"/>
+<rect y="250" width="600" height="250" fill="url(#c)"/>
+<rect x="640" y="250" width="512" height="250" fill="url(#d)"/>
+</svg>
+</section>
+<section class="scene" aria-label="2장 · 글자">
+<h2>글자 테두리와 그림자, 위첨자</h2>
+<div class="row" style="flex-direction:column;gap:22px;font-size:40px;line-height:1.3">
+<p style="-webkit-text-stroke:2px #d1495b;font-weight:800;font-size:64px;color:#fff">테두리 글자 2px</p>
+<p style="-webkit-text-stroke:1.6px var(--ink);font-family:AppleMyungjo,Batang,serif">명조에 테두리로 굵게</p>
+<p style="text-shadow:4px 6px 8px rgba(0,0,0,.5);font-weight:800">그림자 글자 4 6 8</p>
+<p>넓이 25m<sup style="font-size:24px;vertical-align:14px">2</sup>, 물은 H<sub style="font-size:24px;vertical-align:-8px">2</sub>O, 작은 <span style="font-size:24px">같은 밑줄 글자</span></p>
+<p>참고: <a href="https://example.com/a" style="color:#2e6f95">링크 글자는 본래 색</a> 그대로</p>
+<p style="letter-spacing:.2em">자간을 넓힌 글자 ABC</p>
+</div>
+</section>
+<section class="scene" aria-label="3장 · 목록">
+<h2>목록과 번호</h2>
+<div class="row" style="font-size:28px;line-height:1.5">
+<ul style="width:360px;padding-left:28px"><li>점 목록 첫째 줄이 길어서 두 줄로 넘어갑니다</li><li>둘째</li><li>셋째</li></ul>
+<ol start="3" style="width:360px;padding-left:36px"><li>세 번부터 시작</li><li>다음 번호</li><li>그다음 번호</li></ol>
+<ul style="width:300px;list-style:none"><li style="padding-left:32px;text-indent:-32px"><span style="display:inline-block;width:32px;text-indent:0;color:var(--accent)">–</span>줄표 목록 하나</li><li style="padding-left:32px;position:relative;margin-top:14px">자리 잡은 표시</li></ul>
+</div>
+<div class="row" style="margin-top:32px;font-size:24px;line-height:1.4">
+<div style="width:260px;height:150px;border-radius:18px;background:var(--second);color:#fff;display:grid;place-items:center;text-align:center">가운데 놓인<br>상자 글</div>
+<div style="width:260px;height:150px;border:3px solid var(--accent);padding:16px 20px"><b>왼쪽 위 글</b><p>본문이 이어집니다</p></div>
+<div style="width:260px;height:150px;border-radius:50%;background:var(--third);display:flex;align-items:center;justify-content:center">타원</div>
+<div style="width:200px;height:150px;border-radius:40px 0 40px 0;background:var(--ink);color:#fff;display:flex;align-items:flex-end;padding:14px 20px">모서리 둘</div>
+</div>
+</section>
+<section class="scene" aria-label="4장 · 세로와 회전">
+<h2>세로쓰기와 회전</h2>
+<div class="row" style="font-size:30px;line-height:1.5;height:440px">
+<div style="writing-mode:vertical-rl;height:400px">세로로 쓴 글입니다<br>둘째 줄 ABC 12</div>
+<div style="writing-mode:vertical-rl;text-orientation:upright;height:400px">세워 쓴 ABC 12</div>
+<div style="writing-mode:vertical-rl;height:400px;text-align:center;background:#eef;padding:0 12px">가운데 세로</div>
+<div style="transform:rotate(-8deg);background:var(--third);padding:18px 26px;margin:60px 0 0 40px">기울인 상자 글</div>
+<div style="transform:rotate(90deg);margin:120px 0 0 20px">90도 돌린 글</div>
+</div>
+</section>
+<section class="scene" aria-label="5장 · 표">
+<h2>표</h2>
+<table style="border-collapse:collapse;width:1152px;font-size:24px;line-height:1.4">
+<thead><tr style="background:var(--ink);color:#fff"><th style="text-align:left;padding:12px 18px">항목</th><th style="text-align:right;padding:12px 18px">올해</th><th style="text-align:right;padding:12px 18px">지난해</th><th style="text-align:center;padding:12px 18px">판정</th></tr></thead>
+<tbody>
+<tr style="border-bottom:1px solid #c5cad6"><td style="padding:12px 18px">매출</td><td style="text-align:right;padding:12px 18px">1,240</td><td style="text-align:right;padding:12px 18px">1,010</td><td style="text-align:center;padding:12px 18px" rowspan="2">좋음</td></tr>
+<tr style="border-bottom:1px solid #c5cad6"><td style="padding:12px 18px">비용</td><td style="text-align:right;padding:12px 18px">880</td><td style="text-align:right;padding:12px 18px">905</td></tr>
+<tr style="border-bottom:3px double #14213d"><td style="padding:12px 18px" colspan="2">두 칸을 합친 셀</td><td style="text-align:right;padding:12px 18px"><b>105</b></td><td style="text-align:center;padding:12px 18px;vertical-align:top">위쪽</td></tr>
+<tr><td style="padding:22px 18px;background:#fdf3dc">높은 줄</td><td style="text-align:right;padding:22px 18px;background:#fdf3dc">1</td><td style="text-align:right;padding:22px 18px;background:#fdf3dc">2</td><td style="text-align:center;padding:22px 18px;background:#fdf3dc">3<br>두 줄</td></tr>
+</tbody></table>
+<aside class="notes">표 장의 발표자 노트입니다.
+둘째 줄도 있습니다.</aside>
+</section>
+</main>
+<script>
+document.documentElement.classList.add("is-deck");
+const scenes=[...document.querySelectorAll(".scene")];
+const go=()=>{const n=Math.min(scenes.length,Math.max(1,parseInt(location.hash.slice(1))||1));scenes.forEach((s,i)=>s.classList.toggle("is-active",i===n-1))};
+addEventListener("hashchange",go);go();
+</script>
+</body>
+</html>

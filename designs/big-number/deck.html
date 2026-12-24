@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="ko" data-editable-document="v1">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>하루 312kg · 슬라이드 덱 (가상 자료)</title>
+<style>
+:root{--ink:#16181d;--paper:#ffffff;--accent:#e5322d;
+  --sans:-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%}
+h1,h2,h3,blockquote{text-wrap:balance}p,li,dd,td{text-wrap:pretty}
+body{background:#1b1c1f;color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;word-break:keep-all;overflow-wrap:break-word}
+/* 스크립트가 없으면 장을 위아래로 쌓는다 */
+.deck{display:grid;gap:24px;justify-content:center;padding:24px 0}
+.scene{position:relative;width:1280px;height:720px;overflow:hidden;background:var(--paper)}
+.hud,.notes{display:none}
+/* 발표 모드 */
+.is-deck,.is-deck body{height:100%;overflow:hidden}
+.is-deck .deck{display:block;position:absolute;left:50%;top:50%;width:1280px;height:720px;margin:-360px 0 0 -640px;padding:0;transform-origin:center}
+.is-deck .scene{position:absolute;inset:0;visibility:hidden}
+.is-deck .scene.is-active{visibility:visible}
+.is-deck .scene.is-active{animation:slide-in .28s ease-out both}
+@keyframes slide-in{from{opacity:0}}
+.is-deck .hud{display:block;position:absolute;right:18px;bottom:14px;z-index:20;padding:6px 11px;border-radius:99px;background:rgba(0,0,0,.66);color:#fff;font:600 15px/1 var(--sans);font-variant-numeric:tabular-nums;pointer-events:none;opacity:0}
+.is-deck .hud.show{animation:hud 2.2s ease both}
+@keyframes hud{0%,70%{opacity:1}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:0s!important;animation-delay:0s!important;transition-duration:0s!important}}
+@media print{@page{size:1280px 720px;margin:0}body{background:none}.is-deck,.is-deck body{height:auto;overflow:visible}
+  .deck,.is-deck .deck{display:block;position:static;margin:0;padding:0;height:auto;transform:none!important}
+  .scene,.is-deck .scene{position:relative;visibility:visible;break-after:page;print-color-adjust:exact;-webkit-print-color-adjust:exact}.hud,.is-deck .hud{display:none}}
+
+.scene{background:#fff;color:#2b1a14;font-family:"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+.scene svg{display:block;position:absolute;overflow:visible}.scene svg text{font-size:22px;font-weight:600;fill:#2b1a14}
+.f,.scene svg .f{font-family:Futura,"Avenir Next Condensed","Apple SD Gothic Neo",sans-serif;font-stretch:condensed;font-weight:800;letter-spacing:-.02em;line-height:.78}
+.g{position:absolute;color:#ee4423;white-space:nowrap}
+.a{position:absolute}
+.hd{position:absolute;left:64px;top:48px;width:1152px;font-size:50px;line-height:1.16;font-weight:800;letter-spacing:-.05em}
+.p{position:absolute;font-size:25px;line-height:1.5;font-weight:500;letter-spacing:-.02em}.p b{font-weight:800}
+.k{font-size:20px;font-weight:600;line-height:1.4;color:#6b5a52}
+.c1 h1 span{position:absolute;display:block}
+.c2 li{position:absolute;list-style:none}.c2 li b{display:block;font-size:28px;line-height:1.2;font-weight:800;letter-spacing:-.04em}.c2 li span{display:block;font-size:20px;line-height:1.4;color:#6b5a52;font-weight:600;white-space:nowrap}
+.c3 svg text.hi{font-size:34px;font-weight:800;fill:#bf2f12}
+.rc{position:absolute;left:792px;top:-8px;width:420px;height:612px;transform:rotate(2.2deg);transform-origin:50% 0}
+.rc td{white-space:nowrap}.rc table{position:absolute;left:30px;top:76px;width:360px;border-collapse:collapse;font-size:22px;font-weight:600}.rc td{padding:9px 0;vertical-align:baseline;letter-spacing:-.03em}.rc td+td{text-align:right;font-family:Menlo,monospace;font-size:20px;letter-spacing:-.04em}.rc .ln td{border-top:3px dashed #a69f96;padding-top:18px}.rc .sp td{padding-bottom:20px}.rc .tot td{font-size:28px;font-weight:800;color:#bf2f12}.rc .tot td+td{font-size:26px}
+.c5 dl{position:absolute;left:64px;top:578px;width:1152px;display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:32px}.c5 dt{font-size:20px;font-weight:600;color:#6b5a52}.c5 dd{font-size:27px;font-weight:800;letter-spacing:-.04em;margin-top:4px}
+.c7 table{position:absolute;left:672px;top:196px;width:544px;border-collapse:collapse}.c7 td,.c7 th{text-align:left;padding:32px 0 38px;border-top:3px solid #2b1a14;font-size:29px;line-height:1.34;font-weight:700;letter-spacing:-.04em;vertical-align:top}.c7 th{width:150px;font-size:24px;line-height:1.62;color:#bf2f12;font-weight:800}
+/* data-diagram으로 그리는 인포그래픽의 색과 모양. 쓰는 법: guide/diagrams.md */
+.deck{--fig-main:#6f625d;--fig-point:#ee4423;--fig-look:soft;--fig-corner:0;--fig-line:2}
+</style>
+</head>
+<body>
+<main class="deck" aria-roledescription="발표" data-edit-id="deck" data-edit-kind="page">
+  <section class="scene c1" aria-label="1장 · 하루 312kg" data-edit-id="s1" data-edit-kind="section">
+<p class="a k" style="right:64px;top:56px;text-align:right" data-edit-id="s1-k" data-edit-kind="text">급식 남은 음식 줄이기 교직원 회의<br>2026년 11월 · 가상 자료</p>
+<h1 data-edit-id="s1-t" data-edit-kind="heading"><span style="left:64px;top:44px;font-size:76px;line-height:1;font-weight:800;letter-spacing:-.05em">하루</span><span class="f g" style="left:52px;top:149px;font-size:540px">312</span><span class="f g" style="left:958px;top:352px;font-size:212px">kg</span></h1>
+<svg style="left:40px;top:565px" width="1200" height="54" aria-hidden="true"><path d="M26 14H1174L1136 50Q1132 54 1124 54H76Q68 54 64 50Z" fill="#cbc5bd"/><rect width="1200" height="16" rx="8" fill="#a69f96"/></svg>
+<p class="p" style="left:64px;top:644px;font-size:30px;font-weight:700" data-edit-id="s1-b" data-edit-kind="text">1,560명이 저마다 밥 한 공기, 200g씩 남긴 셈이다</p></section>
+
+<section class="scene c2" aria-label="2장 · 어디서 나오나" data-edit-id="s2" data-edit-kind="section">
+<h2 class="hd" data-edit-id="s2-t" data-edit-kind="heading">네 곳에서 나오고, 절반 넘게 식판에서 나온다</h2>
+<p class="a k" style="left:64px;top:120px" data-edit-id="s2-k" data-edit-kind="text">숫자 높이가 곧 무게다. 네 곳을 더하면 312kg</p>
+<ul data-edit-id="s2-l" data-edit-kind="list"><li style="left:64px;top:476px"><b>손질하다 버림</b><span>껍질과 자투리</span></li><li style="left:262px;top:476px"><b>솥에 남음</b><span>다 퍼내지 못한 국</span></li><li style="left:462px;top:476px"><b>배식대에 남음</b><span>나눠 주고 남은 반찬</span></li><li style="left:690px;top:476px"><b>식판에 남음</b><span>받아 놓고 안 먹은 음식</span></li></ul>
+<p class="f g" style="left:63px;top:418.76190476190476px;font-size:47.7px" data-edit-id="s2-n1" data-edit-kind="text">23</p><p class="f g" style="left:261px;top:375.04761904761904px;font-size:103.8px" data-edit-id="s2-n2" data-edit-kind="text">50</p><p class="f g" style="left:461px;top:341.04761904761904px;font-size:147.4px" data-edit-id="s2-n3" data-edit-kind="text">71</p><p class="f g" style="left:654px;top:184px;font-size:348.7px" data-edit-id="s2-n4" data-edit-kind="text">168</p>
+<svg style="left:0;top:0" width="1280" height="720" role="img" aria-label="도마, 국솥, 배식통, 식판 그림. 토마토색이 남은 음식" data-edit-id="s2-g" data-edit-kind="figure"><g transform="translate(78 566)"><rect x="0" y="34" width="112" height="70" rx="10" fill="#cbc5bd"/><circle cx="97" cy="48" r="6" fill="#fff"/><path d="M22 72c10-18 26-18 34-4M44 90c12-14 26-12 32 0" stroke="#ee4423" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M20 20h54q16 0 22-14H20Z" fill="#a69f96"/><rect x="-14" y="6" width="36" height="11" rx="5" fill="#2b1a14"/></g><g transform="translate(272 566)"><path d="M10 40H124V88Q124 106 106 106H28Q10 106 10 88Z" fill="#cbc5bd"/><path d="M10 76H124V88Q124 106 106 106H28Q10 106 10 88Z" fill="#ee4423"/><rect x="0" y="30" width="134" height="12" rx="6" fill="#a69f96"/><path d="M-10 54h20M124 54h20" stroke="#a69f96" stroke-width="9" stroke-linecap="round"/></g><g transform="translate(462 566)"><path d="M8 52H172L160 106H20Z" fill="#cbc5bd"/><rect y="42" width="180" height="12" rx="6" fill="#a69f96"/><path d="M22 42C34 20 56 14 74 24C88 8 118 10 126 24C142 18 156 28 160 42Z" fill="#ee4423"/><path d="M120 30L164-16" stroke="#2b1a14" stroke-width="8" stroke-linecap="round"/></g><g transform="translate(690 566)"><rect width="300" height="112" rx="16" fill="#cbc5bd"/><g fill="#e7e3de"><rect x="14" y="12" width="80" height="34" rx="8"/><rect x="104" y="12" width="92" height="34" rx="8"/><rect x="206" y="12" width="80" height="34" rx="8"/><rect x="14" y="56" width="142" height="44" rx="12"/><rect x="166" y="56" width="120" height="44" rx="22"/></g><g fill="#ee4423"><ellipse cx="52" cy="30" rx="26" ry="11"/><path d="M112 40q8-22 30-20t40-2q8 14 0 22Z"/><ellipse cx="246" cy="30" rx="18" ry="9"/><path d="M24 92Q28 64 64 68Q100 58 134 72Q150 84 142 92Z"/><rect x="172" y="66" width="108" height="30" rx="15"/></g></g></svg>
+<p class="p" style="left:1018px;top:566px;font-size:30px;line-height:1.3;font-weight:800;letter-spacing:-.04em;color:#bf2f12" data-edit-id="s2-p" data-edit-kind="text">312kg 가운데<br>54%</p></section>
+
+<section class="scene c3" aria-label="3장 · 수요일 57%" data-edit-id="s3" data-edit-kind="section">
+<h2 class="hd" data-edit-id="s3-t" data-edit-kind="heading">수요일에는 다른 날보다 이만큼 더 남는다</h2>
+<p class="f g" style="left:54px;top:184px;font-size:396px" data-edit-id="s3-n" data-edit-kind="text">57%</p>
+<p class="p" style="left:64px;top:546px;width:700px;font-size:27px" data-edit-id="s3-b" data-edit-kind="text"><b>수요일은 특식 날이다.</b> 튀김과 면은 비고, 국과 나물은 그대로 돌아온다. 그런데 담는 양은 다른 날과 똑같다.</p>
+<figure class="chart" style="position:absolute;margin:0;left:860px;top:151.8px;width:360px;height:458.3px;font-size:22px;color:#2b1a14" aria-label="요일별 남은 음식 막대. 월 262, 화 281, 수 440, 목 274, 금 303kg" data-edit-id="s3-chart" data-edit-kind="chart" data-chart='{"type":"column","categories":["월","화","수","목","금"],"series":[{"name":"남은 음식(kg)","values":[262,281,440,274,303],"color":"#cbc5bd","colors":[null,null,"#ee4423",null,null]}],"labels":[0,1,3,4],"legend":"none","gap":29,"format":"#,##0","axis":{"max":500,"hide":true}}'><svg viewBox="0 0 360 458" width="360" height="458" aria-hidden="true" data-chart-key="6r1sv1" style="display:block;font-family:inherit;font-size:22px;fill:currentColor;stroke:none;overflow:visible"><rect x="8.09" y="215.99" width="55.81" height="207.91" style="fill:#cbc5bd"/><text x="36" y="206.46" text-anchor="middle" style="font:inherit;font-weight:700;letter-spacing:0;fill:inherit">262</text><rect x="80.09" y="200.92" width="55.81" height="222.98" style="fill:#cbc5bd"/><text x="108" y="191.39" text-anchor="middle" style="font:inherit;font-weight:700;letter-spacing:0;fill:inherit">281</text><rect x="152.09" y="74.74" width="55.81" height="349.16" style="fill:#ee4423"/><rect x="224.09" y="206.47" width="55.81" height="217.43" style="fill:#cbc5bd"/><text x="252" y="196.94" text-anchor="middle" style="font:inherit;font-weight:700;letter-spacing:0;fill:inherit">274</text><rect x="296.09" y="183.46" width="55.81" height="240.44" style="fill:#cbc5bd"/><text x="324" y="173.93" text-anchor="middle" style="font:inherit;font-weight:700;letter-spacing:0;fill:inherit">303</text><line style="stroke:currentColor" x1="0" y1="423.9" x2="360" y2="423.9" stroke-opacity=".7"/><text x="36" y="458" text-anchor="middle" style="font:inherit;letter-spacing:0;fill:inherit">월</text><text x="108" y="458" text-anchor="middle" style="font:inherit;letter-spacing:0;fill:inherit">화</text><text x="180" y="458" text-anchor="middle" style="font:inherit;letter-spacing:0;fill:inherit">수</text><text x="252" y="458" text-anchor="middle" style="font:inherit;letter-spacing:0;fill:inherit">목</text><text x="324" y="458" text-anchor="middle" style="font:inherit;letter-spacing:0;fill:inherit">금</text></svg></figure><svg style="left:868px;top:156px" width="344" height="460" role="img" aria-label="수요일 440kg" data-edit-id="s3-g" data-edit-kind="figure"><text x="172" y="56" text-anchor="middle" class="hi">440</text><path d="M0 420H344" stroke="#2b1a14" stroke-width="3"/></svg>
+<p class="a k" style="left:868px;top:626px;width:348px" data-edit-id="s3-k" data-edit-kind="text">요일별 하루 평균(kg), 9월.<br>수요일 말고 네 날의 평균은 280kg</p></section>
+
+<section class="scene c4" aria-label="4장 · 1년이면 얼마" data-edit-id="s4" data-edit-kind="section">
+<h2 class="hd" style="width:660px" data-edit-id="s4-t" data-edit-kind="heading">1년이면 새 차 여덟 대 값이 버려진다</h2>
+<p class="f g" style="left:52px;top:204px;font-size:450px" data-edit-id="s4-n" data-edit-kind="text">2<span style="font-family:'Apple SD Gothic Neo';font-size:310px;font-weight:800;margin-left:4px;letter-spacing:-.06em">억</span><span style="font-family:'Apple SD Gothic Neo';font-size:104px;font-weight:800;margin-left:20px">원</span></p>
+<p class="p" style="left:64px;top:600px;width:640px;font-size:27px" data-edit-id="s4-b" data-edit-kind="text"><b>한 사람 앞에 12만 8천 원.</b><br>급식비를 올리지 않고도 쓸 수 있던 돈이다.</p>
+<div class="rc"><svg style="left:0;top:0" width="420" height="612" aria-hidden="true"><path d="M0 0H420V594L420 610L400 594L380 610L360 594L340 610L320 594L300 610L280 594L260 610L240 594L220 610L200 594L180 610L160 594L140 610L120 594L100 610L80 594L60 610L40 594L20 610L0 594Z" fill="#f6f3ef"/><path d="M0 0H420V594L420 610L400 594L380 610L360 594L340 610L320 594L300 610L280 594L260 610L240 594L220 610L200 594L180 610L160 594L140 610L120 594L100 610L80 594L60 610L40 594L20 610L0 594Z" fill="none" stroke="#cbc5bd" stroke-width="2"/></svg>
+<table data-edit-id="s4-tb" data-edit-kind="table"><tr><td>하루 남은 양</td><td>312kg</td></tr><tr class="sp"><td>급식일</td><td>× 190일</td></tr><tr class="ln sp"><td>한 해 남은 양</td><td>59,280kg</td></tr><tr class="ln"><td colspan="2">재료값, kg당 3,200원</td></tr><tr><td></td><td>189,696,000원</td></tr><tr><td colspan="2">처리비, kg당 180원</td></tr><tr class="sp"><td></td><td>10,670,400원</td></tr><tr class="ln tot"><td>합계</td><td>200,366,400원</td></tr></table></div></section>
+
+<section class="scene c5" aria-label="5장 · 바꿔 본 한 가지" data-edit-id="s5" data-edit-kind="section">
+<h2 class="hd" data-edit-id="s5-t" data-edit-kind="heading">바꾼 것은 국자 하나다</h2>
+<p class="f g" style="left:30px;top:206px;font-size:372px" data-edit-id="s5-n" data-edit-kind="text">150<span style="font-size:104px;margin-left:6px">mL</span></p>
+<svg style="left:0;top:0" width="1280" height="560" role="img" aria-label="전에 쓰던 200mL 국자와 새 150mL 국자. 담기는 양에 맞춰 그렸다" data-edit-id="s5-g" data-edit-kind="figure"><path d="M960 128H1280" stroke="#2b1a14" stroke-width="12"/><g transform="translate(0 108)"><path d="M1008 262V34a17 17 0 0 1 34 0" fill="none" stroke="#cbc5bd" stroke-width="16" stroke-linecap="round"/><path d="M808 256H1016A104 104 0 0 1 808 256Z" fill="#cbc5bd"/><text x="912" y="320.48" text-anchor="middle" class="f" style="font-size:77px;fill:#2b1a14">200</text></g><g transform="translate(0 108)"><path d="M1220.4902708272712 262V34a17 17 0 0 1 34 0" fill="none" stroke="#ee4423" stroke-width="16" stroke-linecap="round"/><path d="M1039.5097291727288 256H1228.4902708272712A94.49027082727126 94.49027082727126 0 0 1 1039.5097291727288 256Z" fill="#ee4423"/><text x="1134" y="314.5839679129082" text-anchor="middle" class="f" style="font-size:70px;fill:#fff">150</text></g></svg>
+<dl data-edit-id="s5-l" data-edit-kind="list"><div><dt>쓴 곳과 기간</dt><dd>국과 나물, 급식 열 번</dd></div><div><dt>든 돈</dt><dd>14,000원짜리 여섯 개, 84,000원</dd></div><div><dt>함께 한 말</dt><dd>모자라면 더 줄게요</dd></div></dl></section>
+
+<section class="scene c6" aria-label="6장 · 2주 뒤 숫자" data-edit-id="s6" data-edit-kind="section">
+<h2 class="hd" data-edit-id="s6-t" data-edit-kind="heading">2주 만에 하루 94kg이 줄었다</h2>
+<figure class="chart" style="position:absolute;margin:0;left:60.2px;top:119.8px;width:523.6px;height:490.3px;font-size:22px;color:#2b1a14" aria-label="급식 열 번의 남은 음식 막대. 첫 주 평균 270kg, 둘째 주 평균 218kg. 바꾸기 전 평균 312kg은 점선" data-edit-id="s6-chart" data-edit-kind="chart" data-chart='{"type":"column","categories":["월","화","수","목","금","","월","화","수","목","금"],"series":[{"name":"남은 음식(kg)","values":[268,262,331,241,248,null,206,214,268,197,205],"color":"#ee4423","colors":["#f9bdac","#f9bdac","#f9bdac","#f9bdac","#f9bdac"],"labels":[2,9]},{"name":"바꾸기 전 평균","values":[312,312,312,312,312,312,312,312,312,312,312],"color":"#2b1a14","line":true,"dash":true,"width":3,"labels":[8],"format":"\"바꾸기 전 평균 \"0"}],"legend":"none","gap":26,"format":"#,##0","axis":{"hide":true}}'><svg viewBox="0 0 524 490" width="524" height="490" aria-hidden="true" data-chart-key="18nykdu" style="display:block;font-family:inherit;font-size:22px;fill:currentColor;stroke:none;overflow:visible"><rect x="4.91" y="127.58" width="37.81" height="328.32" style="fill:#f9bdac"/><rect x="52.55" y="134.94" width="37.81" height="320.96" style="fill:#f9bdac"/><rect x="100.19" y="50.41" width="37.81" height="405.49" style="fill:#f9bdac"/><text x="119.09" y="40.88" text-anchor="middle" style="font:inherit;font-weight:700;letter-spacing:0;fill:inherit">331</text><rect x="147.82" y="160.66" width="37.81" height="295.24" style="fill:#f9bdac"/><rect x="195.46" y="152.09" width="37.81" height="303.81" style="fill:#f9bdac"/><rect x="290.73" y="203.54" width="37.81" height="252.36" style="fill:#ee4423"/><rect x="338.37" y="193.74" width="37.81" height="262.16" style="fill:#ee4423"/><rect x="386.01" y="127.58" width="37.81" height="328.32" style="fill:#ee4423"/><rect x="433.64" y="214.56" width="37.81" height="241.34" style="fill:#ee4423"/><text x="452.55" y="205.03" text-anchor="middle" style="font:inherit;font-weight:700;letter-spacing:0;fill:inherit">197</text><rect x="481.28" y="204.76" width="37.81" height="251.14" style="fill:#ee4423"/><path d="M23.82 73.68L71.45 73.68L119.09 73.68L166.73 73.68L214.36 73.68L262 73.68L309.64 73.68L357.27 73.68L404.91 73.68L452.55 73.68L500.18 73.68" fill="none" stroke-width="3" stroke-linejoin="round" stroke-linecap="butt" stroke-dasharray="12 9" style="stroke:#2b1a14"/><text x="404.91" y="64.15" text-anchor="middle" style="font:inherit;font-weight:700;letter-spacing:0;fill:#2b1a14">바꾸기 전 평균 312</text><line style="stroke:currentColor" x1="0" y1="455.9" x2="524" y2="455.9" stroke-opacity=".7"/><text x="23.82" y="490" text-anchor="middle" style="font:inherit;letter-spacing:0;fill:inherit">월</text><text x="71.45" y="490" text-anchor="middle" style="font:inherit;letter-spacing:0;fill:inherit">화</text><text x="119.09" y="490" text-anchor="middle" style="font:inherit;letter-spacing:0;fill:inherit">수</text><text x="166.73" y="490" text-anchor="middle" style="font:inherit;letter-spacing:0;fill:inherit">목</text><text x="214.36" y="490" text-anchor="middle" style="font:inherit;letter-spacing:0;fill:inherit">금</text><text x="262" y="490" text-anchor="middle" style="font:inherit;letter-spacing:0;fill:inherit"></text><text x="309.64" y="490" text-anchor="middle" style="font:inherit;letter-spacing:0;fill:inherit">월</text><text x="357.27" y="490" text-anchor="middle" style="font:inherit;letter-spacing:0;fill:inherit">화</text><text x="404.91" y="490" text-anchor="middle" style="font:inherit;letter-spacing:0;fill:inherit">수</text><text x="452.55" y="490" text-anchor="middle" style="font:inherit;letter-spacing:0;fill:inherit">목</text><text x="500.18" y="490" text-anchor="middle" style="font:inherit;letter-spacing:0;fill:inherit">금</text></svg></figure><svg style="left:64px;top:176px" width="520" height="440" role="img" aria-label="첫 주 평균 270kg, 둘째 주 평균 218kg" data-edit-id="s6-g" data-edit-kind="figure"><path d="M0 400H516" stroke="#2b1a14" stroke-width="3"/><text x="115" y="466" text-anchor="middle" style="font-weight:800">첫 주 평균 270</text><text x="401" y="466" text-anchor="middle" style="font-weight:800;fill:#bf2f12">둘째 주 평균 218</text></svg>
+<p class="f g" style="right:56px;top:220px;font-size:360px" data-edit-id="s6-n" data-edit-kind="text">218</p>
+<svg style="left:640px;top:496px" width="592" height="54" aria-hidden="true"><path d="M26 14H566L528 50Q524 54 516 54H76Q68 54 64 50Z" fill="#cbc5bd"/><rect width="592" height="16" rx="8" fill="#a69f96"/></svg>
+<p class="p" style="left:668px;top:572px;width:548px;font-size:27px" data-edit-id="s6-b" data-edit-kind="text"><b>312kg에서 30% 줄었다.</b> 더 달라고 다시 온 학생은 하루 40명쯤, 줄은 길어지지 않았다.</p></section>
+
+<section class="scene c7" aria-label="7장 · 이번 학기 목표" data-edit-id="s7" data-edit-kind="section">
+<h2 class="hd" data-edit-id="s7-t" data-edit-kind="heading">12월 마지막 주에는 처음의 절반까지 줄인다</h2>
+<p class="f g" style="left:52px;top:230px;font-size:270px" data-edit-id="s7-n" data-edit-kind="text">156<span style="font-size:96px;margin-left:4px;position:relative;top:-.24em">kg</span></p>
+<svg style="left:40px;top:437px" width="560" height="54" aria-hidden="true"><path d="M26 14H534L496 50Q492 54 484 54H76Q68 54 64 50Z" fill="#cbc5bd"/><rect width="560" height="16" rx="8" fill="#a69f96"/></svg>
+<p class="p" style="left:64px;top:520px;width:500px;font-size:27px" data-edit-id="s7-b" data-edit-kind="text"><b>지금 218kg에서 62kg만 더 줄이면 된다.</b><br>매주 금요일, 교무실 게시판에<br>그 주 평균을 적는다.</p>
+<table data-edit-id="s7-l" data-edit-kind="table"><tr><th>급식실</th><td>국과 나물은 150mL 국자를 계속 쓴다</td></tr><tr><th>영양 선생님</th><td>수요일에는 국을 100명분 덜 끓인다</td></tr><tr><th>담임 선생님</th><td>첫 배식은 조금만, 모자라면 다시 받게 알려 준다</td></tr></table>
+<p class="a k" style="left:64px;bottom:34px" data-edit-id="s7-f" data-edit-kind="text">견본 · 가상 자료</p></section>
+  <div class="hud" aria-hidden="true"></div>
+</main>
+<script>
+/* 넘기기: 방향키·스페이스·클릭(왼쪽 1/3은 뒤로)·주소 끝 #번호. 인쇄하면 한 장에 한 쪽씩 나온다. */
+(function () {
+  var root = document.documentElement, deck = document.querySelector(".deck"), hud = document.querySelector(".hud");
+  var scenes = [].slice.call(document.querySelectorAll(".scene")), cur = -1;
+  if (!deck || !scenes.length) return;
+  root.classList.add("is-deck");
+  function fit() { deck.style.transform = "scale(" + Math.min(innerWidth / 1280, innerHeight / 720) + ")"; }
+  function step(d) { var n = cur + d; while (scenes[n] && scenes[n].hasAttribute("data-hidden")) n += d; if (scenes[n]) go(n); }
+  function go(n, quiet) {
+    n = Math.max(0, Math.min(scenes.length - 1, n));
+    if (n === cur) return;
+    if (scenes[cur]) scenes[cur].classList.remove("is-active");
+    scenes[n].classList.add("is-active");
+    cur = n;
+    root.setAttribute("data-slide", n + 1);
+    if (hud) { hud.textContent = n + 1 + " / " + scenes.length; hud.classList.remove("show"); void hud.offsetWidth; hud.classList.add("show"); }
+    if (!quiet) history.replaceState(null, "", "#" + (n + 1));
+  }
+  function fromHash() { var h = parseInt(location.hash.slice(1), 10); go(h > 0 ? h - 1 : 0, true); }
+  addEventListener("keydown", function (e) {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (["ArrowRight", "ArrowDown", "PageDown", " ", "Enter"].indexOf(e.key) > -1) { e.preventDefault(); step(1); }
+    else if (["ArrowLeft", "ArrowUp", "PageUp", "Backspace"].indexOf(e.key) > -1) { e.preventDefault(); step(-1); }
+    else if (e.key === "Home") go(0);
+    else if (e.key === "End") go(scenes.length - 1);
+  });
+  deck.addEventListener("click", function (e) {
+    var r = deck.getBoundingClientRect();
+    step(e.clientX < r.left + r.width / 3 ? -1 : 1);
+  });
+  addEventListener("hashchange", fromHash);
+  addEventListener("resize", fit);
+  fit(); fromHash();
+})();
+</script>
+</body>
+</html>

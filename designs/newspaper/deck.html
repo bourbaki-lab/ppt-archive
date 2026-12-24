@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="ko" data-editable-document="v1">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>물길시 100년 이야기 · 신문 회전 헤드라인 발표 견본</title>
+<style>
+:root{--bg:#0b0907;--stage:#1a140e;--paper:#e9e1cc;--paper2:#ddd3ba;--ink:#271f16;--muted:#5d4f3d;--red:#b3261c;--sepia:#4a3a29;--accent:#c9442f;
+  --serif:"AppleMyungjo","Nanum Myeongjo","Noto Serif KR","Batang",serif;
+  --sans:-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;--mono:Menlo,"SF Mono",monospace;--leave-ms:650}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%}
+body{background:var(--bg);font-family:var(--serif);color:var(--ink);-webkit-font-smoothing:antialiased;word-break:keep-all}
+/* 기본(스크립트 없음): 장면을 위아래로 쌓고, 모든 장면의 최종 상태를 보여 준다 */
+.deck{display:grid;gap:24px;justify-content:center;padding:24px 0}
+.scene{position:relative;width:1280px;height:720px;overflow:hidden;background:radial-gradient(ellipse 760px 470px at 50% 48%,#4a3a28 0,#2a2016 55%,#0e0b08 100%)}
+.hud,.notes{display:none}
+/* 발표 모드(스크립트가 html에 .is-deck을 붙인다) */
+.is-deck,.is-deck body{height:100%;overflow:hidden}
+.is-deck .deck{display:block;position:absolute;left:50%;top:50%;width:1280px;height:720px;margin:-360px 0 0 -640px;padding:0;transform-origin:center}
+.is-deck .scene{position:absolute;inset:0;visibility:hidden}
+.is-deck .scene.is-active,.is-deck .scene.is-leaving{visibility:visible}
+.is-deck .scene.is-active{z-index:1}
+.is-deck .scene.is-leaving{z-index:2;background:transparent}
+.is-deck .scene.is-leaving .film{visibility:hidden}
+.is-deck .hud{display:flex;position:absolute;left:0;right:0;bottom:0;height:34px;align-items:center;gap:16px;padding:0 28px;font:600 12px/1 var(--mono);color:#8a7558;z-index:10;pointer-events:none}
+.hud .bar{flex:1;height:3px;background:rgba(255,255,255,.1)}
+.hud .bar i{display:block;height:100%;background:var(--accent);transform-origin:left;transform:scaleX(0);transition:transform .5s ease}
+/* 영사막 장식(긁힌 선·먼지·가장자리) */
+.film{position:absolute;inset:0;pointer-events:none}
+.film i{position:absolute;top:0;bottom:0;width:1px;background:rgba(236,214,170,.16)}
+.film b{position:absolute;inset:0;border-radius:38px;box-shadow:inset 0 0 0 14px #0b0907,inset 0 0 90px 30px rgba(0,0,0,.7)}
+/* 신문 한 면 */
+.paper{position:absolute;left:120px;top:56px;width:1040px;height:590px;rotate:var(--tilt,0deg);color:var(--ink);
+  background:linear-gradient(to bottom,rgba(0,0,0,0) 49.6%,rgba(80,60,30,.18) 50%,rgba(255,255,255,.25) 50.4%,rgba(0,0,0,0) 51%),
+  radial-gradient(ellipse at 50% 40%,var(--paper) 0,var(--paper) 55%,var(--paper2) 100%);box-shadow:0 26px 60px rgba(0,0,0,.6),0 0 0 1px rgba(60,40,20,.25)}
+.mast{position:absolute;left:40px;right:40px;top:24px;height:72px;display:flex;align-items:center;justify-content:space-between;border-bottom:5px double var(--ink)}
+.mast .name{font:400 48px/1 var(--serif);-webkit-text-stroke:1.6px var(--ink);letter-spacing:.18em}
+.mast small{font:600 15px/1.4 var(--mono);color:var(--muted);width:240px}
+.mast small:last-child{text-align:right}
+.band{position:absolute;left:40px;right:40px;top:110px;height:44px;background:var(--red);color:#fff4e6;display:flex;align-items:center;gap:18px;padding:0 18px;font:400 24px/1 var(--serif);transform-origin:left center}
+.band b{font:400 28px/1 var(--serif);-webkit-text-stroke:1.2px #fff4e6;letter-spacing:.3em}
+.hl{position:absolute;left:40px;right:190px;top:180px;font:400 60px/1.12 var(--serif);-webkit-text-stroke:2.2px var(--ink);letter-spacing:-.01em;transform-origin:30% 60%}
+.cols{position:absolute;left:40px;right:40px;top:300px;bottom:34px;display:grid;grid-template-columns:420px 1fr;gap:36px;border-top:1.5px solid var(--ink);padding-top:22px}
+.pic{width:420px;height:224px;border:1.5px solid var(--ink);background:#e3d9c1}
+.sub{font:400 28px/1.35 var(--serif);-webkit-text-stroke:.7px var(--ink);margin-bottom:12px}
+.body{font:400 23px/1.6 var(--serif);color:#3a2f22}
+.seal{position:absolute;right:46px;top:164px;width:118px;height:118px;border-radius:50%;border:4px solid var(--red);color:var(--red);display:grid;place-items:center;text-align:center;font:400 30px/1 var(--serif);-webkit-text-stroke:1px var(--red);transform:rotate(-14deg);background:rgba(233,225,204,.55);box-shadow:inset 0 0 0 4px rgba(233,225,204,.9),inset 0 0 0 6px var(--red)}
+.seal small{display:block;font:600 15px/1.5 var(--mono);-webkit-text-stroke:0;letter-spacing:.1em}
+.foot{position:absolute;left:0;right:0;bottom:44px;text-align:center;font:500 16px/1 var(--sans);color:#d9c9a8;letter-spacing:.04em}
+/* 움직임: 신문이 빙글빙글 돌며 날아와 멈추고(rotate + scale), 헤드라인·호외 띠·도장이 찍힌다 */
+.is-deck .scene.is-active .paper{animation:spinR 1.5s .15s cubic-bezier(.12,.6,.3,1) both,spinS 1.5s .15s cubic-bezier(.6,.02,.55,1) both}
+.is-deck .scene.is-active .band{animation:slap .35s 1.5s cubic-bezier(.2,.9,.3,1) both}
+.is-deck .scene.is-active .hl{animation:stamp .45s 1.65s cubic-bezier(.25,1.7,.5,1) both}
+.is-deck .scene.is-active .seal{animation:seal .4s 2.05s cubic-bezier(.3,1.6,.5,1) both}
+.is-deck .scene.is-leaving .paper{animation:outR .6s cubic-bezier(.5,0,.9,.5) both,outS .6s cubic-bezier(.2,.6,.4,1) both}
+.is-deck .scene.is-active .film i{animation:drift 9s linear infinite}
+.is-deck .scene.is-active .film{animation:breathe 6s ease-in-out infinite alternate}
+@keyframes spinR{from{rotate:calc(var(--tilt,0deg) - 1440deg)}85%{rotate:calc(var(--tilt,0deg) + 4deg)}to{rotate:var(--tilt,0deg)}}
+@keyframes spinS{from{scale:.02;opacity:0}8%{opacity:1}82%{scale:1.05}to{scale:1}}
+@keyframes outR{to{rotate:calc(var(--tilt,0deg) + 900deg)}}
+@keyframes outS{to{scale:.02;opacity:0}}
+@keyframes slap{from{transform:scaleX(0)}}
+@keyframes stamp{from{transform:scale(1.9);opacity:0}55%{opacity:1}}
+@keyframes seal{from{transform:rotate(-14deg) scale(3);opacity:0}60%{opacity:1}}
+@keyframes drift{from{transform:translateX(0)}to{transform:translateX(70px)}}
+@keyframes breathe{from{opacity:1}to{opacity:.82}}
+.is-paused *,.is-paused *::before,.is-paused *::after{animation-play-state:paused!important}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:0s!important;animation-delay:0s!important;transition-duration:0s!important}
+  .is-deck .scene.is-active .film,.is-deck .scene.is-active .film i{animation:none}
+  .is-deck .scene.is-leaving{visibility:hidden}
+}
+/* data-diagram으로 그리는 인포그래픽의 색과 모양. 쓰는 법: guide/diagrams.md */
+.deck{--fig-main:#271f16;--fig-point:#b3261c;--fig-look:line;--fig-corner:0;--fig-line:1.5}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <pattern id="m1450-hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(40)"><path d="M0 0 V7" stroke="#4a3a29" stroke-width="1.3"/></pattern>
+    <pattern id="m1450-hatch2" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(-35)"><path d="M0 0 V5" stroke="#4a3a29" stroke-width="1"/></pattern>
+    <pattern id="m1450-dots" width="8" height="8" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="1.6" fill="#4a3a29"/></pattern>
+  </defs>
+</svg>
+<main class="deck" aria-roledescription="발표" data-edit-id="deck" data-edit-kind="page">
+
+  <section class="scene" aria-label="1장 · 표지" data-edit-id="s1" data-edit-kind="section">
+    <div class="film" aria-hidden="true"><i style="left:212px"></i><i style="left:868px"></i><b></b></div>
+    <article class="paper" style="--tilt:-2deg" data-edit-id="s1-paper" data-edit-kind="card">
+      <header class="mast"><small data-edit-id="s1-date" data-edit-kind="text">2026년 4월 1일<br>창간 100년 특별판</small><span class="name" data-edit-id="s1-name" data-edit-kind="heading">물길일보</span><small data-edit-id="s1-no" data-edit-kind="text">가상 도시 · 가상 신문<br>가상 자료</small></header>
+      <p class="band" data-edit-id="s1-band" data-edit-kind="text"><b>호외</b>물길시 100년, 1면으로 다시 읽기</p>
+      <h1 class="hl" data-edit-id="s1-hl" data-edit-kind="heading">신문 다섯 장, 한 세기</h1>
+      <div class="cols">
+        <svg class="pic" viewBox="0 0 420 224" role="img" aria-label="강이 두 갈래로 갈라지는 도시를 위에서 본 판화풍 지도" data-edit-id="s1-pic" data-edit-kind="image">
+          <rect width="420" height="224" fill="url(#m1450-dots)" opacity=".18"/>
+          <path d="M-10 150 Q120 120 200 130 Q260 136 300 90 Q330 50 430 40 M200 130 Q280 150 430 190" fill="none" stroke="#4a3a29" stroke-width="22" stroke-linecap="round" opacity=".85"/>
+          <path d="M-10 150 Q120 120 200 130 Q260 136 300 90 Q330 50 430 40 M200 130 Q280 150 430 190" fill="none" stroke="#e3d9c1" stroke-width="14" stroke-linecap="round"/>
+          <g fill="url(#m1450-hatch)" stroke="#4a3a29" stroke-width="1.5"><rect x="60" y="40" width="54" height="40"/><rect x="132" y="56" width="40" height="34"/><rect x="236" y="160" width="60" height="38"/><rect x="330" y="120" width="44" height="34"/><rect x="40" y="176" width="70" height="30"/></g>
+          <circle cx="200" cy="130" r="9" fill="#b3261c"/>
+        </svg>
+        <div><p class="sub" data-edit-id="s1-sub" data-edit-kind="text">나루터 마을에서 41만 도시로</p>
+          <p class="body" data-edit-id="s1-body" data-edit-kind="text">지어낸 도시 ‘물길시’의 100년을 그해 1면처럼 차례로 넘긴다. 도시와 숫자는 모두 가상이다.</p></div>
+      </div>
+      <div class="seal" data-edit-id="s1-seal" data-edit-kind="text"><span>100년<small>1926–2026</small></span></div>
+    </article>
+  </section>
+
+  <section class="scene" aria-label="2장 · 1926 시가 되다" data-edit-id="s2" data-edit-kind="section">
+    <div class="film" aria-hidden="true"><i style="left:340px"></i><i style="left:1010px"></i><b></b></div>
+    <article class="paper" style="--tilt:1.6deg" data-edit-id="s2-paper" data-edit-kind="card">
+      <header class="mast"><small data-edit-id="s2-date" data-edit-kind="text">1926년 4월 1일<br>목요일</small><span class="name">물길일보</span><small data-edit-id="s2-no" data-edit-kind="text">제1호<br>가상 신문</small></header>
+      <p class="band" data-edit-id="s2-band" data-edit-kind="text"><b>호외</b>세 마을 합쳐 시 출범</p>
+      <h2 class="hl" data-edit-id="s2-hl" data-edit-kind="heading">나루터 마을, 시가 되다</h2>
+      <div class="cols">
+        <svg class="pic" viewBox="0 0 420 224" role="img" aria-label="강을 건너는 나룻배와 사공을 그린 판화풍 그림" data-edit-id="s2-pic" data-edit-kind="image">
+          <rect y="120" width="420" height="104" fill="url(#m1450-hatch2)" opacity=".55"/>
+          <path d="M0 130 Q60 124 120 130 T240 130 T360 130 T480 130" fill="none" stroke="#4a3a29" stroke-width="2"/>
+          <path d="M120 150 H300 L280 176 H140 Z" fill="url(#m1450-hatch)" stroke="#4a3a29" stroke-width="2.5"/>
+          <path d="M150 150 V112 M270 150 V118" stroke="#4a3a29" stroke-width="3"/>
+          <circle cx="232" cy="98" r="11" fill="#e3d9c1" stroke="#4a3a29" stroke-width="2.5"/><path d="M232 110 V148 M232 122 L268 96" stroke="#4a3a29" stroke-width="3" stroke-linecap="round"/><path d="M268 96 L300 200" stroke="#4a3a29" stroke-width="2.5"/>
+          <path d="M210 92 Q232 74 254 92 Z" fill="#4a3a29"/>
+          <path d="M0 70 Q40 50 80 66 Q110 40 160 60 L160 120 H0 Z" fill="url(#m1450-dots)" opacity=".5"/>
+          <path d="M330 72 L360 50 L390 72 V118 H330 Z" fill="url(#m1450-hatch)" stroke="#4a3a29" stroke-width="2"/>
+        </svg>
+        <div><p class="sub" data-edit-id="s2-sub" data-edit-kind="text">첫해 인구 1만 2천 명</p>
+          <p class="body" data-edit-id="s2-body" data-edit-kind="text">두 강이 만나는 나루터 마을 세 곳이 하나로 합쳤다. 시청은 나루터 옆 창고를 빌려 문을 열었다.</p></div>
+      </div>
+      <div class="seal" data-edit-id="s2-seal" data-edit-kind="text"><span>1926<small>시 출범</small></span></div>
+    </article>
+  </section>
+
+  <section class="scene" aria-label="3장 · 1958 첫 다리" data-edit-id="s3" data-edit-kind="section">
+    <div class="film" aria-hidden="true"><i style="left:150px"></i><i style="left:720px"></i><b></b></div>
+    <article class="paper" style="--tilt:-1.4deg" data-edit-id="s3-paper" data-edit-kind="card">
+      <header class="mast"><small data-edit-id="s3-date" data-edit-kind="text">1958년 10월 3일<br>금요일</small><span class="name">물길일보</span><small data-edit-id="s3-no" data-edit-kind="text">제9,712호<br>가상 신문</small></header>
+      <p class="band" data-edit-id="s3-band" data-edit-kind="text"><b>호외</b>강 건너는 길이 바뀐다</p>
+      <h2 class="hl" data-edit-id="s3-hl" data-edit-kind="heading">첫 다리 열리다</h2>
+      <div class="cols">
+        <svg class="pic" viewBox="0 0 420 224" role="img" aria-label="강 위에 놓인 세 칸짜리 아치 다리를 그린 판화풍 그림" data-edit-id="s3-pic" data-edit-kind="image">
+          <rect y="150" width="420" height="74" fill="url(#m1450-hatch2)" opacity=".55"/>
+          <path d="M0 110 H420 V124 H0 Z" fill="#4a3a29"/>
+          <path d="M20 124 Q80 40 140 124 M140 124 Q210 30 280 124 M280 124 Q340 40 400 124" fill="none" stroke="#4a3a29" stroke-width="5"/>
+          <g stroke="#4a3a29" stroke-width="2"><path d="M50 124 V86 M80 124 V70 M110 124 V86 M175 124 V74 M210 124 V60 M245 124 V74 M310 124 V86 M340 124 V70 M370 124 V86"/></g>
+          <path d="M130 124 H150 V200 H130 Z M270 124 H290 V200 H270 Z" fill="url(#m1450-hatch)" stroke="#4a3a29" stroke-width="2"/>
+        </svg>
+        <div><p class="sub" data-edit-id="s3-sub" data-edit-kind="text">배로 40분, 걸어서 8분</p>
+          <p class="body" data-edit-id="s3-body" data-edit-kind="text">아치 세 칸짜리 다리가 두 강변을 이었다. 개통 첫날 시민 2만 명이 다리를 걸어서 건넜다.</p></div>
+      </div>
+      <div class="seal" data-edit-id="s3-seal" data-edit-kind="text"><span>1958<small>개통</small></span></div>
+    </article>
+  </section>
+
+  <section class="scene" aria-label="4장 · 1974 둑을 쌓다" data-edit-id="s4" data-edit-kind="section">
+    <div class="film" aria-hidden="true"><i style="left:420px"></i><i style="left:960px"></i><b></b></div>
+    <article class="paper" style="--tilt:2.2deg" data-edit-id="s4-paper" data-edit-kind="card">
+      <header class="mast"><small data-edit-id="s4-date" data-edit-kind="text">1974년 8월 21일<br>수요일</small><span class="name">물길일보</span><small data-edit-id="s4-no" data-edit-kind="text">제15,288호<br>가상 신문</small></header>
+      <p class="band" data-edit-id="s4-band" data-edit-kind="text"><b>호외</b>강변 마을 물에 잠겨</p>
+      <h2 class="hl" data-edit-id="s4-hl" data-edit-kind="heading">큰물 지난 자리에 둑을</h2>
+      <div class="cols">
+        <svg class="pic" viewBox="0 0 420 224" role="img" aria-label="강물 높이를 표시한 사다리꼴 둑의 단면 그림" data-edit-id="s4-pic" data-edit-kind="image">
+          <path d="M120 190 L200 70 H260 L340 190 Z" fill="url(#m1450-hatch)" stroke="#4a3a29" stroke-width="2.5"/>
+          <path d="M0 120 H170 L120 190 H0 Z" fill="url(#m1450-hatch2)" opacity=".7"/>
+          <path d="M0 120 H170" stroke="#4a3a29" stroke-width="2"/>
+          <path d="M0 190 H420" stroke="#4a3a29" stroke-width="3"/>
+          <g stroke="#b3261c" stroke-width="2" fill="#b3261c"><path d="M30 96 H160" stroke-dasharray="6 5"/><path d="M30 96 l8 -6 v12 z"/></g>
+          <text x="30" y="86" font-family="Menlo,monospace" font-size="15" fill="#b3261c">1974 물 높이</text>
+          <g fill="#4a3a29"><rect x="360" y="150" width="34" height="40"/><path d="M356 150 L377 130 L398 150 Z"/></g>
+        </svg>
+        <div><p class="sub" data-edit-id="s4-sub" data-edit-kind="text">이듬해부터 9km 둑 공사</p>
+          <p class="body" data-edit-id="s4-body" data-edit-kind="text">여름 장마에 강물이 넘쳐 강변 마을 네 곳이 잠겼다. 시는 강을 따라 사다리꼴 둑을 쌓기로 했다.</p></div>
+      </div>
+      <div class="seal" data-edit-id="s4-seal" data-edit-kind="text"><span>1974<small>큰물</small></span></div>
+    </article>
+  </section>
+
+  <section class="scene" aria-label="5장 · 1999 강변 공원" data-edit-id="s5" data-edit-kind="section">
+    <div class="film" aria-hidden="true"><i style="left:260px"></i><i style="left:810px"></i><b></b></div>
+    <article class="paper" style="--tilt:-2.4deg" data-edit-id="s5-paper" data-edit-kind="card">
+      <header class="mast"><small data-edit-id="s5-date" data-edit-kind="text">1999년 5월 5일<br>수요일</small><span class="name">물길일보</span><small data-edit-id="s5-no" data-edit-kind="text">제24,950호<br>가상 신문</small></header>
+      <p class="band" data-edit-id="s5-band" data-edit-kind="text"><b>호외</b>어린이날 문 연 강변 공원</p>
+      <h2 class="hl" data-edit-id="s5-hl" data-edit-kind="heading">공장 터, 강변 공원으로</h2>
+      <div class="cols">
+        <svg class="pic" viewBox="0 0 420 224" role="img" aria-label="남겨 둔 공장 굴뚝 옆에 나무와 산책길이 있는 강변 공원 그림" data-edit-id="s5-pic" data-edit-kind="image">
+          <path d="M300 200 V40 H330 V200" fill="url(#m1450-hatch)" stroke="#4a3a29" stroke-width="2.5"/>
+          <path d="M296 40 H334" stroke="#4a3a29" stroke-width="4"/>
+          <g fill="url(#m1450-dots)" stroke="#4a3a29" stroke-width="2"><circle cx="80" cy="120" r="40"/><circle cx="170" cy="104" r="48"/><circle cx="250" cy="130" r="32"/></g>
+          <g stroke="#4a3a29" stroke-width="4"><path d="M80 160 V200 M170 152 V200 M250 162 V200"/></g>
+          <path d="M0 200 Q120 180 210 200 T420 196" fill="none" stroke="#4a3a29" stroke-width="2" stroke-dasharray="8 6"/>
+          <path d="M0 212 H420" stroke="#4a3a29" stroke-width="3"/>
+        </svg>
+        <div><p class="sub" data-edit-id="s5-sub" data-edit-kind="text">굴뚝 하나는 남겨 두었다</p>
+          <p class="body" data-edit-id="s5-body" data-edit-kind="text">강변 공장 일곱 곳이 옮겨 간 자리에 나무 3천 그루를 심었다. 공장 굴뚝 하나는 전망대가 되었다.</p></div>
+      </div>
+      <div class="seal" data-edit-id="s5-seal" data-edit-kind="text"><span>1999<small>개장</small></span></div>
+    </article>
+  </section>
+
+  <section class="scene" aria-label="6장 · 2026 인구 41만" data-edit-id="s6" data-edit-kind="section">
+    <div class="film" aria-hidden="true"><i style="left:190px"></i><i style="left:640px"></i><b></b></div>
+    <article class="paper" style="--tilt:1.2deg" data-edit-id="s6-paper" data-edit-kind="card">
+      <header class="mast"><small data-edit-id="s6-date" data-edit-kind="text">2026년 4월 1일<br>수요일</small><span class="name">물길일보</span><small data-edit-id="s6-no" data-edit-kind="text">제36,500호<br>가상 신문 · 가상 수치</small></header>
+      <p class="band" data-edit-id="s6-band" data-edit-kind="text"><b>호외</b>시 출범 100년 통계</p>
+      <h2 class="hl" data-edit-id="s6-hl" data-edit-kind="heading">인구 41만, 34배로</h2>
+      <div class="cols">
+        <svg class="pic" viewBox="0 0 420 224" role="img" aria-label="연도별 인구 막대그래프. 1926년 1.2만, 1958년 9만, 1974년 18만, 1999년 33만, 2026년 41만 명" data-edit-id="s6-pic" data-edit-kind="chart">
+          <path d="M30 188 H400" stroke="#4a3a29" stroke-width="2"/>
+          <g fill="url(#m1450-hatch)" stroke="#4a3a29" stroke-width="2"><rect x="44" y="184" width="44" height="4"/><rect x="118" y="152" width="44" height="36"/><rect x="192" y="116" width="44" height="72"/><rect x="266" y="56" width="44" height="132"/></g>
+          <rect x="340" y="24" width="44" height="164" fill="#b3261c"/>
+          <g font-family="Menlo,monospace" font-size="15" fill="#3a2f22" text-anchor="middle"><text x="66" y="210">1926</text><text x="140" y="210">1958</text><text x="214" y="210">1974</text><text x="288" y="210">1999</text><text x="362" y="210">2026</text>
+          <text x="66" y="176">1.2</text><text x="140" y="144">9</text><text x="214" y="108">18</text><text x="288" y="48">33</text><text x="362" y="18" fill="#b3261c">41</text></g>
+        </svg>
+        <div><p class="sub" data-edit-id="s6-sub" data-edit-kind="text">1926년 1.2만 → 2026년 41만 명</p>
+          <p class="body" data-edit-id="s6-body" data-edit-kind="text">가장 가파르게 는 때는 다리가 놓인 뒤 16년이다. 2000년대 들어서는 천천히 늘고 있다.</p></div>
+      </div>
+      <div class="seal" data-edit-id="s6-seal" data-edit-kind="text"><span>2026<small>100년</small></span></div>
+    </article>
+  </section>
+
+  <section class="scene" aria-label="7장 · 마무리" data-edit-id="s7" data-edit-kind="section">
+    <div class="film" aria-hidden="true"><i style="left:380px"></i><i style="left:1060px"></i><b></b></div>
+    <article class="paper" style="--tilt:-1deg" data-edit-id="s7-paper" data-edit-kind="card">
+      <header class="mast"><small data-edit-id="s7-date" data-edit-kind="text">2126년 4월 1일<br>다음 100년</small><span class="name">물길일보</span><small data-edit-id="s7-no" data-edit-kind="text">아직 쓰지 않은 호<br>가상 신문</small></header>
+      <p class="band" data-edit-id="s7-band" data-edit-kind="text"><b>호외</b>질문을 받는다</p>
+      <h2 class="hl" data-edit-id="s7-hl" data-edit-kind="heading">다음 1면은 시민이 쓴다</h2>
+      <div class="cols">
+        <svg class="pic" viewBox="0 0 420 224" role="img" aria-label="비어 있는 신문 사진 칸과 연필" data-edit-id="s7-pic" data-edit-kind="image">
+          <rect x="24" y="22" width="372" height="180" fill="none" stroke="#4a3a29" stroke-width="2" stroke-dasharray="10 8"/>
+          <path d="M120 170 L300 60" stroke="#4a3a29" stroke-width="14" stroke-linecap="round"/><path d="M120 170 L112 182" stroke="#4a3a29" stroke-width="6" stroke-linecap="round"/><path d="M290 66 L300 60" stroke="#b3261c" stroke-width="14" stroke-linecap="round"/>
+        </svg>
+        <div><p class="sub" data-edit-id="s7-sub" data-edit-kind="text">이 사진 칸은 비워 둔다</p>
+          <p class="body" data-edit-id="s7-body" data-edit-kind="text">물길시의 다음 장면을 함께 정해 보자.</p></div>
+      </div>
+      <div class="seal" data-edit-id="s7-seal" data-edit-kind="text"><span>끝<small>THE END</small></span></div>
+    </article>
+    <p class="foot" data-edit-id="s7-foot" data-edit-kind="text">견본 · 가상 자료</p>
+  </section>
+
+  <div class="hud" aria-hidden="true"><span data-counter>1 / 7</span><span class="bar"><i data-progress></i></span><span>← → 넘기기 · P 멈춤</span></div>
+</main>
+<script>
+/* 발표 런타임: 화면 맞춤, 장면 넘기기(키보드·클릭·#번호), 움직임 다시 재생. 스크립트가 없으면 장면이 위아래로 쌓여 그대로 읽힌다.
+   추가: 나가는 움직임 길이는 :root의 --leave-ms, 넘기는 방향은 html[data-dir="next|back"]로 CSS에 알린다. P 키는 모든 움직임을 멈추고 다시 재생한다(WCAG 2.2.2). */
+(function () {
+  var root = document.documentElement, deck = document.querySelector(".deck");
+  var scenes = [].slice.call(document.querySelectorAll(".scene"));
+  if (!deck || !scenes.length) return;
+  root.classList.add("is-deck");
+  var cur = -1, counter = document.querySelector("[data-counter]"), bar = document.querySelector("[data-progress]");
+  var leaveMs = parseFloat(getComputedStyle(root).getPropertyValue("--leave-ms")) || 700;
+  function fit() { deck.style.transform = "scale(" + Math.min(innerWidth / 1280, innerHeight / 720) + ")"; }
+  function step(d) { var n = cur + d; while (scenes[n] && scenes[n].hasAttribute("data-hidden")) n += d; if (scenes[n]) go(n); }
+  function go(n, quiet) {
+    n = Math.max(0, Math.min(scenes.length - 1, n));
+    if (n === cur) return;
+    root.setAttribute("data-dir", n < cur ? "back" : "next");
+    var prev = scenes[cur];
+    if (prev) {
+      prev.classList.remove("is-active");
+      prev.classList.add("is-leaving");
+      clearTimeout(prev.leaveTimer);
+      prev.leaveTimer = setTimeout(function () { prev.classList.remove("is-leaving"); }, leaveMs);
+    }
+    var next = scenes[n];
+    clearTimeout(next.leaveTimer);
+    next.classList.remove("is-leaving");
+    void next.offsetWidth;
+    next.classList.add("is-active");
+    cur = n;
+    if (counter) counter.textContent = n + 1 + " / " + scenes.length;
+    if (bar) bar.style.transform = "scaleX(" + (n + 1) / scenes.length + ")";
+    if (!quiet) history.replaceState(null, "", "#" + (n + 1));
+  }
+  addEventListener("keydown", function (e) {
+    if (["ArrowRight", "ArrowDown", "PageDown", " ", "Enter"].indexOf(e.key) > -1) { e.preventDefault(); step(1); }
+    else if (["ArrowLeft", "ArrowUp", "PageUp", "Backspace"].indexOf(e.key) > -1) { e.preventDefault(); step(-1); }
+    else if (e.key === "Home") go(0);
+    else if (e.key === "End") go(scenes.length - 1);
+    else if (e.key === "p" || e.key === "P") root.classList.toggle("is-paused");
+  });
+  deck.addEventListener("click", function (e) {
+    if (e.target.closest("a,button,input,label")) return;
+    var r = deck.getBoundingClientRect();
+    step(e.clientX < r.left + r.width / 3 ? -1 : 1);
+  });
+  addEventListener("resize", fit);
+  addEventListener("hashchange", function () { var h = parseInt(location.hash.slice(1), 10); if (h > 0) go(h - 1, true); });
+  fit();
+  var start = parseInt(location.hash.slice(1), 10);
+  go(start > 0 ? start - 1 : 0, true);
+})();
+</script>
+</body>
+</html>

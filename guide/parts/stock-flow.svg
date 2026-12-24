@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="560" viewBox="0 0 560 280" role="img" aria-label="재고와 시간당 이동량">
+<rect x="191" y="77" width="176" height="100" rx="6" fill="color-mix(in oklab,var(--main,#14746e) 16%,var(--paper,#fffefa))" stroke="var(--main,#14746e)"/>
+<text x="279.0" y="121.0" text-anchor="middle" fill="var(--ink,#172f37)" font-size="15" font-weight="650">보유 재고</text>
+<text x="279.0" y="143.0" text-anchor="middle" fill="var(--ink,#172f37)" font-size="15" font-weight="650">처음 120권</text>
+<line x1="30" y1="128" x2="185" y2="128" stroke="var(--main,#14746e)" stroke-width="4"/>
+<polyline points="177,124 185,128 177,132" fill="none" stroke="var(--main,#14746e)" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<line x1="371" y1="128" x2="527" y2="128" stroke="var(--point,#aa4829)" stroke-width="4"/>
+<polyline points="519,124 527,128 519,132" fill="none" stroke="var(--point,#aa4829)" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="100" y="99" text-anchor="middle" fill="var(--main,#14746e)" font-size="15" font-weight="650">유입 30권/시간</text>
+<text x="452" y="99" text-anchor="middle" fill="var(--point,#aa4829)" font-size="15" font-weight="650">유출 18권/시간</text>
+<text x="279" y="220" text-anchor="middle" fill="var(--ink,#172f37)" font-size="20" font-weight="700">한 시간 후   120 + 30 − 18 = 132권</text>
+</svg>

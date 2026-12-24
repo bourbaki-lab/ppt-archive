@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="560" viewBox="0 0 560 280" role="img" aria-label="도서 예약 서비스의 앞과 뒤">
+<rect x="15" y="20" width="122" height="39" rx="0" fill="var(--ink,#172f37)"/>
+<text x="24" y="45.42" text-anchor="start" fill="var(--paper,#fffefa)" font-size="15" font-weight="650">층</text>
+<rect x="139" y="20" width="133" height="39" rx="0" fill="var(--ink,#172f37)"/>
+<text x="148" y="45.42" text-anchor="start" fill="var(--paper,#fffefa)" font-size="15" font-weight="650">검색</text>
+<rect x="274" y="20" width="130" height="39" rx="0" fill="var(--ink,#172f37)"/>
+<text x="283" y="45.42" text-anchor="start" fill="var(--paper,#fffefa)" font-size="15" font-weight="650">예약</text>
+<rect x="406" y="20" width="137" height="39" rx="0" fill="var(--ink,#172f37)"/>
+<text x="415" y="45.42" text-anchor="start" fill="var(--paper,#fffefa)" font-size="15" font-weight="650">수령</text>
+<rect x="15" y="61" width="122" height="39" rx="0" fill="color-mix(in oklab,var(--main,#14746e) 16%,var(--paper,#fffefa))"/>
+<text x="24" y="86.42" text-anchor="start" fill="var(--ink,#172f37)" font-size="15" font-weight="650">이용자</text>
+<rect x="139" y="61" width="133" height="39" rx="0" fill="color-mix(in oklab,var(--ink,#172f37) 6%,var(--paper,#fffefa))"/>
+<text x="148" y="86.42" text-anchor="start" fill="var(--ink,#172f37)" font-size="15" font-weight="500">책 찾기</text>
+<rect x="274" y="61" width="130" height="39" rx="0" fill="color-mix(in oklab,var(--ink,#172f37) 6%,var(--paper,#fffefa))"/>
+<text x="283" y="86.42" text-anchor="start" fill="var(--ink,#172f37)" font-size="15" font-weight="500">날짜 지정</text>
+<rect x="406" y="61" width="137" height="39" rx="0" fill="color-mix(in oklab,var(--ink,#172f37) 6%,var(--paper,#fffefa))"/>
+<text x="415" y="86.42" text-anchor="start" fill="var(--ink,#172f37)" font-size="15" font-weight="500">책 받기</text>
+<rect x="15" y="102" width="122" height="39" rx="0" fill="color-mix(in oklab,var(--main,#14746e) 16%,var(--paper,#fffefa))"/>
+<text x="24" y="127.42" text-anchor="start" fill="var(--ink,#172f37)" font-size="15" font-weight="650">보이는 접점</text>
+<rect x="139" y="102" width="133" height="39" rx="0" fill="color-mix(in oklab,var(--ink,#172f37) 6%,var(--paper,#fffefa))"/>
+<text x="148" y="127.42" text-anchor="start" fill="var(--ink,#172f37)" font-size="15" font-weight="500">검색 화면</text>
+<rect x="274" y="102" width="130" height="39" rx="0" fill="color-mix(in oklab,var(--ink,#172f37) 6%,var(--paper,#fffefa))"/>
+<text x="283" y="127.42" text-anchor="start" fill="var(--ink,#172f37)" font-size="15" font-weight="500">예약 알림</text>
+<rect x="406" y="102" width="137" height="39" rx="0" fill="color-mix(in oklab,var(--ink,#172f37) 6%,var(--paper,#fffefa))"/>
+<text x="415" y="127.42" text-anchor="start" fill="var(--ink,#172f37)" font-size="15" font-weight="500">안내대</text>
+<rect x="15" y="143" width="122" height="39" rx="0" fill="color-mix(in oklab,var(--main,#14746e) 16%,var(--paper,#fffefa))"/>
+<text x="24" y="168.42" text-anchor="start" fill="var(--ink,#172f37)" font-size="15" font-weight="650">후방 업무</text>
+<rect x="139" y="143" width="133" height="39" rx="0" fill="color-mix(in oklab,var(--ink,#172f37) 6%,var(--paper,#fffefa))"/>
+<text x="148" y="168.42" text-anchor="start" fill="var(--ink,#172f37)" font-size="15" font-weight="500">목록 색인</text>
+<rect x="274" y="143" width="130" height="39" rx="0" fill="color-mix(in oklab,var(--ink,#172f37) 6%,var(--paper,#fffefa))"/>
+<text x="283" y="168.42" text-anchor="start" fill="var(--ink,#172f37)" font-size="15" font-weight="500">재고 배정</text>
+<rect x="406" y="143" width="137" height="39" rx="0" fill="color-mix(in oklab,var(--ink,#172f37) 6%,var(--paper,#fffefa))"/>
+<text x="415" y="168.42" text-anchor="start" fill="var(--ink,#172f37)" font-size="15" font-weight="500">출고 기록</text>
+<line x1="15" y1="142" x2="543" y2="142" stroke="var(--point,#aa4829)" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="24" y="227" text-anchor="start" fill="var(--muted,#455d65)" font-size="14" font-weight="500">점선 = 이용자에게 보이는 업무와 후방 업무의 경계</text>
+</svg>

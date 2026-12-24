@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="560" viewBox="0 0 560 280" role="img" aria-label="같은 계열 안에서 자료의 크기">
+<circle cx="165" cy="143" r="96" fill="color-mix(in oklab,var(--main,#14746e) 12%,var(--paper,#fffefa))" stroke="var(--line,#a3b5b5)"/>
+<text x="165" y="67" text-anchor="middle" fill="var(--muted,#455d65)" font-size="13" font-weight="500">글</text>
+<circle cx="388" cy="143" r="78" fill="color-mix(in oklab,var(--main,#14746e) 12%,var(--paper,#fffefa))" stroke="var(--line,#a3b5b5)"/>
+<text x="388" y="85" text-anchor="middle" fill="var(--muted,#455d65)" font-size="13" font-weight="500">소리</text>
+<circle cx="135" cy="152" r="48.0" fill="var(--main,#14746e)"/>
+<text x="135" y="156" text-anchor="middle" fill="var(--paper,#fffefa)" font-size="12" font-weight="700">책 36</text>
+<circle cx="222" cy="152" r="32.0" fill="var(--third,#386388)"/>
+<text x="222" y="156" text-anchor="middle" fill="var(--paper,#fffefa)" font-size="12" font-weight="700">소책자 16</text>
+<circle cx="369" cy="149" r="40.0" fill="var(--point,#aa4829)"/>
+<text x="369" y="153" text-anchor="middle" fill="var(--paper,#fffefa)" font-size="12" font-weight="700">음반 25</text>
+<circle cx="437" cy="149" r="24.0" fill="var(--fourth,#886514)"/>
+<text x="437" y="153" text-anchor="middle" fill="var(--paper,#fffefa)" font-size="12" font-weight="700">대본 9</text>
+</svg>

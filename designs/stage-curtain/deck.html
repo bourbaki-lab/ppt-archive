@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="ko" data-editable-document="v1">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>무대 커튼 발표 · 2026 솔방울 어워즈 (가상 자료)</title>
+<style>
+:root{--bg:#070304;--velvet:#8f1020;--velvet-dk:#3a030b;--velvet-lt:#cf2d40;--gold:#e3b552;--gold-lt:#fbe7a6;--gold-dk:#8d6420;
+  --ink:#fbf1dc;--muted:#cdb287;--accent:#e3b552;--floor:#0b0808;--plate:#170809;
+  --serif:"AppleMyungjo","Nanum Myeongjo","Noto Serif KR","Batang",serif;
+  --sans:-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;--mono:Menlo,"SF Mono",monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%}
+body{background:var(--bg);font-family:var(--sans);color:var(--ink);-webkit-font-smoothing:antialiased;word-break:keep-all}
+/* 기본(스크립트 없음): 장면을 위아래로 쌓고, 모든 장면의 최종 상태(커튼이 열린 무대)를 보여 준다 */
+.deck{display:grid;gap:24px;justify-content:center;padding:24px 0}
+.scene{position:relative;width:1280px;height:720px;overflow:hidden;background:radial-gradient(70% 60% at 50% 36%,#3b0c13 0%,#1b0609 55%,#090304 100%)}
+.hud,.notes{display:none}
+/* 발표 모드 */
+.is-deck,.is-deck body{height:100%;overflow:hidden}
+.is-deck .deck{display:block;position:absolute;left:50%;top:50%;width:1280px;height:720px;margin:-360px 0 0 -640px;padding:0;transform-origin:center}
+.is-deck .scene{position:absolute;inset:0;visibility:hidden}
+.is-deck .scene.is-active,.is-deck .scene.is-leaving{visibility:visible}
+.is-deck .scene.is-active{z-index:2}
+.is-deck .scene.is-leaving{z-index:3}
+.is-deck .hud{display:flex;position:absolute;left:0;right:0;bottom:0;height:34px;align-items:center;gap:16px;padding:0 28px;font:600 12px/1 var(--mono);color:var(--muted);z-index:10;pointer-events:none;text-shadow:0 1px 3px #000}
+.hud .bar{flex:1;height:3px;background:rgba(255,230,180,.14)}
+.hud .bar i{display:block;height:100%;background:var(--accent);transform-origin:left;transform:scaleX(0);transition:transform .5s ease}
+
+/* 무대 — 뒷막, 바닥, 각광 */
+.wall{position:absolute;left:0;right:0;top:0;height:590px;background:repeating-linear-gradient(90deg,rgba(0,0,0,.28) 0 14px,rgba(255,120,120,.035) 34px,rgba(0,0,0,.28) 58px)}
+.floor{position:absolute;left:0;right:0;bottom:0;height:130px;background:repeating-linear-gradient(90deg,transparent 0 158px,rgba(255,230,190,.05) 158px 160px),linear-gradient(#211514,#070505 75%);border-top:3px solid #6b4718}
+.foot{position:absolute;left:0;right:0;bottom:118px;height:28px;background:radial-gradient(22px 12px at 50% 100%,rgba(255,214,140,.85),rgba(255,190,110,0)) 0 0/128px 28px repeat-x}
+.pool{position:absolute;left:330px;width:620px;bottom:22px;height:120px;background:radial-gradient(closest-side,rgba(255,234,186,.5),rgba(255,220,150,.14) 62%,rgba(255,220,150,0));transform-origin:50% 50%}
+.beam{position:absolute;top:58px;left:400px;width:480px;height:610px;background:linear-gradient(180deg,rgba(255,240,200,.42),rgba(255,228,165,.12) 72%,rgba(255,228,165,0));clip-path:polygon(44% 0,56% 0,100% 100%,0 100%);mix-blend-mode:screen;transform-origin:50% 0;transform:rotate(var(--r,0deg))}
+.beam.side{width:360px;left:var(--x);top:40px;opacity:.6}
+
+/* 커튼 — 기본은 젖혀 묶인(열린) 상태 */
+.cur{position:absolute;top:0;bottom:0;width:680px;z-index:3;background:linear-gradient(180deg,transparent 0 calc(100% - 11px),#8d6420 calc(100% - 11px),#e3b552 calc(100% - 6px),#8d6420),linear-gradient(180deg,rgba(0,0,0,.6),rgba(0,0,0,0) 24%,rgba(0,0,0,0) 76%,rgba(0,0,0,.55)),repeating-linear-gradient(90deg,var(--velvet-dk) 0 5px,var(--velvet) 18px,var(--velvet-lt) 28px,var(--velvet) 38px,var(--velvet-dk) 50px)}
+.cur.l{left:-20px;box-shadow:inset -14px 0 18px -6px rgba(0,0,0,.55);transform-origin:0 50%;transform:scaleX(.3);clip-path:polygon(0 0,100% 0,100% 36%,88% 50%,56% 62%,72% 79%,100% 100%,0 100%)}
+.cur.r{right:-20px;box-shadow:inset 14px 0 18px -6px rgba(0,0,0,.6);transform-origin:100% 50%;transform:scaleX(.3);clip-path:polygon(0 0,100% 0,100% 100%,0 100%,28% 79%,44% 62%,12% 50%,0 36%)}
+.tie{position:absolute;top:414px;width:130px;height:124px;z-index:4}
+.tie.l{left:-4px}.tie.r{right:-4px;transform:scaleX(-1)}
+.valance{position:absolute;left:0;top:0;width:1280px;height:112px;z-index:5}
+
+/* 글자 */
+.serif{font-family:var(--serif)}
+.gold{background:linear-gradient(180deg,var(--gold-lt) 8%,var(--gold) 52%,var(--gold-dk) 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.tag{position:absolute;left:0;right:0;text-align:center;font:700 15px/1 var(--mono);letter-spacing:.16em;color:var(--gold)}
+.center{position:absolute;left:0;right:0;text-align:center;z-index:2}
+.lead{font:500 26px/1.5 var(--sans);color:var(--ink)}
+.meta{font:600 22px/1.4 var(--sans);color:var(--muted)}
+.foot-note{position:absolute;left:0;right:0;bottom:52px;text-align:center;font:600 17px/1 var(--sans);color:var(--muted);z-index:2}
+
+/* 메달·상패 */
+.medals{position:absolute;left:250px;right:250px;top:206px;display:flex;justify-content:space-between;z-index:2}
+.medal{width:230px;text-align:center}
+.medal svg{width:150px;height:150px;display:block;margin:0 auto 14px}
+.medal h3{font:700 32px/1.2 var(--serif);color:var(--gold-lt)}
+.medal p{margin-top:8px;font:500 22px/1.42 var(--sans);color:var(--ink)}
+.placard{position:absolute;top:196px;width:640px;padding:34px 40px 32px;background:linear-gradient(160deg,#241012,#120607);border:3px solid var(--gold);box-shadow:inset 0 0 0 8px var(--plate),inset 0 0 0 9px rgba(227,181,82,.55),0 24px 40px rgba(0,0,0,.55);z-index:2}
+.placard::before,.placard::after{content:"";position:absolute;bottom:100%;width:2px;height:240px;background:linear-gradient(transparent,rgba(227,181,82,.7))}
+.placard::before{left:90px}.placard::after{right:90px}
+.placard .k{font:700 16px/1 var(--mono);letter-spacing:.14em;color:var(--gold)}
+.placard h2{margin-top:16px;font:700 54px/1.15 var(--serif)}
+.placard p{margin-top:18px;font:500 24px/1.55 var(--sans);color:var(--ink)}
+.prop{position:absolute;z-index:2}
+.confetti i{position:absolute;top:var(--y);left:var(--x);width:10px;height:16px;background:var(--c,#e3b552);transform:rotate(var(--a,20deg));z-index:2;opacity:.9}
+
+/* ── 움직임: 들어오는 장면 — 닫힌 커튼이 젖혀지고, 위에서 조명이 내려오고, 무대가 드러난다 ── */
+.is-deck .scene.is-active .cur.l{animation:openL 1.05s .62s cubic-bezier(.62,0,.3,1) both}
+.is-deck .scene.is-active .cur.r{animation:openR 1.05s .62s cubic-bezier(.62,0,.3,1) both}
+.is-deck .scene.is-active .tie{animation:tie .45s 1.5s ease-out both}
+.is-deck .scene.is-active .beam{animation:drop .75s calc(1.3s + var(--d,0s)) cubic-bezier(.2,.75,.25,1) both}
+.is-deck .scene.is-active .beam.side{animation:drop .75s calc(1.3s + var(--d,0s)) cubic-bezier(.2,.75,.25,1) both,sway 6s 2.2s ease-in-out infinite alternate}
+.is-deck .scene.is-active .pool{animation:pool .7s 1.7s ease-out both}
+.is-deck .scene.is-active .rise{animation:rise .8s calc(1.55s + var(--d,0s)) cubic-bezier(.2,.8,.2,1) both}
+.is-deck .scene.is-active .fly{animation:fly 1.15s 1.45s cubic-bezier(.3,1.3,.5,1) both}
+.is-deck .scene.is-active .confetti i{animation:fall 7s calc(2s + var(--d,0s)) linear infinite}
+@keyframes openL{from{transform:scaleX(1);clip-path:polygon(0 0,100% 0,100% 36%,100% 50%,100% 62%,100% 79%,100% 100%,0 100%)}82%{transform:scaleX(.27)}}
+@keyframes openR{from{transform:scaleX(1);clip-path:polygon(0 0,100% 0,100% 100%,0 100%,0 79%,0 62%,0 50%,0 36%)}82%{transform:scaleX(.27)}}
+@keyframes tie{from{opacity:0;transform:translateY(-14px) scaleX(var(--sx,1))}}
+.tie.r{--sx:-1}
+@keyframes drop{from{opacity:0;transform:rotate(var(--r,0deg)) scaleY(0)}}
+@keyframes sway{to{transform:rotate(calc(var(--r,0deg) + var(--s,5deg)))}}
+@keyframes pool{from{opacity:0;transform:scaleX(.25)}}
+@keyframes rise{from{opacity:0;transform:translateY(30px)}}
+@keyframes fly{from{transform:translateY(-620px)}}
+@keyframes fall{from{transform:translateY(-560px) rotate(0deg)}to{transform:translateY(560px) rotate(540deg)}}
+/* 나가는 장면 — 커튼이 다시 닫히고, 닫힌 채로 다음 장면에 넘긴다 */
+.is-deck .scene.is-leaving{animation:gone .62s linear both}
+.is-deck .scene.is-leaving .cur.l{animation:closeL .5s cubic-bezier(.5,0,.4,1) both}
+.is-deck .scene.is-leaving .cur.r{animation:closeR .5s cubic-bezier(.5,0,.4,1) both}
+.is-deck .scene.is-leaving .tie{animation:out .12s both}
+.is-deck .scene.is-leaving .beam,.is-deck .scene.is-leaving .pool{animation:out .3s both}
+@keyframes closeL{to{transform:scaleX(1);clip-path:polygon(0 0,100% 0,100% 36%,100% 50%,100% 62%,100% 79%,100% 100%,0 100%)}}
+@keyframes closeR{to{transform:scaleX(1);clip-path:polygon(0 0,100% 0,100% 100%,0 100%,0 79%,0 62%,0 50%,0 36%)}}
+@keyframes out{to{opacity:0}}
+@keyframes gone{0%,94%{opacity:1}to{opacity:0}}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:0s!important;animation-delay:0s!important;transition-duration:0s!important}
+  .is-deck .scene.is-active .beam.side,.is-deck .scene.is-active .confetti i{animation:none!important}
+}
+.is-paused *,.is-paused *::before,.is-paused *::after{animation-play-state:paused!important}
+/* data-diagram으로 그리는 인포그래픽의 색과 모양. 쓰는 법: guide/diagrams.md */
+.deck{--fig-main:#e3b552;--fig-point:#cf2d40;--fig-look:soft;--fig-corner:0;--fig-line:1.5}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="g-gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbe7a6"/><stop offset=".5" stop-color="#e3b552"/><stop offset="1" stop-color="#8d6420"/></linearGradient>
+    <linearGradient id="g-fold"><stop offset="0" stop-color="#3a030b"/><stop offset=".35" stop-color="#9a1424"/><stop offset=".55" stop-color="#cf2d40"/><stop offset=".8" stop-color="#8f1020"/><stop offset="1" stop-color="#3a030b"/></linearGradient>
+    <pattern id="p-fold" width="46" height="120" patternUnits="userSpaceOnUse"><rect width="46" height="120" fill="url(#g-fold)"/></pattern>
+    <g id="tassel"><circle r="7" fill="url(#g-gold)"/><path d="M-6 6h12l4 30h-20z" fill="url(#g-gold)"/><path d="M-8 36v6M-4 36v8M0 36v6M4 36v8M8 36v6" stroke="#c99a3c" stroke-width="2"/></g>
+    <g id="valance-art">
+      <rect width="1280" height="16" fill="#5e3f12"/><rect y="12" width="1280" height="4" fill="url(#g-gold)"/>
+      <path d="M0 16H1280V70Q1216 112 1152 70Q1088 112 1024 70Q960 112 896 70Q832 112 768 70Q704 112 640 70Q576 112 512 70Q448 112 384 70Q320 112 256 70Q192 112 128 70Q64 112 0 70Z" fill="url(#p-fold)"/>
+      <path d="M0 70Q64 112 128 70Q192 112 256 70Q320 112 384 70Q448 112 512 70Q576 112 640 70Q704 112 768 70Q832 112 896 70Q960 112 1024 70Q1088 112 1152 70Q1216 112 1280 70" fill="none" stroke="url(#g-gold)" stroke-width="6"/>
+      <use href="#tassel" x="128" y="70"/><use href="#tassel" x="256" y="70"/><use href="#tassel" x="384" y="70"/><use href="#tassel" x="512" y="70"/><use href="#tassel" x="640" y="70"/><use href="#tassel" x="768" y="70"/><use href="#tassel" x="896" y="70"/><use href="#tassel" x="1024" y="70"/><use href="#tassel" x="1152" y="70"/>
+    </g>
+    <g id="tie-art"><path d="M0 24C34 44 78 46 104 32" fill="none" stroke="url(#g-gold)" stroke-width="10" stroke-linecap="round"/><path d="M0 24C34 44 78 46 104 32" fill="none" stroke="#7a5418" stroke-width="10" stroke-dasharray="3 7"/><circle cx="104" cy="34" r="10" fill="url(#g-gold)"/><circle cx="104" cy="50" r="6" fill="#c99a3c"/><path d="M96 54h16l8 46h-32z" fill="url(#g-gold)"/><path d="M90 100v12M96 100v14M102 100v12M108 100v14M114 100v12M119 100v12" stroke="#c99a3c" stroke-width="2.4"/></g>
+    <g id="trophy"><path d="M30 8h60v28c0 26-14 42-30 44c-16-2-30-18-30-44z" fill="url(#g-gold)"/><path d="M30 18H12c0 22 10 32 22 34M90 18h18c0 22-10 32-22 34" fill="none" stroke="url(#g-gold)" stroke-width="6"/><rect x="54" y="78" width="12" height="22" fill="#b48633"/><path d="M36 100h48l6 14H30z" fill="url(#g-gold)"/><rect x="26" y="114" width="68" height="16" rx="2" fill="#3a2410" stroke="url(#g-gold)" stroke-width="2"/><path d="M44 16v24" stroke="#fff6d0" stroke-width="5" stroke-linecap="round" opacity=".55"/></g>
+    <g id="medal"><circle cx="75" cy="75" r="70" fill="#1b0a0c" stroke="url(#g-gold)" stroke-width="6"/><circle cx="75" cy="75" r="58" fill="none" stroke="#e3b552" stroke-width="1.5" stroke-dasharray="3 5"/></g>
+  </defs>
+</svg>
+<main class="deck" aria-roledescription="발표" data-edit-id="deck" data-edit-kind="page">
+
+  <!-- 1 표지 -->
+  <section class="scene" aria-label="1장 · 표지" data-edit-id="s1" data-edit-kind="section">
+    <div class="wall" aria-hidden="true"></div><div class="floor" aria-hidden="true"></div><div class="foot" aria-hidden="true"></div>
+    <div class="beam side" style="--x:150px;--r:-26deg;--s:6deg;--d:.15s" aria-hidden="true"></div>
+    <div class="beam side" style="--x:770px;--r:26deg;--s:-6deg;--d:.15s" aria-hidden="true"></div>
+    <div class="beam" aria-hidden="true"></div><div class="pool" aria-hidden="true"></div>
+    <p class="tag rise" style="top:132px" data-edit-id="s1-tag" data-edit-kind="text">가상 자료 · 솔방울 디자인 연말 시상식</p>
+    <h1 class="center rise serif" style="top:170px;--d:.1s" data-edit-id="s1-title" data-edit-kind="heading"><span class="gold" style="display:block;font:700 40px/1 var(--mono);letter-spacing:.3em">2026</span><span class="gold" style="display:block;margin-top:14px;font:800 112px/1.02 var(--serif);letter-spacing:-.02em">솔방울 어워즈</span></h1>
+    <p class="center lead rise" style="top:364px;--d:.25s" data-edit-id="s1-lead" data-edit-kind="text">한 해 동안 서로에게 고마웠던 일을 무대 위에 올린다</p>
+    <svg class="prop rise" style="left:580px;top:446px;width:120px;height:136px;--d:.4s" viewBox="0 0 120 132" role="img" aria-label="금색 트로피" data-edit-id="s1-trophy" data-edit-kind="figure"><use href="#trophy"/></svg>
+    <p class="foot-note rise" style="--d:.5s" data-edit-id="s1-meta" data-edit-kind="text">12월 26일 금요일 저녁 7시 · 2층 회의실 무대 · 직원 23명(가상 회사)</p>
+    <div class="cur l" aria-hidden="true"></div><div class="cur r" aria-hidden="true"></div>
+    <svg class="tie l" viewBox="0 0 130 124" aria-hidden="true"><use href="#tie-art"/></svg><svg class="tie r" viewBox="0 0 130 124" aria-hidden="true"><use href="#tie-art"/></svg>
+    <svg class="valance" viewBox="0 0 1280 112" aria-hidden="true"><use href="#valance-art"/></svg>
+  </section>
+
+  <!-- 2 순서 -->
+  <section class="scene" aria-label="2장 · 오늘의 상" data-edit-id="s2" data-edit-kind="section">
+    <div class="wall" aria-hidden="true"></div><div class="floor" aria-hidden="true"></div><div class="foot" aria-hidden="true"></div>
+    <div class="beam" style="left:205px;width:300px;--d:0s" aria-hidden="true"></div>
+    <div class="beam" style="left:490px;width:300px;--d:.25s" aria-hidden="true"></div>
+    <div class="beam" style="left:775px;width:300px;--d:.5s" aria-hidden="true"></div>
+    <div class="pool" aria-hidden="true"></div>
+    <h2 class="center rise serif gold" style="top:122px;font:700 50px/1.2 var(--serif)" data-edit-id="s2-title" data-edit-kind="heading">오늘 무대에 오르는 상은 세 개다</h2>
+    <div class="medals" data-edit-id="s2-medals" data-edit-kind="group">
+      <div class="medal rise" style="--d:.15s" data-edit-id="s2-m1" data-edit-kind="card">
+        <svg viewBox="0 0 150 150" aria-hidden="true"><use href="#medal"/><circle cx="62" cy="75" r="20" fill="none" stroke="#fbe7a6" stroke-width="6"/><circle cx="88" cy="75" r="20" fill="none" stroke="#e3b552" stroke-width="6"/></svg>
+        <h3>협업상</h3><p>팀과 팀 사이를<br>이어 준 사람들</p>
+      </div>
+      <div class="medal rise" style="--d:.4s" data-edit-id="s2-m2" data-edit-kind="card">
+        <svg viewBox="0 0 150 150" aria-hidden="true"><use href="#medal"/><path d="M75 104V70" stroke="#e3b552" stroke-width="6" stroke-linecap="round"/><path d="M75 74C75 56 62 48 46 50C46 66 58 76 75 74ZM75 66C75 50 88 42 104 44C104 60 92 68 75 66Z" fill="#fbe7a6"/></svg>
+        <h3>새내기상</h3><p>첫해를 단단하게<br>보낸 사람</p>
+      </div>
+      <div class="medal rise" style="--d:.65s" data-edit-id="s2-m3" data-edit-kind="card">
+        <svg viewBox="0 0 150 150" aria-hidden="true"><use href="#medal"/><path d="M46 78L75 52L104 78V104H46Z" fill="none" stroke="#fbe7a6" stroke-width="6" stroke-linejoin="round"/><path d="M75 98c-12-8-16-14-11-19c3-3 8-2 11 2c3-4 8-5 11-2c5 5 1 11-11 19z" fill="#e3b552"/></svg>
+        <h3>이웃상</h3><p>회사 밖에서<br>우리를 도운 사람</p>
+      </div>
+    </div>
+    <div class="cur l" aria-hidden="true"></div><div class="cur r" aria-hidden="true"></div>
+    <svg class="tie l" viewBox="0 0 130 124" aria-hidden="true"><use href="#tie-art"/></svg><svg class="tie r" viewBox="0 0 130 124" aria-hidden="true"><use href="#tie-art"/></svg>
+    <svg class="valance" viewBox="0 0 1280 112" aria-hidden="true"><use href="#valance-art"/></svg>
+  </section>
+
+  <!-- 3 올해의 숫자 -->
+  <section class="scene" aria-label="3장 · 올해 마친 일" data-edit-id="s3" data-edit-kind="section">
+    <div class="wall" aria-hidden="true"></div><div class="floor" aria-hidden="true"></div><div class="foot" aria-hidden="true"></div>
+    <div class="beam" style="left:380px;width:520px" aria-hidden="true"></div><div class="pool" aria-hidden="true"></div>
+    <p class="center rise lead" style="top:130px;font-size:30px;font-weight:700;color:var(--gold-lt)" data-edit-id="s3-label" data-edit-kind="text">직원 23명이 올해 끝까지 마친 일</p>
+    <p class="center rise serif" style="top:168px;--d:.15s" data-edit-id="s3-number" data-edit-kind="metric"><span class="gold" style="font:800 250px/1 var(--serif);letter-spacing:-.04em">61</span><span class="gold" style="font:700 72px/1 var(--serif);margin-left:10px">건</span></p>
+    <p class="center lead rise" style="top:440px;--d:.35s" data-edit-id="s3-note" data-edit-kind="text">고객 38곳 · 새로 만든 포장 14종 · 지난해보다 9건 많다</p>
+    <p class="foot-note rise" style="--d:.5s" data-edit-id="s3-src" data-edit-kind="caption">모든 수치는 견본을 위해 지어낸 가상 수치다</p>
+    <div class="cur l" aria-hidden="true"></div><div class="cur r" aria-hidden="true"></div>
+    <svg class="tie l" viewBox="0 0 130 124" aria-hidden="true"><use href="#tie-art"/></svg><svg class="tie r" viewBox="0 0 130 124" aria-hidden="true"><use href="#tie-art"/></svg>
+    <svg class="valance" viewBox="0 0 1280 112" aria-hidden="true"><use href="#valance-art"/></svg>
+  </section>
+
+  <!-- 4 협업상 -->
+  <section class="scene" aria-label="4장 · 협업상" data-edit-id="s4" data-edit-kind="section">
+    <div class="wall" aria-hidden="true"></div><div class="floor" aria-hidden="true"></div><div class="foot" aria-hidden="true"></div>
+    <div class="beam" style="left:250px;width:560px" aria-hidden="true"></div>
+    <div class="beam" style="left:830px;width:260px;--d:.3s" aria-hidden="true"></div>
+    <div class="pool" style="left:220px" aria-hidden="true"></div>
+    <article class="placard fly" style="left:236px" data-edit-id="s4-card" data-edit-kind="card">
+      <p class="k" data-edit-id="s4-k" data-edit-kind="text">첫 번째 상 · 협업상</p>
+      <h2 class="gold" data-edit-id="s4-name" data-edit-kind="heading">포장팀 × 고객지원팀</h2>
+      <p data-edit-id="s4-why" data-edit-kind="text">반품 사유를 매주 함께 읽고 상자를 세 번 고쳤다. 깨져서 돌아오는 상품이 절반으로 줄었다(가상).</p>
+    </article>
+    <svg class="prop rise" style="left:900px;top:400px;width:150px;height:170px;--d:.9s" viewBox="0 0 120 132" role="img" aria-label="협업상 트로피" data-edit-id="s4-trophy" data-edit-kind="figure"><use href="#trophy"/></svg>
+    <div class="cur l" aria-hidden="true"></div><div class="cur r" aria-hidden="true"></div>
+    <svg class="tie l" viewBox="0 0 130 124" aria-hidden="true"><use href="#tie-art"/></svg><svg class="tie r" viewBox="0 0 130 124" aria-hidden="true"><use href="#tie-art"/></svg>
+    <svg class="valance" viewBox="0 0 1280 112" aria-hidden="true"><use href="#valance-art"/></svg>
+  </section>
+
+  <!-- 5 새내기상 -->
+  <section class="scene" aria-label="5장 · 새내기상" data-edit-id="s5" data-edit-kind="section">
+    <div class="wall" aria-hidden="true"></div><div class="floor" aria-hidden="true"></div><div class="foot" aria-hidden="true"></div>
+    <div class="beam" style="left:360px;width:560px" aria-hidden="true"></div><div class="pool" aria-hidden="true"></div>
+    <article class="placard fly" style="left:320px" data-edit-id="s5-card" data-edit-kind="card">
+      <p class="k" data-edit-id="s5-k" data-edit-kind="text">두 번째 상 · 새내기상 · 입사 1년 차</p>
+      <h2 class="gold" data-edit-id="s5-name" data-edit-kind="heading">고객지원팀 한결</h2>
+      <p data-edit-id="s5-why" data-edit-kind="text">답장 틀 12개를 새로 써서 손님이 첫 답을 받기까지 걸리는 시간을 하루에서 반나절로 줄였다(가상 인물).</p>
+    </article>
+    <svg class="prop rise" style="left:565px;top:552px;width:150px;height:40px;--d:.9s" viewBox="0 0 150 40" aria-hidden="true"><path d="M75 36V10" stroke="#e3b552" stroke-width="5" stroke-linecap="round"/><path d="M75 14C75 4 66 0 56 1C56 10 64 15 75 14ZM75 10C75 1 84-2 94 0C94 8 86 12 75 10Z" fill="#fbe7a6"/></svg>
+    <div class="cur l" aria-hidden="true"></div><div class="cur r" aria-hidden="true"></div>
+    <svg class="tie l" viewBox="0 0 130 124" aria-hidden="true"><use href="#tie-art"/></svg><svg class="tie r" viewBox="0 0 130 124" aria-hidden="true"><use href="#tie-art"/></svg>
+    <svg class="valance" viewBox="0 0 1280 112" aria-hidden="true"><use href="#valance-art"/></svg>
+  </section>
+
+  <!-- 6 이웃상 -->
+  <section class="scene" aria-label="6장 · 이웃상" data-edit-id="s6" data-edit-kind="section">
+    <div class="wall" aria-hidden="true"></div><div class="floor" aria-hidden="true"></div><div class="foot" aria-hidden="true"></div>
+    <div class="beam" style="left:180px;width:300px;--d:.3s" aria-hidden="true"></div>
+    <div class="beam" style="left:470px;width:560px" aria-hidden="true"></div>
+    <div class="pool" style="left:430px" aria-hidden="true"></div>
+    <svg class="prop rise" style="left:232px;top:396px;width:200px;height:170px;--d:.9s" viewBox="0 0 200 170" role="img" aria-label="빵 바구니 그림" data-edit-id="s6-bread" data-edit-kind="figure"><path d="M20 92h160l-18 70H38z" fill="#6b4718" stroke="#e3b552" stroke-width="4"/><path d="M28 112h144M34 132h132M40 150h120" stroke="#3a2410" stroke-width="4"/><path d="M40 92c0-40 50-58 76-40c20-22 64-6 56 40z" fill="#e7a45a"/><path d="M70 60l-8 22M100 52l-6 26M132 56l-6 24M158 66l-8 20" stroke="#fbe7a6" stroke-width="5" stroke-linecap="round"/></svg>
+    <article class="placard fly" style="left:452px;width:600px" data-edit-id="s6-card" data-edit-kind="card">
+      <p class="k" data-edit-id="s6-k" data-edit-kind="text">세 번째 상 · 이웃상</p>
+      <h2 class="gold" data-edit-id="s6-name" data-edit-kind="heading">길 건너 아침빵집</h2>
+      <p data-edit-id="s6-why" data-edit-kind="text">택배가 몰리는 날이면 늦게까지 문을 열고 우리 상자를 맡아 주었다(가상 가게).</p>
+    </article>
+    <div class="cur l" aria-hidden="true"></div><div class="cur r" aria-hidden="true"></div>
+    <svg class="tie l" viewBox="0 0 130 124" aria-hidden="true"><use href="#tie-art"/></svg><svg class="tie r" viewBox="0 0 130 124" aria-hidden="true"><use href="#tie-art"/></svg>
+    <svg class="valance" viewBox="0 0 1280 112" aria-hidden="true"><use href="#valance-art"/></svg>
+  </section>
+
+  <!-- 7 마무리 -->
+  <section class="scene" aria-label="7장 · 마무리" data-edit-id="s7" data-edit-kind="section">
+    <div class="wall" aria-hidden="true"></div><div class="floor" aria-hidden="true"></div><div class="foot" aria-hidden="true"></div>
+    <div class="beam side" style="--x:150px;--r:-26deg;--s:6deg" aria-hidden="true"></div>
+    <div class="beam side" style="--x:770px;--r:26deg;--s:-6deg" aria-hidden="true"></div>
+    <div class="beam" aria-hidden="true"></div><div class="pool" aria-hidden="true"></div>
+    <div class="confetti" aria-hidden="true">
+      <i style="--x:260px;--y:150px;--d:0s"></i><i style="--x:330px;--y:330px;--c:#cf2d40;--a:-30deg;--d:1.2s"></i><i style="--x:410px;--y:210px;--c:#fbe7a6;--d:2.6s"></i><i style="--x:470px;--y:470px;--d:.6s;--a:60deg"></i><i style="--x:560px;--y:120px;--c:#cf2d40;--d:3.4s"></i><i style="--x:705px;--y:470px;--c:#fbe7a6;--a:-50deg;--d:1.8s"></i><i style="--x:790px;--y:140px;--d:4.2s;--a:35deg"></i><i style="--x:860px;--y:360px;--c:#cf2d40;--d:2.2s"></i><i style="--x:930px;--y:200px;--c:#fbe7a6;--a:-15deg;--d:5s"></i><i style="--x:1000px;--y:440px;--d:3s;--a:70deg"></i>
+    </div>
+    <p class="tag rise" style="top:150px;color:var(--gold-lt)" data-edit-id="s7-tag" data-edit-kind="text">커튼콜 · 시상식을 마치며</p>
+    <h2 class="center rise serif gold" style="top:196px;font:800 104px/1.05 var(--serif);--d:.1s" data-edit-id="s7-title" data-edit-kind="heading">모두에게 박수를</h2>
+    <p class="center lead rise" style="top:340px;--d:.25s" data-edit-id="s7-lead" data-edit-kind="text">상은 세 개였지만 한 해를 만든 사람은 스물세 명이다.<br>내년 12월, 막은 다시 오른다.</p>
+    <svg class="prop rise" style="left:500px;top:470px;width:280px;height:108px;--d:.4s" viewBox="0 0 360 132" aria-hidden="true"><use href="#trophy" transform="translate(0 20) scale(.85)"/><use href="#trophy" x="120"/><use href="#trophy" transform="translate(258 20) scale(.85)"/></svg>
+    <p class="foot-note" style="bottom:48px" data-edit-id="s7-credit" data-edit-kind="footer">견본 · 가상 자료</p>
+    <div class="cur l" aria-hidden="true"></div><div class="cur r" aria-hidden="true"></div>
+    <svg class="tie l" viewBox="0 0 130 124" aria-hidden="true"><use href="#tie-art"/></svg><svg class="tie r" viewBox="0 0 130 124" aria-hidden="true"><use href="#tie-art"/></svg>
+    <svg class="valance" viewBox="0 0 1280 112" aria-hidden="true"><use href="#valance-art"/></svg>
+  </section>
+
+  <div class="hud" aria-hidden="true"><span data-counter>1 / 7</span><span class="bar"><i data-progress></i></span><span>← → 넘기기 · P 멈춤 · 커튼이 닫혔다 열린다</span></div>
+</main>
+<script>
+/* 발표 런타임: 화면 맞춤, 장면 넘기기(키보드·클릭·#번호), 움직임 다시 재생. 스크립트가 없으면 장면이 위아래로 쌓여 그대로 읽힌다. */
+(function () {
+  var root = document.documentElement, deck = document.querySelector(".deck");
+  var scenes = [].slice.call(document.querySelectorAll(".scene"));
+  if (!deck || !scenes.length) return;
+  root.classList.add("is-deck");
+  var cur = -1, counter = document.querySelector("[data-counter]"), bar = document.querySelector("[data-progress]");
+  function fit() { deck.style.transform = "scale(" + Math.min(innerWidth / 1280, innerHeight / 720) + ")"; }
+  function step(d) { var n = cur + d; while (scenes[n] && scenes[n].hasAttribute("data-hidden")) n += d; if (scenes[n]) go(n); }
+  function go(n, quiet) {
+    n = Math.max(0, Math.min(scenes.length - 1, n));
+    if (n === cur) return;
+    var prev = scenes[cur];
+    if (prev) {
+      prev.classList.remove("is-active");
+      prev.classList.add("is-leaving");
+      setTimeout(function () { prev.classList.remove("is-leaving"); }, 700);
+    }
+    var next = scenes[n];
+    void next.offsetWidth;
+    next.classList.add("is-active");
+    cur = n;
+    if (counter) counter.textContent = n + 1 + " / " + scenes.length;
+    if (bar) bar.style.transform = "scaleX(" + (n + 1) / scenes.length + ")";
+    if (!quiet) history.replaceState(null, "", "#" + (n + 1));
+  }
+  addEventListener("keydown", function (e) {
+    if (["ArrowRight", "ArrowDown", "PageDown", " ", "Enter"].indexOf(e.key) > -1) { e.preventDefault(); step(1); }
+    else if (["ArrowLeft", "ArrowUp", "PageUp", "Backspace"].indexOf(e.key) > -1) { e.preventDefault(); step(-1); }
+    else if (e.key === "Home") go(0);
+    else if (e.key === "End") go(scenes.length - 1);
+    else if (e.key === "p" || e.key === "P") root.classList.toggle("is-paused");
+  });
+  deck.addEventListener("click", function (e) {
+    if (e.target.closest("a,button,input,label")) return;
+    var r = deck.getBoundingClientRect();
+    step(e.clientX < r.left + r.width / 3 ? -1 : 1);
+  });
+  addEventListener("resize", fit);
+  addEventListener("hashchange", function () { var h = parseInt(location.hash.slice(1), 10); if (h > 0) go(h - 1, true); });
+  fit();
+  var start = parseInt(location.hash.slice(1), 10);
+  go(start > 0 ? start - 1 : 0, true);
+})();
+</script>
+</body>
+</html>

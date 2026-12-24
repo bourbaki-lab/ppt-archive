@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="560" viewBox="0 0 560 280" role="img" aria-label="잎 가장자리 세 형태 알아보기">
+<polygon points="100,46 111,55 121,70 127,88 125,105 116,124 100,141 84,124 75,105 73,88 79,70 89,55" fill="color-mix(in oklab,var(--main,#14746e) 34%,var(--paper,#fffefa))" stroke="var(--main,#14746e)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<line x1="100" y1="58" x2="100" y2="154" stroke="var(--main,#14746e)" stroke-width="2"/>
+<text x="100" y="193" text-anchor="middle" fill="var(--ink,#172f37)" font-size="15" font-weight="700">밋밋한 가장자리</text>
+<text x="100" y="220" text-anchor="middle" fill="var(--muted,#455d65)" font-size="13" font-weight="500">연속된 곡선</text>
+<polygon points="278,46 287,57 285,60 297,62 294,68 303,72 298,77 306,82 300,88 307,94 302,100 305,104 297,113 299,117 288,128 278,141 268,128 257,117 259,113 251,104 254,100 249,94 256,88 250,82 258,77 253,72 262,68 259,62 271,60 269,57" fill="color-mix(in oklab,var(--main,#14746e) 34%,var(--paper,#fffefa))" stroke="var(--main,#14746e)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<line x1="278" y1="58" x2="278" y2="154" stroke="var(--main,#14746e)" stroke-width="2"/>
+<text x="278" y="193" text-anchor="middle" fill="var(--ink,#172f37)" font-size="15" font-weight="700">톱니 가장자리</text>
+<text x="278" y="220" text-anchor="middle" fill="var(--muted,#455d65)" font-size="13" font-weight="500">작게 뾰족한 톱니</text>
+<polygon points="456,46 468,62 466,77 479,64 484,79 471,94 488,88 487,103 471,116 479,112 474,125 456,141 438,125 433,112 441,116 425,103 424,88 441,94 428,79 433,64 446,77 444,62" fill="color-mix(in oklab,var(--main,#14746e) 34%,var(--paper,#fffefa))" stroke="var(--main,#14746e)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<line x1="456" y1="58" x2="456" y2="154" stroke="var(--main,#14746e)" stroke-width="2"/>
+<text x="456" y="193" text-anchor="middle" fill="var(--ink,#172f37)" font-size="15" font-weight="700">갈라진 가장자리</text>
+<text x="456" y="220" text-anchor="middle" fill="var(--muted,#455d65)" font-size="13" font-weight="500">안쪽까지 파인 홈</text>
+</svg>

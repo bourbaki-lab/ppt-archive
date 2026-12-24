@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="560" viewBox="0 0 560 280" role="img" aria-label="기증 도서가 목록에 오르기까지">
+<rect x="14" y="54" width="98" height="137" rx="6" fill="color-mix(in oklab,var(--main,#14746e) 16%,var(--paper,#fffefa))"/>
+<text x="63" y="100" text-anchor="middle" fill="var(--main,#14746e)" font-size="30" font-weight="750">S</text>
+<text x="63" y="132" text-anchor="middle" fill="var(--ink,#172f37)" font-size="16" font-weight="700">공급자</text>
+<text x="63" y="164" text-anchor="middle" fill="var(--ink,#172f37)" font-size="14" font-weight="500">기증자</text>
+<rect x="122" y="54" width="98" height="137" rx="6" fill="color-mix(in oklab,var(--point,#aa4829) 12%,var(--paper,#fffefa))"/>
+<text x="171" y="100" text-anchor="middle" fill="var(--main,#14746e)" font-size="30" font-weight="750">I</text>
+<text x="171" y="132" text-anchor="middle" fill="var(--ink,#172f37)" font-size="16" font-weight="700">입력</text>
+<text x="171" y="164" text-anchor="middle" fill="var(--ink,#172f37)" font-size="14" font-weight="500">기증 도서</text>
+<rect x="230" y="54" width="98" height="137" rx="6" fill="color-mix(in oklab,var(--main,#14746e) 16%,var(--paper,#fffefa))"/>
+<text x="279" y="100" text-anchor="middle" fill="var(--main,#14746e)" font-size="30" font-weight="750">P</text>
+<text x="279" y="132" text-anchor="middle" fill="var(--ink,#172f37)" font-size="16" font-weight="700">과정</text>
+<text x="279" y="164" text-anchor="middle" fill="var(--ink,#172f37)" font-size="14" font-weight="500">검수·등록</text>
+<rect x="338" y="54" width="98" height="137" rx="6" fill="color-mix(in oklab,var(--point,#aa4829) 12%,var(--paper,#fffefa))"/>
+<text x="387" y="100" text-anchor="middle" fill="var(--main,#14746e)" font-size="30" font-weight="750">O</text>
+<text x="387" y="132" text-anchor="middle" fill="var(--ink,#172f37)" font-size="16" font-weight="700">출력</text>
+<text x="387" y="164" text-anchor="middle" fill="var(--ink,#172f37)" font-size="14" font-weight="500">목록 항목</text>
+<rect x="446" y="54" width="98" height="137" rx="6" fill="color-mix(in oklab,var(--main,#14746e) 16%,var(--paper,#fffefa))"/>
+<text x="495" y="100" text-anchor="middle" fill="var(--main,#14746e)" font-size="30" font-weight="750">C</text>
+<text x="495" y="132" text-anchor="middle" fill="var(--ink,#172f37)" font-size="16" font-weight="700">고객</text>
+<text x="495" y="164" text-anchor="middle" fill="var(--ink,#172f37)" font-size="14" font-weight="500">열람자</text>
+<text x="25" y="236" text-anchor="start" fill="var(--muted,#455d65)" font-size="14" font-weight="500">공정의 시작은 기증 도서 인수, 끝은 목록 공개</text>
+</svg>

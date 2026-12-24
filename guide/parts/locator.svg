@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="560" viewBox="0 0 560 280" role="img" aria-label="작은도서관을 찾아가는 약도">
+<polygon points="39,55 101,31 165,52 146,114 87,124 47,102" fill="color-mix(in oklab,var(--ink,#172f37) 13%,var(--paper,#fffefa))" stroke="var(--paper,#fffefa)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="165,52 215,33 257,59 250,109 200,124 146,114" fill="color-mix(in oklab,var(--ink,#172f37) 13%,var(--paper,#fffefa))" stroke="var(--paper,#fffefa)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="257,59 293,47 329,77 315,123 276,139 250,109" fill="color-mix(in oklab,var(--ink,#172f37) 13%,var(--paper,#fffefa))" stroke="var(--paper,#fffefa)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="47,102 87,124 146,114 157,170 115,196 69,185 52,158" fill="color-mix(in oklab,var(--ink,#172f37) 13%,var(--paper,#fffefa))" stroke="var(--paper,#fffefa)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="146,114 200,124 250,109 243,171 209,193 157,170" fill="color-mix(in oklab,var(--ink,#172f37) 13%,var(--paper,#fffefa))" stroke="var(--paper,#fffefa)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="250,109 276,139 315,123 312,165 259,194 243,171" fill="color-mix(in oklab,var(--ink,#172f37) 13%,var(--paper,#fffefa))" stroke="var(--paper,#fffefa)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="173" y="129" width="55" height="49" rx="0" fill="none" stroke="var(--point,#aa4829)"/>
+<circle cx="195" cy="151" r="5" fill="var(--point,#aa4829)"/>
+<line x1="228" y1="129" x2="350" y2="43" stroke="var(--point,#aa4829)" stroke-width="1" stroke-dasharray="4 4"/>
+<line x1="228" y1="178" x2="350" y2="207" stroke="var(--point,#aa4829)" stroke-width="1" stroke-dasharray="4 4"/>
+<rect x="350" y="43" width="174" height="164" rx="0" fill="color-mix(in oklab,var(--ink,#172f37) 7%,var(--paper,#fffefa))" stroke="var(--point,#aa4829)"/>
+<line x1="387" y1="47" x2="387" y2="202" stroke="var(--paper,#fffefa)" stroke-width="9"/>
+<line x1="455" y1="47" x2="455" y2="202" stroke="var(--paper,#fffefa)" stroke-width="9"/>
+<line x1="498" y1="47" x2="498" y2="202" stroke="var(--paper,#fffefa)" stroke-width="9"/>
+<line x1="354" y1="83" x2="520" y2="83" stroke="var(--paper,#fffefa)" stroke-width="10"/>
+<line x1="354" y1="141" x2="520" y2="141" stroke="var(--paper,#fffefa)" stroke-width="10"/>
+<line x1="354" y1="178" x2="520" y2="178" stroke="var(--paper,#fffefa)" stroke-width="10"/>
+<rect x="390" y="90" width="25" height="23" rx="0" fill="color-mix(in oklab,var(--main,#14746e) 45%,var(--paper,#fffefa))"/>
+<text x="403" y="129" text-anchor="middle" fill="var(--ink,#172f37)" font-size="12" font-weight="500">공원</text>
+<circle cx="461" cy="136" r="7" fill="var(--point,#aa4829)"/>
+<text x="458" y="164" text-anchor="middle" fill="var(--ink,#172f37)" font-size="13" font-weight="700">작은도서관</text>
+<text x="175" y="236" text-anchor="middle" fill="var(--muted,#455d65)" font-size="15" font-weight="500">도시 전체</text>
+<text x="437" y="236" text-anchor="middle" fill="var(--muted,#455d65)" font-size="15" font-weight="500">중앙 구역 확대</text>
+</svg>

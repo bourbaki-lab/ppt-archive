@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="ko" data-editable-document="v1">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>달무리 독서등 공개 발표 · 스포트라이트 발표 견본</title>
+<style>
+:root{--bg:#050504;--stage:#0c0b09;--ink:#f4ead8;--gold:#e9b866;--warm:#ffd88f;--muted:#a3957c;--dim:#958a79;--accent:#e9b866;
+  --serif:"AppleMyungjo","Nanum Myeongjo","Noto Serif KR","Batang",serif;
+  --sans:-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;--mono:Menlo,"SF Mono",monospace;--leave-ms:650}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%}
+body{background:var(--bg);font-family:var(--sans);color:var(--ink);-webkit-font-smoothing:antialiased;word-break:keep-all}
+/* 기본(스크립트 없음): 장면을 위아래로 쌓고, 모든 장면의 최종 상태를 보여 준다 */
+.deck{display:grid;gap:24px;justify-content:center;padding:24px 0}
+.scene{position:relative;width:1280px;height:720px;overflow:hidden;background:radial-gradient(ellipse 900px 620px at 50% 58%,#1a1611 0,#0e0d0a 62%,#070605 100%)}
+.hud,.notes{display:none}
+/* 발표 모드(스크립트가 html에 .is-deck을 붙인다) */
+.is-deck,.is-deck body{height:100%;overflow:hidden}
+.is-deck .deck{display:block;position:absolute;left:50%;top:50%;width:1280px;height:720px;margin:-360px 0 0 -640px;padding:0;transform-origin:center}
+.is-deck .scene{position:absolute;inset:0;visibility:hidden}
+.is-deck .scene.is-active,.is-deck .scene.is-leaving{visibility:visible}
+.is-deck .scene.is-active{z-index:1}
+.is-deck .scene.is-leaving{z-index:2}
+.is-deck .hud{display:flex;position:absolute;left:0;right:0;bottom:0;height:34px;align-items:center;gap:16px;padding:0 28px;font:600 12px/1 var(--mono);color:var(--dim);z-index:10;pointer-events:none}
+.hud .bar{flex:1;height:2px;background:rgba(255,255,255,.10)}
+.hud .bar i{display:block;height:100%;background:var(--accent);transform-origin:left;transform:scaleX(0);transition:transform .5s ease}
+/* 장면 내용 — 기본 상태가 최종 상태다 */
+.art{position:absolute;inset:0;width:1280px;height:720px}
+.tag{position:absolute;left:96px;top:72px;font:600 16px/1 var(--mono);letter-spacing:.12em;color:var(--gold)}
+.kicker{position:absolute;left:96px;font:400 28px/1.3 var(--serif);color:var(--muted)}
+.title{position:absolute;left:96px;font:400 54px/1.22 var(--serif);letter-spacing:-.01em;color:var(--ink)}
+.hero{font-size:150px;line-height:1;letter-spacing:-.03em}
+.note{position:absolute;font:400 24px/1.55 var(--sans);color:var(--muted)}
+.note b{color:var(--ink);font-weight:600}
+.big{position:absolute;font:400 30px/1.3 var(--serif);color:var(--ink)}
+.num{position:absolute;font:300 96px/1 var(--serif);color:var(--warm);letter-spacing:-.03em;text-align:center}
+.num small{font-size:40px;margin-left:4px}
+.lab{position:absolute;text-align:center;font:400 24px/1.45 var(--sans);color:var(--muted)}
+.lab b{display:block;font:400 30px/1.3 var(--serif);color:var(--ink);margin-bottom:6px}
+.k{position:absolute;font:600 18px/1 var(--mono);letter-spacing:.1em;color:var(--gold);text-align:center}
+.foot{position:absolute;left:0;right:0;bottom:58px;text-align:center;font:500 18px/1 var(--sans);letter-spacing:.06em;color:var(--dim)}
+/* 스포트라이트: 장면 전체를 덮는 어둠 층. 가운데 타원 구멍(radial-gradient)의 위치·크기를 움직인다.
+   기본 값은 구멍이 화면보다 커서 전부 보인다 = 최종 상태 */
+@property --sx{syntax:"<length>";inherits:false;initial-value:640px}
+@property --sy{syntax:"<length>";inherits:false;initial-value:360px}
+@property --sr{syntax:"<length>";inherits:false;initial-value:1900px}
+.spot{position:absolute;inset:0;z-index:5;pointer-events:none;--sx:640px;--sy:360px;--sr:1900px;
+  background:radial-gradient(var(--sr) calc(var(--sr) * .7) at var(--sx) var(--sy),rgba(255,216,143,.07) 0%,rgba(255,216,143,.03) 60%,rgba(5,5,4,.95) 100%)}
+/* 움직임은 발표 모드의 현재 장면에만 건다 */
+.is-deck .scene.is-active .spot{animation:tour 5.4s cubic-bezier(.55,0,.3,1) .15s both}
+.is-deck .scene.is-leaving .spot{animation:close .6s cubic-bezier(.5,0,.75,.6) both}
+.is-deck .scene.is-active .beam{animation:switchon 1.1s .35s ease-out both}
+.is-deck .scene.is-active .dust{animation:drift 7s linear infinite}
+@keyframes tour{
+  0%{--sx:var(--x1);--sy:var(--y1);--sr:0px}
+  10%{--sx:var(--x1);--sy:var(--y1);--sr:var(--r1)}
+  27%{--sx:var(--x1);--sy:var(--y1);--sr:var(--r1)}
+  40%{--sx:var(--x2);--sy:var(--y2);--sr:var(--r2)}
+  56%{--sx:var(--x2);--sy:var(--y2);--sr:var(--r2)}
+  69%{--sx:var(--x3);--sy:var(--y3);--sr:var(--r3)}
+  84%{--sx:var(--x3);--sy:var(--y3);--sr:var(--r3)}
+  100%{--sx:640px;--sy:360px;--sr:1900px}}
+@keyframes close{from{--sx:var(--x1);--sy:var(--y1);--sr:1100px}to{--sx:var(--x1);--sy:var(--y1);--sr:0px}}
+@keyframes switchon{from{opacity:0}30%{opacity:.5}45%{opacity:.25}to{opacity:1}}
+@keyframes drift{from{transform:translateY(0)}to{transform:translateY(-40px)}}
+.is-paused *,.is-paused *::before,.is-paused *::after{animation-play-state:paused!important}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:0s!important;animation-delay:0s!important;transition-duration:0s!important}
+  .is-deck .scene.is-active .dust{animation:none}
+  .is-deck .scene.is-leaving{visibility:hidden}
+}
+/* data-diagram으로 그리는 인포그래픽의 색과 모양. 쓰는 법: guide/diagrams.md */
+.deck{--fig-main:#f4ead8;--fig-point:#e9b866;--fig-look:soft;--fig-corner:0;--fig-line:1.5}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="m1448-cone" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd88f" stop-opacity=".55"/><stop offset="1" stop-color="#ffd88f" stop-opacity=".04"/></linearGradient>
+    <radialGradient id="m1448-pool"><stop offset="0" stop-color="#ffd88f" stop-opacity=".42"/><stop offset=".6" stop-color="#ffb85c" stop-opacity=".12"/><stop offset="1" stop-color="#ffb85c" stop-opacity="0"/></radialGradient>
+    <symbol id="m1448-lamp" viewBox="0 0 320 440">
+      <ellipse cx="110" cy="412" rx="86" ry="15" fill="#1d1812" stroke="#e9b866" stroke-width="2"/>
+      <path d="M110 404 L152 236 L250 122" fill="none" stroke="#e9b866" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="152" cy="236" r="10" fill="#0e0c0a" stroke="#e9b866" stroke-width="3"/>
+      <circle cx="110" cy="404" r="7" fill="#e9b866"/>
+      <g transform="rotate(30 250 122)"><path d="M206 124 Q250 70 294 124 Z" fill="#2b2319" stroke="#f3c877" stroke-width="2.5"/><ellipse cx="250" cy="125" rx="44" ry="8" fill="#ffe7b0"/></g>
+    </symbol>
+    <symbol id="m1448-book" viewBox="0 0 240 70">
+      <path d="M120 16 Q70 0 8 10 L2 58 Q66 50 120 66 Z" fill="#efe3c8" stroke="#bfa77a" stroke-width="1.5"/>
+      <path d="M120 16 Q170 0 232 10 L238 58 Q174 50 120 66 Z" fill="#f6ecd6" stroke="#bfa77a" stroke-width="1.5"/>
+      <path d="M26 22 Q70 14 108 26 M26 32 Q70 24 108 36 M26 42 Q70 34 108 46 M134 26 Q172 14 216 22 M134 36 Q172 24 216 32 M134 46 Q172 34 216 42" stroke="#b9a57f" stroke-width="2" fill="none"/>
+    </symbol>
+  </defs>
+</svg>
+<main class="deck" aria-roledescription="발표" data-edit-id="deck" data-edit-kind="page">
+
+  <section class="scene" aria-label="1장 · 표지" data-edit-id="s1" data-edit-kind="section" style="--x1:1032px;--y1:262px;--r1:170px;--x2:1085px;--y2:585px;--r2:220px;--x3:330px;--y3:350px;--r3:380px">
+    <svg class="art" viewBox="0 0 1280 720" role="img" aria-label="책상 위 독서등이 펼친 책 한 권만 비추는 그림" data-edit-id="s1-art" data-edit-kind="image">
+      <ellipse cx="1080" cy="598" rx="250" ry="70" fill="url(#m1448-pool)"/>
+      <path d="M0 610 H1280" stroke="#2a241b" stroke-width="2"/>
+      <polygon class="beam" points="1012,282 1058,296 1220,592 950,592" fill="url(#m1448-cone)"/>
+      <use href="#m1448-lamp" x="782" y="158" width="320" height="440"/>
+      <use href="#m1448-book" x="965" y="560" width="240" height="70"/>
+      <g class="dust" fill="#ffe2a8" opacity=".55"><circle cx="1050" cy="380" r="1.6"/><circle cx="1110" cy="450" r="1.2"/><circle cx="1080" cy="520" r="1.8"/><circle cx="1150" cy="500" r="1.1"/><circle cx="1030" cy="470" r="1.3"/></g>
+    </svg>
+    <p class="tag" data-edit-id="s1-tag" data-edit-kind="text">가상 제품 · 가상 자료 · 신제품 공개 발표</p>
+    <p class="kicker" style="top:196px" data-edit-id="s1-kicker" data-edit-kind="text">새 독서등을 소개한다</p>
+    <h1 class="title hero" style="top:250px" data-edit-id="s1-title" data-edit-kind="heading">달무리</h1>
+    <p class="note" style="left:100px;top:440px;width:560px" data-edit-id="s1-note" data-edit-kind="text">책 한 쪽만 밝히고 방은 어둡게 두는 작은 등. 빛이 움직이는 순서대로 이야기한다.</p>
+    <div class="spot" aria-hidden="true"></div>
+  </section>
+
+  <section class="scene" aria-label="2장 · 밤의 독서등이 실패하는 두 가지" data-edit-id="s2" data-edit-kind="section" style="--x1:346px;--y1:430px;--r1:300px;--x2:934px;--y2:430px;--r2:300px;--x3:620px;--y3:130px;--r3:560px">
+    <p class="tag" data-edit-id="s2-tag" data-edit-kind="text">01 · 문제</p>
+    <h2 class="title" style="top:104px" data-edit-id="s2-title" data-edit-kind="heading">밤의 독서등은 두 가지로 실패한다</h2>
+    <svg class="art" viewBox="0 0 1280 720" role="img" aria-label="왼쪽은 방 전체를 비추는 넓은 빛, 오른쪽은 책 가운데만 비추는 좁은 빛" data-edit-id="s2-art" data-edit-kind="image">
+      <g fill="none" stroke="#4a4032" stroke-width="1.5"><rect x="110" y="250" width="472" height="390" rx="6"/><rect x="698" y="250" width="472" height="390" rx="6"/></g>
+      <ellipse cx="346" cy="372" rx="200" ry="96" fill="url(#m1448-pool)"/>
+      <rect x="186" y="396" width="300" height="30" rx="6" fill="#2a231a" stroke="#8a7656"/><rect x="200" y="368" width="56" height="26" rx="10" fill="#efe3c8" opacity=".8"/><circle cx="246" cy="362" r="17" fill="#3a3024" stroke="#8a7656"/><path d="M262 376 Q300 350 360 356 Q430 352 478 372 L478 398 H262 Z" fill="#5a4a36" stroke="#a08a64"/>
+      <text x="466" y="352" font-family="Menlo,monospace" font-size="22" fill="#a3957c">z z</text>
+      <ellipse cx="934" cy="362" rx="56" ry="28" fill="url(#m1448-pool)"/>
+      <use href="#m1448-book" x="814" y="326" width="240" height="70"/>
+      <path d="M824 340 L846 386 M1044 340 L1022 386" stroke="#0c0b09" stroke-width="22" opacity=".55"/>
+    </svg>
+    <p class="big" style="left:150px;top:470px" data-edit-id="s2-a-h" data-edit-kind="heading">너무 넓은 빛</p>
+    <p class="note" style="left:150px;top:520px;width:400px" data-edit-id="s2-a-t" data-edit-kind="text">방 전체가 밝아져 옆 사람이 잠에서 깬다.</p>
+    <p class="big" style="left:738px;top:470px" data-edit-id="s2-b-h" data-edit-kind="heading">너무 좁은 빛</p>
+    <p class="note" style="left:738px;top:520px;width:400px" data-edit-id="s2-b-t" data-edit-kind="text">쪽 가운데만 밝고 가장자리 글자는 어둡게 남는다.</p>
+    <div class="spot" aria-hidden="true"></div>
+  </section>
+
+  <section class="scene" aria-label="3장 · 생김새" data-edit-id="s3" data-edit-kind="section" style="--x1:860px;--y1:250px;--r1:380px;--x2:330px;--y2:420px;--r2:340px;--x3:740px;--y3:560px;--r3:400px">
+    <p class="tag" data-edit-id="s3-tag" data-edit-kind="text">02 · 생김새</p>
+    <h2 class="title" style="top:104px;width:420px" data-edit-id="s3-title" data-edit-kind="heading">손바닥만 한 받침, 두 마디 팔</h2>
+    <svg class="art" viewBox="0 0 1280 720" role="img" aria-label="독서등의 고개, 팔, 받침을 가리키는 설명선" data-edit-id="s3-art" data-edit-kind="image">
+      <ellipse cx="560" cy="600" rx="190" ry="40" fill="url(#m1448-pool)"/>
+      <use href="#m1448-lamp" x="420" y="160" width="320" height="440"/>
+      <g stroke="#e9b866" stroke-width="1.5" fill="none" stroke-dasharray="4 6"><path d="M700 268 L790 232 H820"/><path d="M572 396 L490 430 H360"/><path d="M600 572 L690 556 H820"/></g>
+      <g fill="#e9b866"><circle cx="700" cy="268" r="5"/><circle cx="572" cy="396" r="5"/><circle cx="600" cy="572" r="5"/></g>
+    </svg>
+    <p class="big" style="left:836px;top:196px" data-edit-id="s3-a-h" data-edit-kind="heading">고개</p>
+    <p class="note" style="left:836px;top:244px;width:360px" data-edit-id="s3-a-t" data-edit-kind="text">좌우로 270° 돌아 책 쪽으로 향한다.</p>
+    <p class="big" style="left:96px;top:394px;text-align:right;width:250px" data-edit-id="s3-b-h" data-edit-kind="heading">팔</p>
+    <p class="note" style="left:46px;top:442px;width:300px;text-align:right" data-edit-id="s3-b-t" data-edit-kind="text">두 마디라 한 손으로 접고 편다.</p>
+    <p class="big" style="left:836px;top:520px" data-edit-id="s3-c-h" data-edit-kind="heading">받침</p>
+    <p class="note" style="left:836px;top:568px;width:360px" data-edit-id="s3-c-t" data-edit-kind="text">손바닥 크기, 무게 680g.</p>
+    <div class="spot" aria-hidden="true"></div>
+  </section>
+
+  <section class="scene" aria-label="4장 · 빛의 크기" data-edit-id="s4" data-edit-kind="section" style="--x1:250px;--y1:430px;--r1:230px;--x2:640px;--y2:430px;--r2:260px;--x3:1030px;--y3:430px;--r3:300px">
+    <p class="tag" data-edit-id="s4-tag" data-edit-kind="text">03 · 빛의 크기</p>
+    <h2 class="title" style="top:104px" data-edit-id="s4-title" data-edit-kind="heading">빛의 지름을 책 크기에 맞춘다</h2>
+    <svg class="art" viewBox="0 0 1280 720" role="img" aria-label="문고판, 단행본, 그림책 위에 각각 22, 30, 40센티미터 지름의 빛 원" data-edit-id="s4-art" data-edit-kind="image">
+      <g fill="url(#m1448-pool)"><circle cx="250" cy="390" r="78"/><circle cx="640" cy="390" r="104"/><circle cx="1030" cy="390" r="136"/></g>
+      <g fill="none" stroke="#e9b866" stroke-width="1.5" stroke-dasharray="3 6"><circle cx="250" cy="390" r="78"/><circle cx="640" cy="390" r="104"/><circle cx="1030" cy="390" r="136"/></g>
+      <use href="#m1448-book" x="196" y="372" width="108" height="32"/>
+      <use href="#m1448-book" x="566" y="366" width="148" height="44"/>
+      <use href="#m1448-book" x="934" y="360" width="192" height="58"/>
+    </svg>
+    <p class="lab" style="left:130px;top:548px;width:240px" data-edit-id="s4-a" data-edit-kind="text"><b>문고판</b>지름 22cm</p>
+    <p class="lab" style="left:520px;top:548px;width:240px" data-edit-id="s4-b" data-edit-kind="text"><b>단행본</b>지름 30cm</p>
+    <p class="lab" style="left:910px;top:548px;width:240px" data-edit-id="s4-c" data-edit-kind="text"><b>큰 그림책</b>지름 40cm</p>
+    <div class="spot" aria-hidden="true"></div>
+  </section>
+
+  <section class="scene" aria-label="5장 · 빛의 색" data-edit-id="s5" data-edit-kind="section" style="--x1:290px;--y1:390px;--r1:240px;--x2:640px;--y2:390px;--r2:240px;--x3:990px;--y3:390px;--r3:240px">
+    <p class="tag" data-edit-id="s5-tag" data-edit-kind="text">04 · 빛의 색</p>
+    <h2 class="title" style="top:104px" data-edit-id="s5-title" data-edit-kind="heading">밤이 깊을수록 빛은 노랗게 바뀐다</h2>
+    <svg class="art" viewBox="0 0 1280 720" role="img" aria-label="밤 9시 4000K, 밤 11시 3000K, 새벽 1시 2200K로 점점 노래지는 빛의 원 세 개" data-edit-id="s5-art" data-edit-kind="image">
+      <path d="M290 380 H990" stroke="#4a4032" stroke-width="2" stroke-dasharray="2 8"/>
+      <circle cx="290" cy="380" r="70" fill="#fff4de"/><circle cx="640" cy="380" r="70" fill="#ffd79a"/><circle cx="990" cy="380" r="70" fill="#ffaa52"/>
+      <g fill="none" stroke-width="22" stroke-opacity=".14"><circle cx="290" cy="380" r="88" stroke="#fff4de"/><circle cx="640" cy="380" r="88" stroke="#ffd79a"/><circle cx="990" cy="380" r="88" stroke="#ffaa52"/></g>
+    </svg>
+    <p class="k" style="left:190px;top:258px;width:200px" data-edit-id="s5-k1" data-edit-kind="text">밤 9시</p>
+    <p class="k" style="left:540px;top:258px;width:200px" data-edit-id="s5-k2" data-edit-kind="text">밤 11시</p>
+    <p class="k" style="left:890px;top:258px;width:200px" data-edit-id="s5-k3" data-edit-kind="text">새벽 1시</p>
+    <p class="num" style="left:140px;top:486px;width:300px;font-size:64px" data-edit-id="s5-n1" data-edit-kind="text">4000K</p>
+    <p class="num" style="left:490px;top:486px;width:300px;font-size:64px" data-edit-id="s5-n2" data-edit-kind="text">3000K</p>
+    <p class="num" style="left:840px;top:486px;width:300px;font-size:64px" data-edit-id="s5-n3" data-edit-kind="text">2200K</p>
+    <p class="note" style="left:0;width:1280px;top:590px;text-align:center" data-edit-id="s5-note" data-edit-kind="text">색온도 숫자가 낮을수록 빛은 노랗고 따뜻하게 보인다.</p>
+    <div class="spot" aria-hidden="true"></div>
+  </section>
+
+  <section class="scene" aria-label="6장 · 숫자로 보는 달무리" data-edit-id="s6" data-edit-kind="section" style="--x1:250px;--y1:400px;--r1:250px;--x2:640px;--y2:400px;--r2:250px;--x3:1030px;--y3:400px;--r3:270px">
+    <p class="tag" data-edit-id="s6-tag" data-edit-kind="text">05 · 숫자 (가상 수치)</p>
+    <h2 class="title" style="top:104px" data-edit-id="s6-title" data-edit-kind="heading">숫자로 보는 달무리</h2>
+    <svg class="art" viewBox="0 0 1280 720" aria-hidden="true">
+      <g fill="url(#m1448-pool)"><ellipse cx="250" cy="380" rx="170" ry="80"/><ellipse cx="640" cy="380" rx="170" ry="80"/><ellipse cx="1030" cy="380" rx="170" ry="80"/></g>
+      <g stroke="#3d352a" stroke-width="1.5"><path d="M445 300 V520 M835 300 V520"/></g>
+    </svg>
+    <p class="num" style="left:100px;top:322px;width:300px" data-edit-id="s6-n1" data-edit-kind="text">40<small>일</small></p>
+    <p class="lab" style="left:100px;top:446px;width:300px" data-edit-id="s6-l1" data-edit-kind="text">한 번 충전으로<br>하루 1시간씩 켤 때</p>
+    <p class="num" style="left:490px;top:322px;width:300px" data-edit-id="s6-n2" data-edit-kind="text">30<small>분</small></p>
+    <p class="lab" style="left:490px;top:446px;width:300px" data-edit-id="s6-l2" data-edit-kind="text">잠들기 전<br>빛이 스스로 줄어드는 시간</p>
+    <p class="num" style="left:850px;top:330px;width:360px;font-size:78px" data-edit-id="s6-n3" data-edit-kind="text">89,000<small>원</small></p>
+    <p class="lab" style="left:880px;top:446px;width:300px" data-edit-id="s6-l3" data-edit-kind="text">출시 가격<br>(가상 가격)</p>
+    <div class="spot" aria-hidden="true"></div>
+  </section>
+
+  <section class="scene" aria-label="7장 · 마무리" data-edit-id="s7" data-edit-kind="section" style="--x1:410px;--y1:262px;--r1:170px;--x2:460px;--y2:585px;--r2:220px;--x3:910px;--y3:330px;--r3:400px">
+    <svg class="art" viewBox="0 0 1280 720" role="img" aria-label="불 켜진 독서등과 펼친 책" data-edit-id="s7-art" data-edit-kind="image">
+      <ellipse cx="460" cy="598" rx="250" ry="70" fill="url(#m1448-pool)"/>
+      <path d="M0 610 H1280" stroke="#2a241b" stroke-width="2"/>
+      <polygon class="beam" points="390,282 436,296 600,592 330,592" fill="url(#m1448-cone)"/>
+      <use href="#m1448-lamp" x="160" y="158" width="320" height="440"/>
+      <use href="#m1448-book" x="345" y="560" width="240" height="70"/>
+      <g class="dust" fill="#ffe2a8" opacity=".55"><circle cx="430" cy="380" r="1.6"/><circle cx="490" cy="450" r="1.2"/><circle cx="460" cy="520" r="1.8"/><circle cx="530" cy="500" r="1.1"/></g>
+    </svg>
+    <p class="tag" style="left:700px" data-edit-id="s7-tag" data-edit-kind="text">06 · 마무리</p>
+    <h2 class="title" style="left:700px;top:200px;font-size:72px" data-edit-id="s7-title" data-edit-kind="heading">방은 어둡게,<br>책은 밝게.</h2>
+    <p class="note" style="left:704px;top:400px;width:480px" data-edit-id="s7-note" data-edit-kind="text"><b>달무리 독서등</b> · 3월 출시 예정(가상 일정)<br>질문을 받는다.</p>
+    <p class="foot" data-edit-id="s7-foot" data-edit-kind="text">견본 · 가상 자료</p>
+    <div class="spot" aria-hidden="true"></div>
+  </section>
+
+  <div class="hud" aria-hidden="true"><span data-counter>1 / 7</span><span class="bar"><i data-progress></i></span><span>← → 넘기기 · P 멈춤</span></div>
+</main>
+<script>
+/* 발표 런타임: 화면 맞춤, 장면 넘기기(키보드·클릭·#번호), 움직임 다시 재생. 스크립트가 없으면 장면이 위아래로 쌓여 그대로 읽힌다.
+   추가: 나가는 움직임 길이는 :root의 --leave-ms, 넘기는 방향은 html[data-dir="next|back"]로 CSS에 알린다. P 키는 모든 움직임을 멈추고 다시 재생한다(WCAG 2.2.2). */
+(function () {
+  var root = document.documentElement, deck = document.querySelector(".deck");
+  var scenes = [].slice.call(document.querySelectorAll(".scene"));
+  if (!deck || !scenes.length) return;
+  root.classList.add("is-deck");
+  var cur = -1, counter = document.querySelector("[data-counter]"), bar = document.querySelector("[data-progress]");
+  var leaveMs = parseFloat(getComputedStyle(root).getPropertyValue("--leave-ms")) || 700;
+  function fit() { deck.style.transform = "scale(" + Math.min(innerWidth / 1280, innerHeight / 720) + ")"; }
+  function step(d) { var n = cur + d; while (scenes[n] && scenes[n].hasAttribute("data-hidden")) n += d; if (scenes[n]) go(n); }
+  function go(n, quiet) {
+    n = Math.max(0, Math.min(scenes.length - 1, n));
+    if (n === cur) return;
+    root.setAttribute("data-dir", n < cur ? "back" : "next");
+    var prev = scenes[cur];
+    if (prev) {
+      prev.classList.remove("is-active");
+      prev.classList.add("is-leaving");
+      clearTimeout(prev.leaveTimer);
+      prev.leaveTimer = setTimeout(function () { prev.classList.remove("is-leaving"); }, leaveMs);
+    }
+    var next = scenes[n];
+    clearTimeout(next.leaveTimer);
+    next.classList.remove("is-leaving");
+    void next.offsetWidth;
+    next.classList.add("is-active");
+    cur = n;
+    if (counter) counter.textContent = n + 1 + " / " + scenes.length;
+    if (bar) bar.style.transform = "scaleX(" + (n + 1) / scenes.length + ")";
+    if (!quiet) history.replaceState(null, "", "#" + (n + 1));
+  }
+  addEventListener("keydown", function (e) {
+    if (["ArrowRight", "ArrowDown", "PageDown", " ", "Enter"].indexOf(e.key) > -1) { e.preventDefault(); step(1); }
+    else if (["ArrowLeft", "ArrowUp", "PageUp", "Backspace"].indexOf(e.key) > -1) { e.preventDefault(); step(-1); }
+    else if (e.key === "Home") go(0);
+    else if (e.key === "End") go(scenes.length - 1);
+    else if (e.key === "p" || e.key === "P") root.classList.toggle("is-paused");
+  });
+  deck.addEventListener("click", function (e) {
+    if (e.target.closest("a,button,input,label")) return;
+    var r = deck.getBoundingClientRect();
+    step(e.clientX < r.left + r.width / 3 ? -1 : 1);
+  });
+  addEventListener("resize", fit);
+  addEventListener("hashchange", function () { var h = parseInt(location.hash.slice(1), 10); if (h > 0) go(h - 1, true); });
+  fit();
+  var start = parseInt(location.hash.slice(1), 10);
+  go(start > 0 ? start - 1 : 0, true);
+})();
+</script>
+</body>
+</html>

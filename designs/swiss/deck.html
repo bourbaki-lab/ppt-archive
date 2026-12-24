@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="ko" data-editable-document="v1">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>밤에도 도시는 시끄럽다 · 슬라이드 덱 (가상 자료)</title>
+<style>
+:root{--ink:#16181d;--paper:#ffffff;--accent:#e5322d;
+  --sans:-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%}
+h1,h2,h3,blockquote{text-wrap:balance}p,li,dd,td{text-wrap:pretty}
+body{background:#1b1c1f;color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;word-break:keep-all;overflow-wrap:break-word}
+/* 스크립트가 없으면 장을 위아래로 쌓는다 */
+.deck{display:grid;gap:24px;justify-content:center;padding:24px 0}
+.scene{position:relative;width:1280px;height:720px;overflow:hidden;background:var(--paper)}
+.hud,.notes{display:none}
+/* 발표 모드 */
+.is-deck,.is-deck body{height:100%;overflow:hidden}
+.is-deck .deck{display:block;position:absolute;left:50%;top:50%;width:1280px;height:720px;margin:-360px 0 0 -640px;padding:0;transform-origin:center}
+.is-deck .scene{position:absolute;inset:0;visibility:hidden}
+.is-deck .scene.is-active{visibility:visible}
+.is-deck .scene.is-active{animation:slide-in .28s ease-out both}
+@keyframes slide-in{from{opacity:0}}
+.is-deck .hud{display:block;position:absolute;right:18px;bottom:14px;z-index:20;padding:6px 11px;border-radius:99px;background:rgba(0,0,0,.66);color:#fff;font:600 15px/1 var(--sans);font-variant-numeric:tabular-nums;pointer-events:none;opacity:0}
+.is-deck .hud.show{animation:hud 2.2s ease both}
+@keyframes hud{0%,70%{opacity:1}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:0s!important;animation-delay:0s!important;transition-duration:0s!important}}
+@media print{@page{size:1280px 720px;margin:0}body{background:none}.is-deck,.is-deck body{height:auto;overflow:visible}
+  .deck,.is-deck .deck{display:block;position:static;margin:0;padding:0;height:auto;transform:none!important}
+  .scene,.is-deck .scene{position:relative;visibility:visible;break-after:page;print-color-adjust:exact;-webkit-print-color-adjust:exact}.hud,.is-deck .hud{display:none}}
+
+.scene{--red:#e4002b;--ink:#101112;color:var(--ink);font-family:"Helvetica Neue","Apple SD Gothic Neo",sans-serif}
+.scene svg{position:absolute;display:block;overflow:visible}
+.scene :is(rect,circle){fill:var(--ink)}.scene .r{fill:var(--red)}
+.kick{position:absolute;left:64px;top:52px;font:700 20px/1.35 inherit;font-family:inherit;font-size:20px;font-weight:700}
+.kick+.kick{left:704px}
+.ttl{position:absolute;left:64px;font-weight:800;letter-spacing:-.055em;line-height:1.02}
+.body{position:absolute;font-size:24px;line-height:1.55;font-weight:500}
+.src{position:absolute;left:64px;bottom:36px;font-size:18px;color:#55585c}
+.rule{position:absolute;height:6px;background:var(--ink)}
+.big{position:absolute;font-weight:800;letter-spacing:-.06em;line-height:.86}
+.c1 .ttl{top:128px;font-size:150px}
+.c2 .ttl{top:150px;width:760px;font-size:78px;line-height:1.12}
+.c2 .pair{position:absolute;left:886px;top:160px;width:330px}.c2 .pair b{display:block;font-size:92px;font-weight:800;letter-spacing:-.05em;line-height:1}.c2 .pair p{font-size:22px;line-height:1.45;margin:10px 0 44px}
+.c3 .ttl,.c4 .ttl{top:128px;width:470px;font-size:58px;line-height:1.14}
+.c3 dl{position:absolute;left:64px;top:410px;width:430px;font-size:22px}.c3 dl div{display:flex;justify-content:space-between;border-top:2px solid var(--ink);padding:13px 0}.c3 dd{font-weight:700}
+.c4 .big{left:52px;top:150px;font-size:300px;color:var(--red)}.c4 .of{position:absolute;left:64px;top:436px;font-size:44px;font-weight:800;letter-spacing:-.03em}
+.c4 .o{fill:#fff;stroke:var(--ink);stroke-width:4}
+.c5 .ttl{top:112px;width:1000px;font-size:52px;line-height:1.16}.c5 text{font-size:20px;font-weight:600;fill:var(--ink)}.c5 .t{fill:var(--red);font-size:34px;font-weight:800}
+.c6 .ttl{top:112px;font-size:58px}.c6 ol{position:absolute;left:64px;top:262px;width:1152px;display:grid;grid-template-columns:repeat(3,1fr);gap:32px;list-style:none}
+.c6 li{border-top:6px solid var(--ink);padding-top:20px}.c6 li:first-child{border-color:var(--red)}.c6 li b{display:block;font-size:112px;line-height:.95;font-weight:800;letter-spacing:-.05em}.c6 li:first-child b{color:var(--red)}
+.c6 h3{font-size:30px;line-height:1.25;margin:16px 0 12px;letter-spacing:-.03em}.c6 li p{font-size:21px;line-height:1.5}
+.c7{background:#e4002b;color:#fff}.c7 .ttl{top:112px;font-size:132px}.c7 .body{left:704px;top:560px;width:512px;font-size:24px}.c7 .src{color:#fff}
+/* data-diagram으로 그리는 인포그래픽의 색과 모양. 쓰는 법: guide/diagrams.md */
+.deck{--fig-main:#101112;--fig-point:#e4002b;--fig-look:solid;--fig-corner:0;--fig-line:3}
+</style>
+</head>
+<body>
+<main class="deck" aria-roledescription="발표" data-edit-id="deck" data-edit-kind="page">
+  <section class="scene c1" aria-label="1장 · 표지" data-edit-id="s1" data-edit-kind="section">
+<p class="kick" data-edit-id="s1-k" data-edit-kind="text">한밤 소음 1년 기록 보고</p><p class="kick" data-edit-id="s1-k2" data-edit-kind="text">2026년 12월<br>가상 자료</p>
+<h1 class="ttl" data-edit-id="s1-t" data-edit-kind="heading">밤에도 도시는<br>시끄럽다</h1>
+<svg style="left:0;top:474px" width="1280" height="330" role="img" aria-label="0시부터 23시까지 시간대별 평균 소음 막대. 새벽 3시가 가장 낮지만 다른 시간과 큰 차이가 없다" data-edit-id="s1-g" data-edit-kind="figure"><rect x="4" y="107.4" width="45" height="138.6" class=""/><rect x="57.33" y="122.80000000000001" width="45" height="123.19999999999999" class=""/><rect x="110.66" y="130.5" width="45" height="115.49999999999999" class=""/><rect x="163.99" y="138.2" width="45" height="107.8" class="r"/><rect x="217.32" y="130.5" width="45" height="115.49999999999999" class=""/><rect x="270.65" y="107.4" width="45" height="138.6" class=""/><rect x="323.98" y="76.60000000000002" width="45" height="169.39999999999998" class=""/><rect x="377.31" y="45.80000000000001" width="45" height="200.2" class=""/><rect x="430.64" y="30.400000000000006" width="45" height="215.6" class=""/><rect x="483.96999999999997" y="45.80000000000001" width="45" height="200.2" class=""/><rect x="537.3" y="53.5" width="45" height="192.5" class=""/><rect x="590.63" y="53.5" width="45" height="192.5" class=""/><rect x="643.96" y="45.80000000000001" width="45" height="200.2" class=""/><rect x="697.29" y="53.5" width="45" height="192.5" class=""/><rect x="750.62" y="53.5" width="45" height="192.5" class=""/><rect x="803.9499999999999" y="45.80000000000001" width="45" height="200.2" class=""/><rect x="857.28" y="38.10000000000002" width="45" height="207.89999999999998" class=""/><rect x="910.61" y="30.400000000000006" width="45" height="215.6" class=""/><rect x="963.9399999999999" y="22.700000000000017" width="45" height="223.29999999999998" class=""/><rect x="1017.27" y="38.10000000000002" width="45" height="207.89999999999998" class=""/><rect x="1070.6" y="45.80000000000001" width="45" height="200.2" class=""/><rect x="1123.93" y="53.5" width="45" height="192.5" class=""/><rect x="1177.26" y="68.9" width="45" height="177.1" class=""/><rect x="1230.59" y="84.30000000000001" width="45" height="161.7" class=""/></svg></section>
+<section class="scene c2" aria-label="2장 · 왜 밤을 쟀나" data-edit-id="s2" data-edit-kind="section">
+<p class="kick" data-edit-id="s2-k" data-edit-kind="text">왜 밤을 쟀나</p>
+<h2 class="ttl" data-edit-id="s2-t" data-edit-kind="heading">민원은 낮에 들어오고 소음은 밤에 남는다</h2>
+<div class="pair" data-edit-id="s2-n" data-edit-kind="list"><b>72%</b><p>소음 민원 가운데 낮 9시~18시에 접수된 비율</p><b style="color:var(--red)">38%</b><p>잠을 설친 까닭으로 소음을 첫째로 꼽은 주민</p></div>
+<i class="rule" style="left:64px;top:560px;width:640px"></i>
+<p class="body" style="left:64px;top:588px;width:760px;font-size:27px" data-edit-id="s2-b" data-edit-kind="text">신고 숫자만 보면 밤은 조용하다.<br>그래서 신고를 세는 대신 소리를 직접 쟀다.</p></section>
+<section class="scene c3" aria-label="3장 · 어떻게 쟀나" data-edit-id="s3" data-edit-kind="section">
+<p class="kick" data-edit-id="s3-k" data-edit-kind="text">어떻게 쟀나</p>
+<h2 class="ttl" data-edit-id="s3-t" data-edit-kind="heading">마흔여덟 곳에 같은 기계를 1년 동안 걸었다</h2>
+<dl data-edit-id="s3-l" data-edit-kind="list"><div><dt>재는 간격</dt><dd>5초</dd></div><div><dt>설치 높이</dt><dd>땅에서 4m</dd></div><div><dt>밤의 범위</dt><dd>22시~다음 날 6시</dd></div><div><dt>고장으로 뺀 기록</dt><dd>2.1%</dd></div></dl>
+<svg style="left:640px;top:132px" width="576" height="426" role="img" aria-label="측정 지점 48곳을 가로 8, 세로 6으로 놓은 그림" data-edit-id="s3-g" data-edit-kind="figure"><circle cx="28" cy="28" r="25" class=""/><circle cx="102" cy="28" r="25" class=""/><circle cx="176" cy="28" r="25" class=""/><circle cx="250" cy="28" r="25" class=""/><circle cx="324" cy="28" r="25" class=""/><circle cx="398" cy="28" r="25" class=""/><circle cx="472" cy="28" r="25" class=""/><circle cx="546" cy="28" r="25" class=""/><circle cx="28" cy="102" r="25" class=""/><circle cx="102" cy="102" r="25" class=""/><circle cx="176" cy="102" r="25" class=""/><circle cx="250" cy="102" r="25" class=""/><circle cx="324" cy="102" r="25" class=""/><circle cx="398" cy="102" r="25" class=""/><circle cx="472" cy="102" r="25" class=""/><circle cx="546" cy="102" r="25" class=""/><circle cx="28" cy="176" r="25" class=""/><circle cx="102" cy="176" r="25" class=""/><circle cx="176" cy="176" r="25" class=""/><circle cx="250" cy="176" r="25" class=""/><circle cx="324" cy="176" r="25" class=""/><circle cx="398" cy="176" r="25" class=""/><circle cx="472" cy="176" r="25" class=""/><circle cx="546" cy="176" r="25" class=""/><circle cx="28" cy="250" r="25" class=""/><circle cx="102" cy="250" r="25" class=""/><circle cx="176" cy="250" r="25" class=""/><circle cx="250" cy="250" r="25" class=""/><circle cx="324" cy="250" r="25" class=""/><circle cx="398" cy="250" r="25" class=""/><circle cx="472" cy="250" r="25" class=""/><circle cx="546" cy="250" r="25" class=""/><circle cx="28" cy="324" r="25" class=""/><circle cx="102" cy="324" r="25" class=""/><circle cx="176" cy="324" r="25" class=""/><circle cx="250" cy="324" r="25" class=""/><circle cx="324" cy="324" r="25" class=""/><circle cx="398" cy="324" r="25" class=""/><circle cx="472" cy="324" r="25" class=""/><circle cx="546" cy="324" r="25" class=""/><circle cx="28" cy="398" r="25" class=""/><circle cx="102" cy="398" r="25" class=""/><circle cx="176" cy="398" r="25" class=""/><circle cx="250" cy="398" r="25" class=""/><circle cx="324" cy="398" r="25" class=""/><circle cx="398" cy="398" r="25" class=""/><circle cx="472" cy="398" r="25" class=""/><circle cx="546" cy="398" r="25" class=""/></svg>
+<p class="body" style="left:640px;top:610px;font-size:21px" data-edit-id="s3-c" data-edit-kind="text">점 하나가 측정 지점 한 곳</p></section>
+<section class="scene c4" aria-label="4장 · 가장 큰 발견" data-edit-id="s4" data-edit-kind="section">
+<p class="kick" data-edit-id="s4-k" data-edit-kind="text">가장 큰 발견</p>
+<p class="big" data-edit-id="s4-n" data-edit-kind="text">41</p><p class="of" data-edit-id="s4-of" data-edit-kind="text">48곳 가운데</p>
+<h2 class="body" style="left:64px;top:516px;width:480px;font-size:28px;font-weight:700" data-edit-id="s4-t" data-edit-kind="heading">밤 평균이 조사팀 목표 50dB을 넘은 곳이 열에 여덟을 넘는다</h2>
+<svg style="left:640px;top:132px" width="576" height="426" role="img" aria-label="48곳 중 목표를 넘은 41곳은 빨강, 지킨 7곳은 빈 원" data-edit-id="s4-g" data-edit-kind="figure"><circle cx="28" cy="28" r="25" class="r"/><circle cx="102" cy="28" r="25" class="r"/><circle cx="176" cy="28" r="25" class="r"/><circle cx="250" cy="28" r="25" class="r"/><circle cx="324" cy="28" r="25" class="r"/><circle cx="398" cy="28" r="25" class="o"/><circle cx="472" cy="28" r="25" class="r"/><circle cx="546" cy="28" r="25" class="r"/><circle cx="28" cy="102" r="25" class="r"/><circle cx="102" cy="102" r="25" class="r"/><circle cx="176" cy="102" r="25" class="r"/><circle cx="250" cy="102" r="25" class="r"/><circle cx="324" cy="102" r="25" class="r"/><circle cx="398" cy="102" r="25" class="r"/><circle cx="472" cy="102" r="25" class="o"/><circle cx="546" cy="102" r="25" class="r"/><circle cx="28" cy="176" r="25" class="r"/><circle cx="102" cy="176" r="25" class="r"/><circle cx="176" cy="176" r="25" class="r"/><circle cx="250" cy="176" r="25" class="r"/><circle cx="324" cy="176" r="25" class="r"/><circle cx="398" cy="176" r="25" class="r"/><circle cx="472" cy="176" r="25" class="o"/><circle cx="546" cy="176" r="25" class="r"/><circle cx="28" cy="250" r="25" class="r"/><circle cx="102" cy="250" r="25" class="r"/><circle cx="176" cy="250" r="25" class="r"/><circle cx="250" cy="250" r="25" class="r"/><circle cx="324" cy="250" r="25" class="r"/><circle cx="398" cy="250" r="25" class="r"/><circle cx="472" cy="250" r="25" class="r"/><circle cx="546" cy="250" r="25" class="o"/><circle cx="28" cy="324" r="25" class="r"/><circle cx="102" cy="324" r="25" class="r"/><circle cx="176" cy="324" r="25" class="r"/><circle cx="250" cy="324" r="25" class="r"/><circle cx="324" cy="324" r="25" class="r"/><circle cx="398" cy="324" r="25" class="o"/><circle cx="472" cy="324" r="25" class="r"/><circle cx="546" cy="324" r="25" class="r"/><circle cx="28" cy="398" r="25" class="o"/><circle cx="102" cy="398" r="25" class="r"/><circle cx="176" cy="398" r="25" class="r"/><circle cx="250" cy="398" r="25" class="r"/><circle cx="324" cy="398" r="25" class="r"/><circle cx="398" cy="398" r="25" class="r"/><circle cx="472" cy="398" r="25" class="o"/><circle cx="546" cy="398" r="25" class="r"/></svg>
+<p class="body" style="left:640px;top:610px;font-size:21px" data-edit-id="s4-c" data-edit-kind="text">빨간 점은 넘은 곳, 빈 점은 지킨 곳 7곳</p></section>
+<section class="scene c5" aria-label="5장 · 시간대별 소음" data-edit-id="s5" data-edit-kind="section">
+<p class="kick" data-edit-id="s5-k" data-edit-kind="text">시간대별 평균</p>
+<h2 class="ttl" data-edit-id="s5-t" data-edit-kind="heading">가장 조용한 새벽 3시도 54dB, 목표에 닿은 시간이 하루에 한 번도 없다</h2>
+<svg style="left:64px;top:252px" width="1152" height="430" role="img" aria-label="시간대별 평균 소음 꺾은선. 새벽 3시 54dB이 최저, 저녁 6시 69dB이 최고, 목표 50dB 선은 모든 시간보다 아래에 있다" data-edit-id="s5-g" data-edit-kind="figure">
+<path d="M40 312H1121" stroke="#e4002b" stroke-width="3" stroke-dasharray="4 9"/><text x="1121" y="340" text-anchor="end" style="fill:#c40025">밤 목표 50dB</text>
+<path d="M40 203.20000000000002L87 230.4L134 244L181 257.6L228 244L275 203.20000000000002L322 148.8L369 94.40000000000003L416 67.19999999999999L463 94.40000000000003L510 108L557 108L604 94.40000000000003L651 108L698 108L745 94.40000000000003L792 80.80000000000001L839 67.19999999999999L886 53.60000000000002L933 80.80000000000001L980 94.40000000000003L1027 108L1074 135.20000000000002L1121 162.4" fill="none" stroke="#101112" stroke-width="5"/><circle cx="40" cy="203.20000000000002" r="6" class="r"/><circle cx="87" cy="230.4" r="6" class="r"/><circle cx="134" cy="244" r="6" class="r"/><circle cx="181" cy="257.6" r="11" class="r"/><circle cx="228" cy="244" r="6" class="r"/><circle cx="275" cy="203.20000000000002" r="6" class="r"/><circle cx="322" cy="148.8" r="6" class=""/><circle cx="369" cy="94.40000000000003" r="6" class=""/><circle cx="416" cy="67.19999999999999" r="6" class=""/><circle cx="463" cy="94.40000000000003" r="6" class=""/><circle cx="510" cy="108" r="6" class=""/><circle cx="557" cy="108" r="6" class=""/><circle cx="604" cy="94.40000000000003" r="6" class=""/><circle cx="651" cy="108" r="6" class=""/><circle cx="698" cy="108" r="6" class=""/><circle cx="745" cy="94.40000000000003" r="6" class=""/><circle cx="792" cy="80.80000000000001" r="6" class=""/><circle cx="839" cy="67.19999999999999" r="6" class=""/><circle cx="886" cy="53.60000000000002" r="11" class=""/><circle cx="933" cy="80.80000000000001" r="6" class=""/><circle cx="980" cy="94.40000000000003" r="6" class=""/><circle cx="1027" cy="108" r="6" class=""/><circle cx="1074" cy="135.20000000000002" r="6" class="r"/><circle cx="1121" cy="162.4" r="6" class="r"/>
+<text class="t" x="181" y="233.60000000000002" text-anchor="middle">54</text><text x="886" y="31.600000000000023" text-anchor="middle" style="font-size:34px;font-weight:800">69</text>
+<text x="40" y="414" text-anchor="middle">0시</text><text x="181" y="414" text-anchor="middle">3시</text><text x="322" y="414" text-anchor="middle">6시</text><text x="463" y="414" text-anchor="middle">9시</text><text x="604" y="414" text-anchor="middle">12시</text><text x="745" y="414" text-anchor="middle">15시</text><text x="886" y="414" text-anchor="middle">18시</text><text x="1027" y="414" text-anchor="middle">21시</text></svg></section>
+<section class="scene c6" aria-label="6장 · 바꿀 세 가지" data-edit-id="s6" data-edit-kind="section">
+<p class="kick" data-edit-id="s6-k" data-edit-kind="text">바꿀 세 가지</p><p class="kick" data-edit-id="s6-k2" data-edit-kind="text">숫자는 줄어들 소음 추정치(dB)</p>
+<h2 class="ttl" data-edit-id="s6-t" data-edit-kind="heading">소리가 나는 곳부터 줄인다</h2>
+<ol data-edit-id="s6-l" data-edit-kind="list"><li><b>−4</b><h3>식당 환풍기 덮개</h3><p>골목 상가 320곳에 방음 덮개를 단다. 비용의 70%를 시가 낸다.</p></li><li><b>−3</b><h3>배달 이륜차 돌림길</h3><p>밤 11시부터 새벽 5시까지 주택가 대신 큰길로 안내한다.</p></li><li><b>−2</b><h3>새벽 쓰레기 수거 늦추기</h3><p>수거 시작을 새벽 4시에서 6시로 옮긴다.</p></li></ol>
+<p class="src" data-edit-id="s6-s" data-edit-kind="text">세 가지를 함께 하면 41곳 가운데 26곳이 목표 안으로 들어온다(가상 추정).</p></section>
+<section class="scene c7" aria-label="7장 · 마무리" data-edit-id="s7" data-edit-kind="section">
+<p class="kick" data-edit-id="s7-k" data-edit-kind="text">내년의 약속</p>
+<h2 class="ttl" data-edit-id="s7-t" data-edit-kind="heading">조용한 밤을<br>일곱 곳에서<br>서른세 곳으로</h2>
+<p class="body" data-edit-id="s7-b" data-edit-kind="text">환풍기 덮개 신청은 3월 2일부터 받는다. 다음 측정 결과는 내년 12월에 같은 지도로 보여 드린다.</p>
+<p class="src" data-edit-id="s7-s" data-edit-kind="text">견본 · 가상 자료</p></section>
+  <div class="hud" aria-hidden="true"></div>
+</main>
+<script>
+/* 넘기기: 방향키·스페이스·클릭(왼쪽 1/3은 뒤로)·주소 끝 #번호. 인쇄하면 한 장에 한 쪽씩 나온다. */
+(function () {
+  var root = document.documentElement, deck = document.querySelector(".deck"), hud = document.querySelector(".hud");
+  var scenes = [].slice.call(document.querySelectorAll(".scene")), cur = -1;
+  if (!deck || !scenes.length) return;
+  root.classList.add("is-deck");
+  function fit() { deck.style.transform = "scale(" + Math.min(innerWidth / 1280, innerHeight / 720) + ")"; }
+  function step(d) { var n = cur + d; while (scenes[n] && scenes[n].hasAttribute("data-hidden")) n += d; if (scenes[n]) go(n); }
+  function go(n, quiet) {
+    n = Math.max(0, Math.min(scenes.length - 1, n));
+    if (n === cur) return;
+    if (scenes[cur]) scenes[cur].classList.remove("is-active");
+    scenes[n].classList.add("is-active");
+    cur = n;
+    root.setAttribute("data-slide", n + 1);
+    if (hud) { hud.textContent = n + 1 + " / " + scenes.length; hud.classList.remove("show"); void hud.offsetWidth; hud.classList.add("show"); }
+    if (!quiet) history.replaceState(null, "", "#" + (n + 1));
+  }
+  function fromHash() { var h = parseInt(location.hash.slice(1), 10); go(h > 0 ? h - 1 : 0, true); }
+  addEventListener("keydown", function (e) {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (["ArrowRight", "ArrowDown", "PageDown", " ", "Enter"].indexOf(e.key) > -1) { e.preventDefault(); step(1); }
+    else if (["ArrowLeft", "ArrowUp", "PageUp", "Backspace"].indexOf(e.key) > -1) { e.preventDefault(); step(-1); }
+    else if (e.key === "Home") go(0);
+    else if (e.key === "End") go(scenes.length - 1);
+  });
+  deck.addEventListener("click", function (e) {
+    var r = deck.getBoundingClientRect();
+    step(e.clientX < r.left + r.width / 3 ? -1 : 1);
+  });
+  addEventListener("hashchange", fromHash);
+  addEventListener("resize", fit);
+  fit(); fromHash();
+})();
+</script>
+</body>
+</html>

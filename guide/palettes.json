@@ -1,0 +1,154 @@
+[
+  {
+    "id": "forest",
+    "name": "스위스 페이퍼 × 딥 포레스트",
+    "nameEn": "Swiss Paper & Deep Forest",
+    "note": "따뜻한 미색 종이 바탕(#F6F5F0)에 딥 포레스트(#0B3B2E)와 버밀리온(#C84326)을 별색으로 절제해 학술·연구·공공 발표의 신뢰감을 세우는 조합이다.",
+    "colors": {
+      "bg": "#F6F5F0",
+      "surface": "#FFFFFF",
+      "ink": "#141918",
+      "muted": "#55605D",
+      "primary": "#0B3B2E",
+      "accent": "#0D6B52",
+      "alert": "#C84326"
+    },
+    "fonts": {
+      "head": "Apple SD Gothic Neo Bold / Helvetica Neue Bold",
+      "body": "Apple SD Gothic Neo Regular · Menlo (숫자·인덱스)"
+    }
+  },
+  {
+    "id": "carbon",
+    "name": "카본 다크 × 코발트 블루",
+    "nameEn": "Carbon Dark & Cobalt Blue",
+    "note": "IBM 카본 Gray 100(#161616)과 Gray 90(#262626) 레이어 위에 Blue 60(#0F62FE)과 시안(#08BDBA)을 올려 엔터프라이즈 IT·AI 솔루션의 정밀함을 드러내는 다크 조합이다.",
+    "colors": {
+      "bg": "#161616",
+      "surface": "#262626",
+      "ink": "#FFFFFF",
+      "muted": "#C6C6C6",
+      "primary": "#0F62FE",
+      "accent": "#08BDBA",
+      "alert": "#FF8389"
+    },
+    "fonts": {
+      "head": "Apple SD Gothic Neo ExtraBold / Helvetica Neue",
+      "body": "Apple SD Gothic Neo Regular · Menlo (코드·토큰)"
+    }
+  },
+  {
+    "id": "vermilion",
+    "name": "에디토리얼 웜 페이퍼 × 주홍",
+    "nameEn": "Editorial Paper & Vermilion",
+    "note": "눈부심이 적은 미색 종이 바탕(#F6F4EF)에 짙은 먹색(#171A21)과 인쇄 주홍(#A8351F)을 얹어 장문 아카이브·매거진·북리뷰의 오랜 읽기 편안함을 만드는 조합이다.",
+    "colors": {
+      "bg": "#F6F4EF",
+      "surface": "#FFFFFF",
+      "ink": "#171A21",
+      "muted": "#5B616B",
+      "primary": "#A8351F",
+      "accent": "#3D4696",
+      "alert": "#A8351F"
+    },
+    "fonts": {
+      "head": "AppleMyungjo / Georgia (에디토리얼 세리프)",
+      "body": "Apple SD Gothic Neo Regular · Menlo (각주·출처)"
+    }
+  },
+  {
+    "id": "sage",
+    "name": "스칸디나비아 세이지 × 오트밀",
+    "nameEn": "Nordic Sage & Oatmeal",
+    "note": "부드러운 오트밀 바탕(#F4F3EE)에 차분한 세이지 그린(#3B6E61)과 테라코타(#B8622E)를 짝지어 교육 콘텐츠·안내서·라이프스타일 화면에 따뜻한 신뢰를 주는 조합이다.",
+    "colors": {
+      "bg": "#F4F3EE",
+      "surface": "#FFFFFF",
+      "ink": "#222E2A",
+      "muted": "#5A6963",
+      "primary": "#2A4E45",
+      "accent": "#3B6E61",
+      "alert": "#B8622E"
+    },
+    "fonts": {
+      "head": "Apple SD Gothic Neo Bold / 휴머니스트 산세리프",
+      "body": "Apple SD Gothic Neo Regular (행간 1.65)"
+    }
+  },
+  {
+    "id": "navy-gold",
+    "name": "금융 브로드시트 × 네이비 골드",
+    "nameEn": "Financial Broadsheet Navy",
+    "note": "상아색 지면(#FAF9F5) 위에 깊은 네이비(#10243E)와 절제된 브라스 골드(#9E6F1E)를 조합해 경제 리서치·투자 리포트·연차 보고서의 권위와 명료함을 살린다.",
+    "colors": {
+      "bg": "#FAF9F5",
+      "surface": "#FFFFFF",
+      "ink": "#10243E",
+      "muted": "#526072",
+      "primary": "#10243E",
+      "accent": "#1D4E89",
+      "alert": "#9E6F1E"
+    },
+    "fonts": {
+      "head": "AppleMyungjo Bold / Didone·Transitional Serif",
+      "body": "Apple SD Gothic Neo · Helvetica Neue Tabular (재무 수치)"
+    }
+  },
+  {
+    "id": "noir-amber",
+    "name": "다큐 누아르 × 앰버 시그널",
+    "nameEn": "Documentary Noir & Amber",
+    "note": "깊은 시네마 차콜(#0E1114) 위에 고휘도 앰버(#F2B705)와 경고 레드(#E04F33)를 얹어 유튜브 다큐·사건·쇼츠 화면에서 0.2초 만에 핵심 문구를 각인하는 고대비 조합이다.",
+    "colors": {
+      "bg": "#0E1114",
+      "surface": "#1A2026",
+      "ink": "#FFFFFF",
+      "muted": "#B8C0C8",
+      "primary": "#F2B705",
+      "accent": "#E04F33",
+      "alert": "#E04F33"
+    },
+    "fonts": {
+      "head": "Apple SD Gothic Neo Heavy (외곽선·자막 강조)",
+      "body": "Apple SD Gothic Neo Bold · Menlo (타임코드·연도)"
+    }
+  },
+  {
+    "id": "trust-blue",
+    "name": "KRDS 공공 화이트 × 신뢰 블루",
+    "nameEn": "Civic White & Trust Blue",
+    "note": "깨끗한 흰 바탕(#FFFFFF)과 연한 블루그레이(#F3F6FA) 위에 공공 서비스 표준 계열의 신뢰 블루(#1D56BC)를 써서 모든 연령대가 오해 없이 읽는 고가독성 조합이다.",
+    "colors": {
+      "bg": "#F3F6FA",
+      "surface": "#FFFFFF",
+      "ink": "#161D26",
+      "muted": "#4D5968",
+      "primary": "#1D56BC",
+      "accent": "#0B7285",
+      "alert": "#C92A2A"
+    },
+    "fonts": {
+      "head": "Apple SD Gothic Neo Bold (명확한 획·넓은 속공간)",
+      "body": "Apple SD Gothic Neo Regular (16px+, WCAG AA 이상)"
+    }
+  },
+  {
+    "id": "mint",
+    "name": "맑은 슬레이트 × 민트",
+    "nameEn": "Clear Slate & Mint",
+    "note": "청결한 쿨 그레이(#F2F6F7)와 딥 슬레이트(#162B32)에 맑은 청록(#0E7C72)과 코랄 경보(#D64535)를 짝지어 업무 소프트웨어와 상태판에 잘 맞는 조합이다.",
+    "colors": {
+      "bg": "#F2F6F7",
+      "surface": "#FFFFFF",
+      "ink": "#162B32",
+      "muted": "#4F666E",
+      "primary": "#0E7C72",
+      "accent": "#162B32",
+      "alert": "#D64535"
+    },
+    "fonts": {
+      "head": "Apple SD Gothic Neo Bold / 네오 그로테스크",
+      "body": "Apple SD Gothic Neo Regular · Menlo (번호·수치)"
+    }
+  }
+]

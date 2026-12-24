@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="ko" data-editable-document="v1">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LED 전광판 발표 · 골목리그 2026 시즌 결산 (가상 자료)</title>
+<style>
+:root{--bg:#050505;--amber:#ffb21a;--amber-dim:#c98a16;--red:#ff3b2b;--green:#2fbf5b;--ink:#ffcf6a;--muted:#b08a3a;--accent:#ffb21a;--unlit:#1d1407;
+  --sans:-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;--mono:Menlo,"SF Mono",monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%}
+body{background:var(--bg);font-family:var(--sans);color:var(--ink);-webkit-font-smoothing:antialiased;word-break:keep-all}
+/* 기본(스크립트 없음): 장면을 위아래로 쌓고, 점이 모두 켜진 최종 상태를 보여 준다 */
+.deck{display:grid;gap:24px;justify-content:center;padding:24px 0}
+.scene{position:relative;width:1280px;height:720px;overflow:hidden;background:radial-gradient(circle,#161008 0 2.2px,transparent 2.8px) 0 0/8px 8px,var(--bg)}
+.hud,.notes{display:none}
+.is-deck,.is-deck body{height:100%;overflow:hidden}
+.is-deck .deck{display:block;position:absolute;left:50%;top:50%;width:1280px;height:720px;margin:-360px 0 0 -640px;padding:0;transform-origin:center}
+.is-deck .scene{position:absolute;inset:0;visibility:hidden}
+.is-deck .scene.is-active,.is-deck .scene.is-leaving{visibility:visible}
+.is-deck .scene.is-active{z-index:2}
+.is-deck .scene.is-leaving{z-index:3}
+.is-deck .hud{display:flex;position:absolute;left:0;right:0;bottom:0;height:34px;align-items:center;gap:16px;padding:0 40px;font:600 12px/1 var(--mono);color:var(--muted);z-index:10;pointer-events:none}
+.hud .bar{flex:1;height:3px;background:rgba(255,178,26,.14)}
+.hud .bar i{display:block;height:100%;background:var(--accent);transform-origin:left;transform:scaleX(0);transition:transform .5s ease}
+
+/* 점 행렬 글자: 글자 위에 점 격자 마스크(radial-gradient)를 씌운다 */
+.led{display:block;font-weight:900;color:var(--amber);white-space:nowrap;--p:8px;-webkit-mask-image:radial-gradient(circle,#000 0 calc(var(--p) * .36),transparent calc(var(--p) * .36 + 1px));-webkit-mask-size:var(--p) var(--p);mask-image:radial-gradient(circle,#000 0 calc(var(--p) * .36),transparent calc(var(--p) * .36 + 1px));mask-size:var(--p) var(--p)}
+.red{color:var(--red)}
+.scan,.tbl .row{clip-path:inset(0 0 0 0)}
+.gl{filter:drop-shadow(0 0 6px rgba(255,160,20,.55))}
+.gl-r{filter:drop-shadow(0 0 6px rgba(255,60,40,.55))}
+.board{position:absolute;inset:0}
+.fence{position:absolute;inset:80px 24px 44px;border:2px solid rgba(47,191,91,.38);border-radius:6px;pointer-events:none}
+.tick{position:absolute;left:0;right:0;top:0;height:72px;overflow:hidden;border-bottom:2px solid rgba(47,191,91,.55);background:linear-gradient(#0b0802,#050505)}
+.trk{display:flex;width:max-content}
+.tk{--p:4px;font-size:44px;line-height:72px;padding-right:80px;color:var(--amber)}
+.abs{position:absolute}
+.lab{font:700 22px/1.3 var(--mono);letter-spacing:.06em;color:var(--red)}
+.txt{font:500 24px/1.5 var(--sans);color:var(--ink)}
+.small{font:500 22px/1.45 var(--sans);color:#d9a94a}
+.mod{position:absolute;background:#090806;border:2px solid #2a241a;border-radius:8px;box-shadow:inset 0 0 0 6px #050505}
+.dotnum{display:block}
+.dotnum .lit{fill:var(--amber);filter:drop-shadow(0 0 4px rgba(255,160,20,.8))}
+.dotnum.r .lit{fill:var(--red);filter:drop-shadow(0 0 4px rgba(255,60,40,.8))}
+.tbl{position:absolute;left:640px;top:214px;width:576px;font:600 26px/1 var(--mono);color:var(--amber)}
+.tbl .row{display:grid;grid-template-columns:56px 1fr 64px 64px 104px;align-items:center;height:54px;border-bottom:1px solid rgba(47,191,91,.28)}
+.tbl .row span:nth-child(2){font:700 26px/1 var(--sans)}
+.tbl .row span:nth-child(n+3){text-align:right}
+.tbl .hd{height:40px;font:700 22px/1 var(--mono);color:var(--red)}
+.tbl .row.win{color:#fff1c4;background:linear-gradient(90deg,rgba(255,59,43,.22),transparent)}
+.ls{position:absolute;left:64px;top:236px;width:1152px;height:260px}
+.ls text{font:700 24px var(--mono);fill:var(--red);text-anchor:middle}
+.ls .tm{font:800 30px var(--sans);fill:var(--amber);text-anchor:start}
+.ls use{fill:var(--amber)}
+.ls .tot{fill:#ffe08a}
+.diamond{position:absolute;left:820px;top:150px;width:380px;height:380px}
+.tile{position:absolute;top:448px;width:352px;height:176px;padding:20px 24px}
+
+/* ── 움직임 ── 들어오는 장면: 전광판처럼 오른쪽에서 흘러 들어오고, 글자는 한 칸씩, 숫자는 점 하나씩 켜진다 */
+.is-deck .scene.is-active .board{animation:pushIn .64s cubic-bezier(.55,0,.35,1) both}
+.is-deck .scene.is-active .trk,.is-deck .scene.is-leaving .trk{animation:run 26s linear infinite}
+.is-deck .scene.is-active .scan{animation:scan .8s calc(.62s + var(--d,0s)) steps(28,end) both}
+.is-deck .scene.is-active .lit circle{animation:on .14s calc(.8s + var(--i) * 16ms + var(--d,0s)) both}
+.is-deck .scene.is-active .row{animation:scan .45s calc(.8s + var(--n) * .14s) steps(6,end) both}
+.is-deck .scene.is-active .cell{animation:on .16s calc(.8s + var(--n) * .11s) both}
+.is-deck .scene.is-active .fade{animation:on .5s calc(.9s + var(--d,0s)) both}
+.is-deck .scene.is-active .big .trk{animation:run 20s linear infinite}
+@keyframes pushIn{from{transform:translateX(1280px)}}
+@keyframes run{to{transform:translateX(-50%)}}
+@keyframes scan{from{clip-path:inset(0 100% 0 0)}}
+@keyframes on{from{opacity:.07}}
+/* 나가는 장면: 전광판 글자가 왼쪽으로 흘러 나간다 */
+.is-deck .scene.is-leaving{background:transparent;animation:gone .66s linear both}
+.is-deck .scene.is-leaving .fence{visibility:hidden}
+.is-deck .scene.is-leaving .board{animation:pushOut .64s cubic-bezier(.55,0,.35,1) both}
+@keyframes pushOut{to{transform:translateX(-1280px)}}
+@keyframes gone{0%,96%{opacity:1}to{opacity:0}}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:0s!important;animation-delay:0s!important;transition-duration:0s!important}
+  .is-deck .scene .trk{animation:none!important}
+}
+.is-paused *,.is-paused *::before,.is-paused *::after{animation-play-state:paused!important}
+/* data-diagram으로 그리는 인포그래픽의 색과 모양. 쓰는 법: guide/diagrams.md */
+.deck{--fig-main:#ffb21a;--fig-point:#ff3b2b;--fig-look:line;--fig-corner:0;--fig-line:2}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><pattern id="u18" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="9" cy="9" r="7" fill="#1d1407"/></pattern><pattern id="u20" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="10" cy="10" r="7.8" fill="#1d1407"/></pattern><pattern id="u26" width="26" height="26" patternUnits="userSpaceOnUse"><circle cx="13" cy="13" r="10" fill="#1d1407"/></pattern><pattern id="u12" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="6" cy="6" r="4.6" fill="#1d1407"/></pattern><g id="g0"><circle cx="12" cy="4" r="3.1"/><circle cx="20" cy="4" r="3.1"/><circle cx="28" cy="4" r="3.1"/><circle cx="4" cy="12" r="3.1"/><circle cx="36" cy="12" r="3.1"/><circle cx="4" cy="20" r="3.1"/><circle cx="28" cy="20" r="3.1"/><circle cx="36" cy="20" r="3.1"/><circle cx="4" cy="28" r="3.1"/><circle cx="20" cy="28" r="3.1"/><circle cx="36" cy="28" r="3.1"/><circle cx="4" cy="36" r="3.1"/><circle cx="12" cy="36" r="3.1"/><circle cx="36" cy="36" r="3.1"/><circle cx="4" cy="44" r="3.1"/><circle cx="36" cy="44" r="3.1"/><circle cx="12" cy="52" r="3.1"/><circle cx="20" cy="52" r="3.1"/><circle cx="28" cy="52" r="3.1"/></g><g id="g1"><circle cx="20" cy="4" r="3.1"/><circle cx="12" cy="12" r="3.1"/><circle cx="20" cy="12" r="3.1"/><circle cx="20" cy="20" r="3.1"/><circle cx="20" cy="28" r="3.1"/><circle cx="20" cy="36" r="3.1"/><circle cx="20" cy="44" r="3.1"/><circle cx="12" cy="52" r="3.1"/><circle cx="20" cy="52" r="3.1"/><circle cx="28" cy="52" r="3.1"/></g><g id="g2"><circle cx="12" cy="4" r="3.1"/><circle cx="20" cy="4" r="3.1"/><circle cx="28" cy="4" r="3.1"/><circle cx="4" cy="12" r="3.1"/><circle cx="36" cy="12" r="3.1"/><circle cx="36" cy="20" r="3.1"/><circle cx="28" cy="28" r="3.1"/><circle cx="20" cy="36" r="3.1"/><circle cx="12" cy="44" r="3.1"/><circle cx="4" cy="52" r="3.1"/><circle cx="12" cy="52" r="3.1"/><circle cx="20" cy="52" r="3.1"/><circle cx="28" cy="52" r="3.1"/><circle cx="36" cy="52" r="3.1"/></g><g id="g3"><circle cx="4" cy="4" r="3.1"/><circle cx="12" cy="4" r="3.1"/><circle cx="20" cy="4" r="3.1"/><circle cx="28" cy="4" r="3.1"/><circle cx="36" cy="4" r="3.1"/><circle cx="28" cy="12" r="3.1"/><circle cx="20" cy="20" r="3.1"/><circle cx="28" cy="28" r="3.1"/><circle cx="36" cy="36" r="3.1"/><circle cx="4" cy="44" r="3.1"/><circle cx="36" cy="44" r="3.1"/><circle cx="12" cy="52" r="3.1"/><circle cx="20" cy="52" r="3.1"/><circle cx="28" cy="52" r="3.1"/></g><g id="g4"><circle cx="28" cy="4" r="3.1"/><circle cx="20" cy="12" r="3.1"/><circle cx="28" cy="12" r="3.1"/><circle cx="12" cy="20" r="3.1"/><circle cx="28" cy="20" r="3.1"/><circle cx="4" cy="28" r="3.1"/><circle cx="28" cy="28" r="3.1"/><circle cx="4" cy="36" r="3.1"/><circle cx="12" cy="36" r="3.1"/><circle cx="20" cy="36" r="3.1"/><circle cx="28" cy="36" r="3.1"/><circle cx="36" cy="36" r="3.1"/><circle cx="28" cy="44" r="3.1"/><circle cx="28" cy="52" r="3.1"/></g><g id="g5"><circle cx="4" cy="4" r="3.1"/><circle cx="12" cy="4" r="3.1"/><circle cx="20" cy="4" r="3.1"/><circle cx="28" cy="4" r="3.1"/><circle cx="36" cy="4" r="3.1"/><circle cx="4" cy="12" r="3.1"/><circle cx="4" cy="20" r="3.1"/><circle cx="12" cy="20" r="3.1"/><circle cx="20" cy="20" r="3.1"/><circle cx="28" cy="20" r="3.1"/><circle cx="36" cy="28" r="3.1"/><circle cx="36" cy="36" r="3.1"/><circle cx="4" cy="44" r="3.1"/><circle cx="36" cy="44" r="3.1"/><circle cx="12" cy="52" r="3.1"/><circle cx="20" cy="52" r="3.1"/><circle cx="28" cy="52" r="3.1"/></g><g id="g6"><circle cx="20" cy="4" r="3.1"/><circle cx="28" cy="4" r="3.1"/><circle cx="12" cy="12" r="3.1"/><circle cx="4" cy="20" r="3.1"/><circle cx="4" cy="28" r="3.1"/><circle cx="12" cy="28" r="3.1"/><circle cx="20" cy="28" r="3.1"/><circle cx="28" cy="28" r="3.1"/><circle cx="4" cy="36" r="3.1"/><circle cx="36" cy="36" r="3.1"/><circle cx="4" cy="44" r="3.1"/><circle cx="36" cy="44" r="3.1"/><circle cx="12" cy="52" r="3.1"/><circle cx="20" cy="52" r="3.1"/><circle cx="28" cy="52" r="3.1"/></g><g id="g7"><circle cx="4" cy="4" r="3.1"/><circle cx="12" cy="4" r="3.1"/><circle cx="20" cy="4" r="3.1"/><circle cx="28" cy="4" r="3.1"/><circle cx="36" cy="4" r="3.1"/><circle cx="36" cy="12" r="3.1"/><circle cx="28" cy="20" r="3.1"/><circle cx="20" cy="28" r="3.1"/><circle cx="12" cy="36" r="3.1"/><circle cx="12" cy="44" r="3.1"/><circle cx="12" cy="52" r="3.1"/></g><g id="g8"><circle cx="12" cy="4" r="3.1"/><circle cx="20" cy="4" r="3.1"/><circle cx="28" cy="4" r="3.1"/><circle cx="4" cy="12" r="3.1"/><circle cx="36" cy="12" r="3.1"/><circle cx="4" cy="20" r="3.1"/><circle cx="36" cy="20" r="3.1"/><circle cx="12" cy="28" r="3.1"/><circle cx="20" cy="28" r="3.1"/><circle cx="28" cy="28" r="3.1"/><circle cx="4" cy="36" r="3.1"/><circle cx="36" cy="36" r="3.1"/><circle cx="4" cy="44" r="3.1"/><circle cx="36" cy="44" r="3.1"/><circle cx="12" cy="52" r="3.1"/><circle cx="20" cy="52" r="3.1"/><circle cx="28" cy="52" r="3.1"/></g><g id="g9"><circle cx="12" cy="4" r="3.1"/><circle cx="20" cy="4" r="3.1"/><circle cx="28" cy="4" r="3.1"/><circle cx="4" cy="12" r="3.1"/><circle cx="36" cy="12" r="3.1"/><circle cx="4" cy="20" r="3.1"/><circle cx="36" cy="20" r="3.1"/><circle cx="12" cy="28" r="3.1"/><circle cx="20" cy="28" r="3.1"/><circle cx="28" cy="28" r="3.1"/><circle cx="36" cy="28" r="3.1"/><circle cx="36" cy="36" r="3.1"/><circle cx="28" cy="44" r="3.1"/><circle cx="12" cy="52" r="3.1"/><circle cx="20" cy="52" r="3.1"/></g><g id="gX"><circle cx="4" cy="4" r="3.1"/><circle cx="36" cy="4" r="3.1"/><circle cx="4" cy="12" r="3.1"/><circle cx="36" cy="12" r="3.1"/><circle cx="12" cy="20" r="3.1"/><circle cx="28" cy="20" r="3.1"/><circle cx="20" cy="28" r="3.1"/><circle cx="12" cy="36" r="3.1"/><circle cx="28" cy="36" r="3.1"/><circle cx="4" cy="44" r="3.1"/><circle cx="36" cy="44" r="3.1"/><circle cx="4" cy="52" r="3.1"/><circle cx="36" cy="52" r="3.1"/></g></defs></svg>
+<main class="deck" aria-roledescription="발표" data-edit-id="deck" data-edit-kind="page">
+  <section class="scene" aria-label="1장 · 표지" data-edit-id="s1" data-edit-kind="section">
+    <div class="fence" aria-hidden="true"></div>
+    <div class="board">
+      <div class="tick" data-decor data-edit-id="s1-tick" data-edit-kind="text"><div class="trk"><span class="led tk">★ 골목리그 2026 시즌 결산 ★ 여섯 팀 · 마흔다섯 경기 ★ 가상 자료 · 팀과 기록은 모두 지어냈다 </span><span class="led tk" aria-hidden="true">★ 골목리그 2026 시즌 결산 ★ 여섯 팀 · 마흔다섯 경기 ★ 가상 자료 · 팀과 기록은 모두 지어냈다 </span></div></div>
+      <p class="abs lab fade" style="left:64px;top:110px;color:var(--green)" data-edit-id="s1-tag" data-edit-kind="text">가상 자료 · 동네 사회인 야구 리그 · 가상 팀</p>
+      <h1 class="abs gl" style="left:56px;top:152px" data-edit-id="s1-title" data-edit-kind="heading"><span class="led scan" style="font-size:176px;line-height:184px">골목리그</span><span class="led red scan" style="--d:.3s;font-size:92px;line-height:112px;margin-top:8px">2026 시즌 결산</span></h1>
+      <p class="abs txt fade" style="left:64px;top:500px;width:680px;--d:.6s" data-edit-id="s1-lead" data-edit-kind="text">여섯 팀이 봄부터 가을까지 마흔다섯 경기를 치렀다. 그 한 해를 전광판 일곱 장으로 정리한다.</p>
+      <svg class="diamond" viewBox="0 0 380 380" role="img" aria-label="야구장 내야 그림" data-edit-id="s1-field" data-edit-kind="figure"><path d="M190 350L40 200L190 50L340 200Z" fill="none" stroke="#2fbf5b" stroke-width="3"/><path d="M190 350L10 170M190 350L370 170" stroke="#2fbf5b" stroke-width="2" stroke-dasharray="6 8" opacity=".6"/><path d="M40 200A150 150 0 0 1 340 200" fill="none" stroke="#2fbf5b" stroke-width="2" opacity=".45"/><circle cx="190" cy="205" r="14" fill="none" stroke="#2fbf5b" stroke-width="2"/><g fill="#ffb21a" class="fade" style="--d:.4s"><rect x="180" y="40" width="20" height="20" transform="rotate(45 190 50)"/><rect x="30" y="190" width="20" height="20" transform="rotate(45 40 200)"/><rect x="330" y="190" width="20" height="20" transform="rotate(45 340 200)"/><path d="M178 342h24v10l-12 10-12-10z"/></g><circle class="fade" style="--d:.8s" cx="190" cy="205" r="6" fill="#ff3b2b"/></svg>
+    </div>
+  </section>
+  <section class="scene" aria-label="2장 · 최종 순위" data-edit-id="s2" data-edit-kind="section">
+    <div class="fence" aria-hidden="true"></div>
+    <div class="board">
+      <div class="tick" data-decor data-edit-id="s2-tick" data-edit-kind="text"><div class="trk"><span class="led tk">★ 최종 순위 ★ 우승 새벽까치 11승 4패 ★ 2위 번개곰과 한 경기 차 </span><span class="led tk" aria-hidden="true">★ 최종 순위 ★ 우승 새벽까치 11승 4패 ★ 2위 번개곰과 한 경기 차 </span></div></div>
+      <h2 class="abs gl" style="left:64px;top:104px" data-edit-id="s2-title" data-edit-kind="heading"><span class="led scan" style="font-size:80px;line-height:96px">우승은 새벽까치</span></h2>
+      <div class="mod" style="left:64px;top:220px;width:528px;height:392px" data-edit-id="s2-card" data-edit-kind="card">
+        <p class="abs lab" style="left:30px;top:28px">정규 시즌 성적</p>
+        <div class="abs" style="left:30px;top:84px"><svg class="dotnum " width="198" height="126" viewBox="0 0 198 126" role="img" aria-label="11승" data-edit-id="s2-w" data-edit-kind="metric"><rect width="198" height="126" fill="url(#u18)"/><g class="lit"><circle cx="45" cy="9" r="7" style="--i:7"/><circle cx="27" cy="27" r="7" style="--i:14"/><circle cx="45" cy="27" r="7" style="--i:15"/><circle cx="45" cy="45" r="7" style="--i:0"/><circle cx="45" cy="63" r="7" style="--i:6"/><circle cx="45" cy="81" r="7" style="--i:11"/><circle cx="45" cy="99" r="7" style="--i:19"/><circle cx="27" cy="117" r="7" style="--i:1"/><circle cx="45" cy="117" r="7" style="--i:8"/><circle cx="63" cy="117" r="7" style="--i:2"/><circle cx="153" cy="9" r="7" style="--i:3"/><circle cx="135" cy="27" r="7" style="--i:10"/><circle cx="153" cy="27" r="7" style="--i:17"/><circle cx="153" cy="45" r="7" style="--i:5"/><circle cx="153" cy="63" r="7" style="--i:9"/><circle cx="153" cy="81" r="7" style="--i:18"/><circle cx="153" cy="99" r="7" style="--i:16"/><circle cx="135" cy="117" r="7" style="--i:4"/><circle cx="153" cy="117" r="7" style="--i:12"/><circle cx="171" cy="117" r="7" style="--i:13"/></g></svg></div>
+        <p class="abs txt" style="left:30px;top:224px;font-weight:700">승</p>
+        <div class="abs" style="left:262px;top:84px"><svg class="dotnum r" width="90" height="126" viewBox="0 0 90 126" role="img" aria-label="4패" data-edit-id="s2-l" data-edit-kind="metric"><rect width="90" height="126" fill="url(#u18)"/><g class="lit"><circle cx="63" cy="9" r="7" style="--i:2"/><circle cx="45" cy="27" r="7" style="--i:4"/><circle cx="63" cy="27" r="7" style="--i:11"/><circle cx="27" cy="45" r="7" style="--i:9"/><circle cx="63" cy="45" r="7" style="--i:8"/><circle cx="9" cy="63" r="7" style="--i:12"/><circle cx="63" cy="63" r="7" style="--i:3"/><circle cx="9" cy="81" r="7" style="--i:7"/><circle cx="27" cy="81" r="7" style="--i:13"/><circle cx="45" cy="81" r="7" style="--i:0"/><circle cx="63" cy="81" r="7" style="--i:10"/><circle cx="81" cy="81" r="7" style="--i:6"/><circle cx="63" cy="99" r="7" style="--i:1"/><circle cx="63" cy="117" r="7" style="--i:5"/></g></svg></div>
+        <p class="abs txt" style="left:262px;top:224px;font-weight:700">패</p>
+        <p class="abs small" style="left:30px;top:290px;width:470px" data-edit-id="s2-note" data-edit-kind="text">열다섯 경기 가운데 열한 번 이겼다. 승률은 0.733이다.</p>
+      </div>
+      <div class="tbl" data-edit-id="s2-table" data-edit-kind="table">
+        <div class="row hd" style="--n:0"><span>순</span><span>팀</span><span>승</span><span>패</span><span>승률</span></div>
+        <div class="row win" style="--n:1"><span>1</span><span>새벽까치</span><span>11</span><span>4</span><span>.733</span></div>
+        <div class="row" style="--n:2"><span>2</span><span>번개곰</span><span>10</span><span>5</span><span>.667</span></div>
+        <div class="row" style="--n:3"><span>3</span><span>강변수달</span><span>8</span><span>7</span><span>.533</span></div>
+        <div class="row" style="--n:4"><span>4</span><span>철길고양이</span><span>7</span><span>8</span><span>.467</span></div>
+        <div class="row" style="--n:5"><span>5</span><span>노을여우</span><span>5</span><span>10</span><span>.333</span></div>
+        <div class="row" style="--n:6"><span>6</span><span>빵집두더지</span><span>4</span><span>11</span><span>.267</span></div>
+      </div>
+    </div>
+  </section>
+  <section class="scene" aria-label="3장 · 시즌 숫자" data-edit-id="s3" data-edit-kind="section">
+    <div class="fence" aria-hidden="true"></div>
+    <div class="board">
+      <div class="tick" data-decor data-edit-id="s3-tick" data-edit-kind="text"><div class="trk"><span class="led tk">★ 숫자로 본 시즌 ★ 45경기 ★ 홈런 38개 ★ 비로 미룬 경기 7 </span><span class="led tk" aria-hidden="true">★ 숫자로 본 시즌 ★ 45경기 ★ 홈런 38개 ★ 비로 미룬 경기 7 </span></div></div>
+      <h2 class="abs gl" style="left:64px;top:104px" data-edit-id="s3-title" data-edit-kind="heading"><span class="led scan" style="font-size:80px;line-height:96px">숫자로 본 시즌</span></h2>
+      <div class="mod" style="left:64px;top:214px;width:368px;height:400px" data-edit-id="s3-games" data-edit-kind="card">
+        <div class="abs" style="left:34px;top:40px;--d:0s"><svg class="dotnum " width="220" height="140" viewBox="0 0 220 140" role="img" aria-label="45경기" data-edit-id="s3-games-n" data-edit-kind="metric"><rect width="220" height="140" fill="url(#u20)"/><g class="lit"><circle cx="70" cy="10" r="7.8" style="--i:8"/><circle cx="50" cy="30" r="7.8" style="--i:4"/><circle cx="70" cy="30" r="7.8" style="--i:3"/><circle cx="30" cy="50" r="7.8" style="--i:27"/><circle cx="70" cy="50" r="7.8" style="--i:18"/><circle cx="10" cy="70" r="7.8" style="--i:14"/><circle cx="70" cy="70" r="7.8" style="--i:15"/><circle cx="10" cy="90" r="7.8" style="--i:25"/><circle cx="30" cy="90" r="7.8" style="--i:30"/><circle cx="50" cy="90" r="7.8" style="--i:12"/><circle cx="70" cy="90" r="7.8" style="--i:23"/><circle cx="90" cy="90" r="7.8" style="--i:28"/><circle cx="70" cy="110" r="7.8" style="--i:17"/><circle cx="70" cy="130" r="7.8" style="--i:5"/><circle cx="130" cy="10" r="7.8" style="--i:20"/><circle cx="150" cy="10" r="7.8" style="--i:6"/><circle cx="170" cy="10" r="7.8" style="--i:22"/><circle cx="190" cy="10" r="7.8" style="--i:29"/><circle cx="210" cy="10" r="7.8" style="--i:11"/><circle cx="130" cy="30" r="7.8" style="--i:13"/><circle cx="130" cy="50" r="7.8" style="--i:26"/><circle cx="150" cy="50" r="7.8" style="--i:19"/><circle cx="170" cy="50" r="7.8" style="--i:24"/><circle cx="190" cy="50" r="7.8" style="--i:2"/><circle cx="210" cy="70" r="7.8" style="--i:1"/><circle cx="210" cy="90" r="7.8" style="--i:21"/><circle cx="130" cy="110" r="7.8" style="--i:0"/><circle cx="210" cy="110" r="7.8" style="--i:7"/><circle cx="150" cy="130" r="7.8" style="--i:9"/><circle cx="170" cy="130" r="7.8" style="--i:10"/><circle cx="190" cy="130" r="7.8" style="--i:16"/></g></svg></div>
+        <p class="abs" style="left:34px;top:220px;font:800 34px/1 var(--sans);color:#ffe08a">경기</p>
+        <p class="abs small" style="left:34px;top:276px;width:300px">여섯 팀이 서로 세 번씩 만났다.</p>
+      </div>
+      <div class="mod" style="left:456px;top:214px;width:368px;height:400px" data-edit-id="s3-hr" data-edit-kind="card">
+        <div class="abs" style="left:34px;top:40px;--d:0.5s"><svg class="dotnum " width="220" height="140" viewBox="0 0 220 140" role="img" aria-label="38홈런" data-edit-id="s3-hr-n" data-edit-kind="metric"><rect width="220" height="140" fill="url(#u20)"/><g class="lit"><circle cx="10" cy="10" r="7.8" style="--i:10"/><circle cx="30" cy="10" r="7.8" style="--i:21"/><circle cx="50" cy="10" r="7.8" style="--i:4"/><circle cx="70" cy="10" r="7.8" style="--i:30"/><circle cx="90" cy="10" r="7.8" style="--i:20"/><circle cx="70" cy="30" r="7.8" style="--i:5"/><circle cx="50" cy="50" r="7.8" style="--i:3"/><circle cx="70" cy="70" r="7.8" style="--i:25"/><circle cx="90" cy="90" r="7.8" style="--i:2"/><circle cx="10" cy="110" r="7.8" style="--i:11"/><circle cx="90" cy="110" r="7.8" style="--i:9"/><circle cx="30" cy="130" r="7.8" style="--i:7"/><circle cx="50" cy="130" r="7.8" style="--i:1"/><circle cx="70" cy="130" r="7.8" style="--i:28"/><circle cx="150" cy="10" r="7.8" style="--i:0"/><circle cx="170" cy="10" r="7.8" style="--i:13"/><circle cx="190" cy="10" r="7.8" style="--i:24"/><circle cx="130" cy="30" r="7.8" style="--i:8"/><circle cx="210" cy="30" r="7.8" style="--i:16"/><circle cx="130" cy="50" r="7.8" style="--i:18"/><circle cx="210" cy="50" r="7.8" style="--i:19"/><circle cx="150" cy="70" r="7.8" style="--i:6"/><circle cx="170" cy="70" r="7.8" style="--i:12"/><circle cx="190" cy="70" r="7.8" style="--i:15"/><circle cx="130" cy="90" r="7.8" style="--i:23"/><circle cx="210" cy="90" r="7.8" style="--i:22"/><circle cx="130" cy="110" r="7.8" style="--i:17"/><circle cx="210" cy="110" r="7.8" style="--i:27"/><circle cx="150" cy="130" r="7.8" style="--i:14"/><circle cx="170" cy="130" r="7.8" style="--i:26"/><circle cx="190" cy="130" r="7.8" style="--i:29"/></g></svg></div>
+        <p class="abs" style="left:34px;top:220px;font:800 34px/1 var(--sans);color:#ffe08a">홈런</p>
+        <p class="abs small" style="left:34px;top:276px;width:300px">한 경기에 0.84개꼴로 나왔다.</p>
+      </div>
+      <div class="mod" style="left:848px;top:214px;width:368px;height:400px" data-edit-id="s3-rain" data-edit-kind="card">
+        <div class="abs" style="left:34px;top:40px;--d:1s"><svg class="dotnum r" width="100" height="140" viewBox="0 0 100 140" role="img" aria-label="7비로 미룬 경기" data-edit-id="s3-rain-n" data-edit-kind="metric"><rect width="100" height="140" fill="url(#u20)"/><g class="lit"><circle cx="10" cy="10" r="7.8" style="--i:2"/><circle cx="30" cy="10" r="7.8" style="--i:5"/><circle cx="50" cy="10" r="7.8" style="--i:7"/><circle cx="70" cy="10" r="7.8" style="--i:3"/><circle cx="90" cy="10" r="7.8" style="--i:1"/><circle cx="90" cy="30" r="7.8" style="--i:6"/><circle cx="70" cy="50" r="7.8" style="--i:4"/><circle cx="50" cy="70" r="7.8" style="--i:8"/><circle cx="30" cy="90" r="7.8" style="--i:0"/><circle cx="30" cy="110" r="7.8" style="--i:9"/><circle cx="30" cy="130" r="7.8" style="--i:10"/></g></svg></div>
+        <p class="abs" style="left:34px;top:220px;font:800 34px/1 var(--sans);color:#ffe08a">비로 미룬 경기</p>
+        <p class="abs small" style="left:34px;top:276px;width:300px">모두 가을에 다시 치렀다.</p>
+      </div>
+    </div>
+  </section>
+  <section class="scene" aria-label="4장 · 결승전 득점표" data-edit-id="s4" data-edit-kind="section">
+    <div class="fence" aria-hidden="true"></div>
+    <div class="board">
+      <div class="tick" data-decor data-edit-id="s4-tick" data-edit-kind="text"><div class="trk"><span class="led tk">★ 결승전 ★ 새벽까치 5 : 4 번개곰 ★ 4회 말 석 점으로 뒤집었다 </span><span class="led tk" aria-hidden="true">★ 결승전 ★ 새벽까치 5 : 4 번개곰 ★ 4회 말 석 점으로 뒤집었다 </span></div></div>
+      <h2 class="abs gl" style="left:64px;top:104px" data-edit-id="s4-title" data-edit-kind="heading"><span class="led scan" style="font-size:80px;line-height:96px">결승전, 한 점 차</span></h2>
+      <svg class="ls" viewBox="0 0 1152 260" role="img" aria-label="결승전 득점표: 번개곰 0 2 0 0 1 0 0 1 0, 4점 8안타 2실책. 새벽까치 1 0 0 3 0 0 1 0 X, 5점 9안타 1실책." data-edit-id="s4-board" data-edit-kind="table"><g class="hd"><text x="283" y="40">1</text><text x="349" y="40">2</text><text x="415" y="40">3</text><text x="481" y="40">4</text><text x="547" y="40">5</text><text x="613" y="40">6</text><text x="679" y="40">7</text><text x="745" y="40">8</text><text x="811" y="40">9</text><text x="910" y="40" class="rhe">점</text><text x="1002" y="40" class="rhe">안타</text><text x="1094" y="40" class="rhe">실책</text></g><path d="M24 62H1128M24 160H1128M240 8V250M854 8V250" stroke="#2fbf5b" stroke-opacity=".45" stroke-width="2"/><text x="40" y="128" class="tm">번개곰</text><text x="40" y="224" class="tm">새벽까치</text><use href="#g0" x="263" y="83" class="cell" style="--n:0"/><use href="#g2" x="329" y="83" class="cell" style="--n:2"/><use href="#g0" x="395" y="83" class="cell" style="--n:4"/><use href="#g0" x="461" y="83" class="cell" style="--n:6"/><use href="#g1" x="527" y="83" class="cell" style="--n:8"/><use href="#g0" x="593" y="83" class="cell" style="--n:10"/><use href="#g0" x="659" y="83" class="cell" style="--n:12"/><use href="#g1" x="725" y="83" class="cell" style="--n:14"/><use href="#g0" x="791" y="83" class="cell" style="--n:16"/><use href="#g4" x="890" y="83" class="cell tot" style="--n:19"/><use href="#g8" x="982" y="83" class="cell tot" style="--n:20"/><use href="#g2" x="1074" y="83" class="cell tot" style="--n:21"/><use href="#g1" x="263" y="180" class="cell" style="--n:1"/><use href="#g0" x="329" y="180" class="cell" style="--n:3"/><use href="#g0" x="395" y="180" class="cell" style="--n:5"/><use href="#g3" x="461" y="180" class="cell" style="--n:7"/><use href="#g0" x="527" y="180" class="cell" style="--n:9"/><use href="#g0" x="593" y="180" class="cell" style="--n:11"/><use href="#g1" x="659" y="180" class="cell" style="--n:13"/><use href="#g0" x="725" y="180" class="cell" style="--n:15"/><use href="#gX" x="791" y="180" class="cell" style="--n:17"/><use href="#g5" x="890" y="180" class="cell tot" style="--n:19"/><use href="#g9" x="982" y="180" class="cell tot" style="--n:20"/><use href="#g1" x="1074" y="180" class="cell tot" style="--n:21"/></svg>
+      <p class="abs txt fade" style="left:64px;top:534px;width:1100px;--d:1.6s" data-edit-id="s4-note" data-edit-kind="text">새벽까치가 4회 말 석 점을 뽑아 경기를 뒤집고 끝까지 지켰다. 9회 말은 치를 필요가 없어 X로 적는다.</p>
+    </div>
+  </section>
+  <section class="scene" aria-label="5장 · 올해의 기록" data-edit-id="s5" data-edit-kind="section">
+    <div class="fence" aria-hidden="true"></div>
+    <div class="board">
+      <div class="tick" data-decor data-edit-id="s5-tick" data-edit-kind="text"><div class="trk"><span class="led tk">★ 올해의 기록 ★ 홈런왕 9개 ★ 도루왕 14개 ★ 선수는 모두 가상 인물 </span><span class="led tk" aria-hidden="true">★ 올해의 기록 ★ 홈런왕 9개 ★ 도루왕 14개 ★ 선수는 모두 가상 인물 </span></div></div>
+      <h2 class="abs gl" style="left:64px;top:104px" data-edit-id="s5-title" data-edit-kind="heading"><span class="led scan" style="font-size:80px;line-height:96px">올해의 기록 두 개</span></h2>
+      <div class="mod" style="left:64px;top:220px;width:560px;height:392px" data-edit-id="s5-hr" data-edit-kind="card">
+        <p class="abs lab" style="left:34px;top:30px">홈런왕 · 가상 선수</p>
+        <div class="abs" style="left:34px;top:76px"><svg class="dotnum " width="130" height="182" viewBox="0 0 130 182" role="img" aria-label="홈런 9개" data-edit-id="s5-hr-n" data-edit-kind="metric"><rect width="130" height="182" fill="url(#u26)"/><g class="lit"><circle cx="39" cy="13" r="10" style="--i:0"/><circle cx="65" cy="13" r="10" style="--i:11"/><circle cx="91" cy="13" r="10" style="--i:14"/><circle cx="13" cy="39" r="10" style="--i:1"/><circle cx="117" cy="39" r="10" style="--i:2"/><circle cx="13" cy="65" r="10" style="--i:6"/><circle cx="117" cy="65" r="10" style="--i:3"/><circle cx="39" cy="91" r="10" style="--i:4"/><circle cx="65" cy="91" r="10" style="--i:8"/><circle cx="91" cy="91" r="10" style="--i:9"/><circle cx="117" cy="91" r="10" style="--i:12"/><circle cx="117" cy="117" r="10" style="--i:10"/><circle cx="91" cy="143" r="10" style="--i:13"/><circle cx="39" cy="169" r="10" style="--i:7"/><circle cx="65" cy="169" r="10" style="--i:5"/></g></svg></div>
+        <p class="abs" style="left:188px;top:212px;font:800 44px/1 var(--sans);color:#ffe08a">개</p>
+        <p class="abs small" style="left:34px;top:286px;width:490px">강변수달의 4번 타자.<br>마지막 열 경기에서만 다섯 개를 쳤다.</p>
+      </div>
+      <div class="mod" style="left:656px;top:220px;width:560px;height:392px" data-edit-id="s5-sb" data-edit-kind="card">
+        <p class="abs lab" style="left:34px;top:30px">도루왕 · 가상 선수</p>
+        <div class="abs" style="left:34px;top:76px;--d:.5s"><svg class="dotnum r" width="286" height="182" viewBox="0 0 286 182" role="img" aria-label="도루 14개" data-edit-id="s5-sb-n" data-edit-kind="metric"><rect width="286" height="182" fill="url(#u26)"/><g class="lit"><circle cx="65" cy="13" r="10" style="--i:13"/><circle cx="39" cy="39" r="10" style="--i:6"/><circle cx="65" cy="39" r="10" style="--i:15"/><circle cx="65" cy="65" r="10" style="--i:17"/><circle cx="65" cy="91" r="10" style="--i:14"/><circle cx="65" cy="117" r="10" style="--i:22"/><circle cx="65" cy="143" r="10" style="--i:16"/><circle cx="39" cy="169" r="10" style="--i:2"/><circle cx="65" cy="169" r="10" style="--i:8"/><circle cx="91" cy="169" r="10" style="--i:18"/><circle cx="247" cy="13" r="10" style="--i:21"/><circle cx="221" cy="39" r="10" style="--i:23"/><circle cx="247" cy="39" r="10" style="--i:1"/><circle cx="195" cy="65" r="10" style="--i:5"/><circle cx="247" cy="65" r="10" style="--i:7"/><circle cx="169" cy="91" r="10" style="--i:10"/><circle cx="247" cy="91" r="10" style="--i:0"/><circle cx="169" cy="117" r="10" style="--i:20"/><circle cx="195" cy="117" r="10" style="--i:11"/><circle cx="221" cy="117" r="10" style="--i:3"/><circle cx="247" cy="117" r="10" style="--i:9"/><circle cx="273" cy="117" r="10" style="--i:4"/><circle cx="247" cy="143" r="10" style="--i:12"/><circle cx="247" cy="169" r="10" style="--i:19"/></g></svg></div>
+        <p class="abs" style="left:344px;top:212px;font:800 44px/1 var(--sans);color:#ffe08a">개</p>
+        <p class="abs small" style="left:34px;top:286px;width:490px">철길고양이의 1번 타자.<br>열다섯 번 뛰어 한 번만 잡혔다.</p>
+      </div>
+    </div>
+  </section>
+  <section class="scene" aria-label="6장 · 다음 시즌 예고" data-edit-id="s6" data-edit-kind="section">
+    <div class="fence" aria-hidden="true"></div>
+    <div class="board">
+      <div class="tick" data-decor data-edit-id="s6-tick" data-edit-kind="text"><div class="trk"><span class="led tk">★ 2027 시즌 예고 ★ 새 팀 두 곳이 들어온다 ★ 강변 2구장 </span><span class="led tk" aria-hidden="true">★ 2027 시즌 예고 ★ 새 팀 두 곳이 들어온다 ★ 강변 2구장 </span></div></div>
+      <h2 class="abs gl" style="left:64px;top:104px" data-edit-id="s6-title" data-edit-kind="heading"><span class="led scan" style="font-size:80px;line-height:96px">2027 시즌 예고</span></h2>
+      <div class="abs big gl-r" style="left:24px;right:24px;top:226px;height:192px;overflow:hidden;border-top:2px solid rgba(47,191,91,.45);border-bottom:2px solid rgba(47,191,91,.45)" data-edit-id="s6-marquee" data-edit-kind="text">
+        <div class="trk" data-decor><span class="led red" style="--p:8px;font-size:140px;line-height:192px;padding-right:120px">3월 6일 토요일 개막 ★ 새 팀 두 곳 신청 받는 중 ★</span><span class="led red" aria-hidden="true" style="--p:8px;font-size:140px;line-height:192px;padding-right:120px">3월 6일 토요일 개막 ★ 새 팀 두 곳 신청 받는 중 ★</span></div>
+      </div>
+      <div class="mod tile" style="left:64px" data-edit-id="s6-t1" data-edit-kind="card"><p class="lab">개막</p><p class="gl"><span class="led scan" style="--d:0.2s;--p:6px;font-size:66px;line-height:84px">3.06</span></p><p class="small">토요일 오전 9시</p></div>
+      <div class="mod tile" style="left:464px" data-edit-id="s6-t2" data-edit-kind="card"><p class="lab">참가 팀</p><p class="gl"><span class="led scan" style="--d:0.4s;--p:6px;font-size:66px;line-height:84px">8팀</span></p><p class="small">여섯 팀에 두 팀이 더해진다</p></div>
+      <div class="mod tile" style="left:864px" data-edit-id="s6-t3" data-edit-kind="card"><p class="lab">정규 경기</p><p class="gl"><span class="led scan" style="--d:0.6s;--p:6px;font-size:66px;line-height:84px">56</span></p><p class="small">여덟 팀이 두 번씩 만난다</p></div>
+    </div>
+  </section>
+  <section class="scene" aria-label="7장 · 마무리" data-edit-id="s7" data-edit-kind="section">
+    <div class="fence" aria-hidden="true"></div>
+    <div class="board">
+      <div class="tick" data-decor data-edit-id="s7-tick" data-edit-kind="text"><div class="trk"><span class="led tk">★ 응원해 준 가족과 이웃에게 고맙다 ★ 다음 시즌에 또 만나요 ★ 가상 자료 </span><span class="led tk" aria-hidden="true">★ 응원해 준 가족과 이웃에게 고맙다 ★ 다음 시즌에 또 만나요 ★ 가상 자료 </span></div></div>
+      <h2 class="abs gl" style="left:64px;top:132px" data-edit-id="s7-title" data-edit-kind="heading"><span class="led scan" style="font-size:150px;line-height:168px">다음 시즌에</span><span class="led red scan" style="--d:.35s;font-size:150px;line-height:168px">또 만나요</span></h2>
+      <p class="abs txt fade" style="left:64px;top:500px;width:760px;--d:.8s" data-edit-id="s7-lead" data-edit-kind="text">기록은 전광판에서 꺼져도 장부에는 남는다. 올해 순위와 득점표는 리그 게시판에 걸어 둔다.</p>
+      <p class="abs" style="left:64px;top:628px;font:600 18px/1 var(--sans);color:var(--muted)" data-edit-id="s7-credit" data-edit-kind="footer">견본 · 가상 자료</p>
+      <div class="mod" style="left:860px;top:150px;width:356px;height:300px" data-edit-id="s7-next" data-edit-kind="card"><p class="abs lab" style="left:34px;top:30px">다음 시즌</p><div class="abs" style="left:34px;top:84px;--d:.6s"><svg class="dotnum r" width="276" height="84" viewBox="0 0 276 84" role="img" aria-label="2027" data-edit-id="s7-year" data-edit-kind="metric"><rect width="276" height="84" fill="url(#u12)"/><g class="lit"><circle cx="18" cy="6" r="4.6" style="--i:40"/><circle cx="30" cy="6" r="4.6" style="--i:56"/><circle cx="42" cy="6" r="4.6" style="--i:41"/><circle cx="6" cy="18" r="4.6" style="--i:29"/><circle cx="54" cy="18" r="4.6" style="--i:24"/><circle cx="54" cy="30" r="4.6" style="--i:11"/><circle cx="42" cy="42" r="4.6" style="--i:17"/><circle cx="30" cy="54" r="4.6" style="--i:50"/><circle cx="18" cy="66" r="4.6" style="--i:36"/><circle cx="6" cy="78" r="4.6" style="--i:49"/><circle cx="18" cy="78" r="4.6" style="--i:48"/><circle cx="30" cy="78" r="4.6" style="--i:39"/><circle cx="42" cy="78" r="4.6" style="--i:21"/><circle cx="54" cy="78" r="4.6" style="--i:28"/><circle cx="90" cy="6" r="4.6" style="--i:42"/><circle cx="102" cy="6" r="4.6" style="--i:12"/><circle cx="114" cy="6" r="4.6" style="--i:46"/><circle cx="78" cy="18" r="4.6" style="--i:22"/><circle cx="126" cy="18" r="4.6" style="--i:13"/><circle cx="78" cy="30" r="4.6" style="--i:31"/><circle cx="114" cy="30" r="4.6" style="--i:4"/><circle cx="126" cy="30" r="4.6" style="--i:43"/><circle cx="78" cy="42" r="4.6" style="--i:27"/><circle cx="102" cy="42" r="4.6" style="--i:51"/><circle cx="126" cy="42" r="4.6" style="--i:54"/><circle cx="78" cy="54" r="4.6" style="--i:0"/><circle cx="90" cy="54" r="4.6" style="--i:9"/><circle cx="126" cy="54" r="4.6" style="--i:5"/><circle cx="78" cy="66" r="4.6" style="--i:33"/><circle cx="126" cy="66" r="4.6" style="--i:38"/><circle cx="90" cy="78" r="4.6" style="--i:44"/><circle cx="102" cy="78" r="4.6" style="--i:37"/><circle cx="114" cy="78" r="4.6" style="--i:30"/><circle cx="162" cy="6" r="4.6" style="--i:18"/><circle cx="174" cy="6" r="4.6" style="--i:3"/><circle cx="186" cy="6" r="4.6" style="--i:26"/><circle cx="150" cy="18" r="4.6" style="--i:10"/><circle cx="198" cy="18" r="4.6" style="--i:1"/><circle cx="198" cy="30" r="4.6" style="--i:52"/><circle cx="186" cy="42" r="4.6" style="--i:19"/><circle cx="174" cy="54" r="4.6" style="--i:35"/><circle cx="162" cy="66" r="4.6" style="--i:2"/><circle cx="150" cy="78" r="4.6" style="--i:47"/><circle cx="162" cy="78" r="4.6" style="--i:15"/><circle cx="174" cy="78" r="4.6" style="--i:7"/><circle cx="186" cy="78" r="4.6" style="--i:34"/><circle cx="198" cy="78" r="4.6" style="--i:8"/><circle cx="222" cy="6" r="4.6" style="--i:32"/><circle cx="234" cy="6" r="4.6" style="--i:25"/><circle cx="246" cy="6" r="4.6" style="--i:55"/><circle cx="258" cy="6" r="4.6" style="--i:53"/><circle cx="270" cy="6" r="4.6" style="--i:23"/><circle cx="270" cy="18" r="4.6" style="--i:6"/><circle cx="258" cy="30" r="4.6" style="--i:16"/><circle cx="246" cy="42" r="4.6" style="--i:45"/><circle cx="234" cy="54" r="4.6" style="--i:14"/><circle cx="234" cy="66" r="4.6" style="--i:20"/><circle cx="234" cy="78" r="4.6" style="--i:57"/></g></svg></div><p class="abs small" style="left:34px;top:200px;width:290px">3월 6일 토요일 개막<br>여덟 팀 · 쉰여섯 경기</p></div>
+    </div>
+  </section>
+  <div class="hud" aria-hidden="true"><span data-counter>1 / 7</span><span class="bar"><i data-progress></i></span><span>← → 넘기기 · P 멈춤 · 전광판이 흘러간다</span></div>
+</main>
+<script>
+/* 발표 런타임: 화면 맞춤, 장면 넘기기(키보드·클릭·#번호), 움직임 다시 재생. 스크립트가 없으면 장면이 위아래로 쌓여 그대로 읽힌다. */
+(function () {
+  var root = document.documentElement, deck = document.querySelector(".deck");
+  var scenes = [].slice.call(document.querySelectorAll(".scene"));
+  if (!deck || !scenes.length) return;
+  root.classList.add("is-deck");
+  var cur = -1, counter = document.querySelector("[data-counter]"), bar = document.querySelector("[data-progress]");
+  function fit() { deck.style.transform = "scale(" + Math.min(innerWidth / 1280, innerHeight / 720) + ")"; }
+  function step(d) { var n = cur + d; while (scenes[n] && scenes[n].hasAttribute("data-hidden")) n += d; if (scenes[n]) go(n); }
+  function go(n, quiet) {
+    n = Math.max(0, Math.min(scenes.length - 1, n));
+    if (n === cur) return;
+    var prev = scenes[cur];
+    if (prev) {
+      prev.classList.remove("is-active");
+      prev.classList.add("is-leaving");
+      setTimeout(function () { prev.classList.remove("is-leaving"); }, 700);
+    }
+    var next = scenes[n];
+    void next.offsetWidth;
+    next.classList.add("is-active");
+    cur = n;
+    if (counter) counter.textContent = n + 1 + " / " + scenes.length;
+    if (bar) bar.style.transform = "scaleX(" + (n + 1) / scenes.length + ")";
+    if (!quiet) history.replaceState(null, "", "#" + (n + 1));
+  }
+  addEventListener("keydown", function (e) {
+    if (["ArrowRight", "ArrowDown", "PageDown", " ", "Enter"].indexOf(e.key) > -1) { e.preventDefault(); step(1); }
+    else if (["ArrowLeft", "ArrowUp", "PageUp", "Backspace"].indexOf(e.key) > -1) { e.preventDefault(); step(-1); }
+    else if (e.key === "Home") go(0);
+    else if (e.key === "End") go(scenes.length - 1);
+    else if (e.key === "p" || e.key === "P") root.classList.toggle("is-paused");
+  });
+  deck.addEventListener("click", function (e) {
+    if (e.target.closest("a,button,input,label")) return;
+    var r = deck.getBoundingClientRect();
+    step(e.clientX < r.left + r.width / 3 ? -1 : 1);
+  });
+  addEventListener("resize", fit);
+  addEventListener("hashchange", function () { var h = parseInt(location.hash.slice(1), 10); if (h > 0) go(h - 1, true); });
+  fit();
+  var start = parseInt(location.hash.slice(1), 10);
+  go(start > 0 ? start - 1 : 0, true);
+})();
+</script>
+</body>
+</html>

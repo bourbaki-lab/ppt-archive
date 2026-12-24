@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="560" viewBox="0 0 560 280" role="img" aria-label="도서관 네 곳의 대출 권수">
+<line x1="104.0" y1="49" x2="104.0" y2="218" stroke="color-mix(in oklab,var(--line,#a3b5b5) 55%,var(--paper,#fffefa))" stroke-width="1"/>
+<text x="104.0" y="240" text-anchor="middle" fill="var(--muted,#455d65)" font-size="12" font-weight="500">0</text>
+<line x1="183.0" y1="49" x2="183.0" y2="218" stroke="color-mix(in oklab,var(--line,#a3b5b5) 55%,var(--paper,#fffefa))" stroke-width="1"/>
+<text x="183.0" y="240" text-anchor="middle" fill="var(--muted,#455d65)" font-size="12" font-weight="500">10</text>
+<line x1="262.0" y1="49" x2="262.0" y2="218" stroke="color-mix(in oklab,var(--line,#a3b5b5) 55%,var(--paper,#fffefa))" stroke-width="1"/>
+<text x="262.0" y="240" text-anchor="middle" fill="var(--muted,#455d65)" font-size="12" font-weight="500">20</text>
+<line x1="341.0" y1="49" x2="341.0" y2="218" stroke="color-mix(in oklab,var(--line,#a3b5b5) 55%,var(--paper,#fffefa))" stroke-width="1"/>
+<text x="341.0" y="240" text-anchor="middle" fill="var(--muted,#455d65)" font-size="12" font-weight="500">30</text>
+<line x1="420.0" y1="49" x2="420.0" y2="218" stroke="color-mix(in oklab,var(--line,#a3b5b5) 55%,var(--paper,#fffefa))" stroke-width="1"/>
+<text x="420.0" y="240" text-anchor="middle" fill="var(--muted,#455d65)" font-size="12" font-weight="500">40</text>
+<line x1="499.0" y1="49" x2="499.0" y2="218" stroke="color-mix(in oklab,var(--line,#a3b5b5) 55%,var(--paper,#fffefa))" stroke-width="1"/>
+<text x="499.0" y="240" text-anchor="middle" fill="var(--muted,#455d65)" font-size="12" font-weight="500">50</text>
+<text x="25" y="28" text-anchor="start" fill="var(--muted,#455d65)" font-size="14" font-weight="500">대출 · 권</text>
+<text x="85" y="75" text-anchor="end" fill="var(--ink,#172f37)" font-size="14" font-weight="500">중앙관</text>
+<circle cx="435.8" cy="70" r="6" fill="var(--main,#14746e)"/>
+<text x="444.8" y="75" text-anchor="start" fill="var(--ink,#172f37)" font-size="13" font-weight="500">42</text>
+<text x="85" y="117" text-anchor="end" fill="var(--ink,#172f37)" font-size="14" font-weight="500">동쪽관</text>
+<circle cx="372.6" cy="112" r="6" fill="var(--main,#14746e)"/>
+<text x="381.6" y="117" text-anchor="start" fill="var(--ink,#172f37)" font-size="13" font-weight="500">34</text>
+<text x="85" y="159" text-anchor="end" fill="var(--ink,#172f37)" font-size="14" font-weight="500">서쪽관</text>
+<circle cx="325.20000000000005" cy="154" r="6" fill="var(--main,#14746e)"/>
+<text x="334.20000000000005" y="159" text-anchor="start" fill="var(--ink,#172f37)" font-size="13" font-weight="500">28</text>
+<text x="85" y="201" text-anchor="end" fill="var(--ink,#172f37)" font-size="14" font-weight="500">남쪽관</text>
+<circle cx="254.1" cy="196" r="6" fill="var(--main,#14746e)"/>
+<text x="263.1" y="201" text-anchor="start" fill="var(--ink,#172f37)" font-size="13" font-weight="500">19</text>
+</svg>

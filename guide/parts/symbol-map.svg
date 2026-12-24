@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="560" viewBox="0 0 560 280" role="img" aria-label="방문객 수를 원의 넓이로">
+<polygon points="39,55 101,31 165,52 146,114 87,124 47,102" fill="color-mix(in oklab,var(--ink,#172f37) 12%,var(--paper,#fffefa))" stroke="var(--paper,#fffefa)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="165,52 215,33 257,59 250,109 200,124 146,114" fill="color-mix(in oklab,var(--ink,#172f37) 12%,var(--paper,#fffefa))" stroke="var(--paper,#fffefa)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="257,59 293,47 329,77 315,123 276,139 250,109" fill="color-mix(in oklab,var(--ink,#172f37) 12%,var(--paper,#fffefa))" stroke="var(--paper,#fffefa)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="47,102 87,124 146,114 157,170 115,196 69,185 52,158" fill="color-mix(in oklab,var(--ink,#172f37) 12%,var(--paper,#fffefa))" stroke="var(--paper,#fffefa)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="146,114 200,124 250,109 243,171 209,193 157,170" fill="color-mix(in oklab,var(--ink,#172f37) 12%,var(--paper,#fffefa))" stroke="var(--paper,#fffefa)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="250,109 276,139 315,123 312,165 259,194 243,171" fill="color-mix(in oklab,var(--ink,#172f37) 12%,var(--paper,#fffefa))" stroke="var(--paper,#fffefa)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="99" cy="85" r="12.0" fill="var(--main,#14746e)" stroke="var(--paper,#fffefa)"/>
+<text x="99" y="118" text-anchor="middle" fill="var(--ink,#172f37)" font-size="12" font-weight="500">서림</text>
+<circle cx="196" cy="80" r="18.0" fill="var(--main,#14746e)" stroke="var(--paper,#fffefa)"/>
+<text x="196" y="113" text-anchor="middle" fill="var(--ink,#172f37)" font-size="12" font-weight="500">북문</text>
+<circle cx="287" cy="93" r="9.0" fill="var(--main,#14746e)" stroke="var(--paper,#fffefa)"/>
+<text x="287" y="126" text-anchor="middle" fill="var(--ink,#172f37)" font-size="12" font-weight="500">동산</text>
+<circle cx="97" cy="158" r="15.0" fill="var(--main,#14746e)" stroke="var(--paper,#fffefa)"/>
+<text x="97" y="191" text-anchor="middle" fill="var(--ink,#172f37)" font-size="12" font-weight="500">강변</text>
+<circle cx="193" cy="153" r="21.0" fill="var(--main,#14746e)" stroke="var(--paper,#fffefa)"/>
+<text x="193" y="186" text-anchor="middle" fill="var(--ink,#172f37)" font-size="12" font-weight="500">중앙</text>
+<circle cx="276" cy="161" r="6.0" fill="var(--main,#14746e)" stroke="var(--paper,#fffefa)"/>
+<text x="276" y="194" text-anchor="middle" fill="var(--ink,#172f37)" font-size="12" font-weight="500">들녘</text>
+<text x="362" y="54" text-anchor="start" fill="var(--ink,#172f37)" font-size="19" font-weight="700">하루 방문</text>
+<circle cx="387" cy="93" r="6.0" fill="var(--main,#14746e)"/>
+<text x="421" y="97" text-anchor="start" fill="var(--ink,#172f37)" font-size="15" font-weight="500">4명</text>
+<circle cx="387" cy="141" r="12.0" fill="var(--main,#14746e)"/>
+<text x="421" y="145" text-anchor="start" fill="var(--ink,#172f37)" font-size="15" font-weight="500">16명</text>
+<circle cx="387" cy="189" r="18.0" fill="var(--main,#14746e)"/>
+<text x="421" y="193" text-anchor="start" fill="var(--ink,#172f37)" font-size="15" font-weight="500">36명</text>
+<text x="40" y="244" text-anchor="start" fill="var(--muted,#455d65)" font-size="14" font-weight="500">가상 도시의 여섯 관측 지점</text>
+</svg>

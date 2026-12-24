@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="ko" data-editable-document="v1">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>이 문자, 눌러도 될까 (가상 자료)</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%}
+body{background:#1b1c1f;-webkit-font-smoothing:antialiased;word-break:keep-all;overflow-wrap:break-word}
+/* 스크립트가 없으면 장을 위아래로 쌓는다 */
+.deck{display:grid;gap:24px;justify-content:center;padding:24px 0}
+.scene{position:relative;width:1280px;height:720px;overflow:hidden}
+.notes,.hud{display:none}
+/* 발표 모드 */
+.is-deck,.is-deck body{height:100%;overflow:hidden}
+.is-deck .deck{display:block;position:absolute;left:50%;top:50%;width:1280px;height:720px;margin:-360px 0 0 -640px;padding:0;transform-origin:center}
+.is-deck .scene{position:absolute;inset:0;visibility:hidden}
+.is-deck .scene.is-active{visibility:visible;animation:slide-in .28s ease-out both}
+@keyframes slide-in{from{opacity:0}}
+.is-deck .hud{display:block;position:absolute;right:18px;bottom:14px;z-index:20;padding:6px 11px;border-radius:99px;background:rgba(0,0,0,.66);color:#fff;font:600 15px/1 -apple-system,"Malgun Gothic",sans-serif;font-variant-numeric:tabular-nums;pointer-events:none;opacity:0}
+.is-deck .hud.show{animation:hud 2.2s ease both}
+@keyframes hud{0%,70%{opacity:1}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:0s!important;animation-delay:0s!important;transition-duration:0s!important}}
+@media print{@page{size:1280px 720px;margin:0}body{background:none}.is-deck,.is-deck body{height:auto;overflow:visible}
+  .deck,.is-deck .deck{display:block;position:static;margin:0;padding:0;height:auto;transform:none!important}
+  .scene,.is-deck .scene{position:relative;visibility:visible;break-after:page;print-color-adjust:exact;-webkit-print-color-adjust:exact}.hud,.is-deck .hud{display:none}}
+
+/* ↓ 여기부터 이 덱의 디자인 */
+.deck{--fig-main:#121418;--fig-point:#d7263d;--fig-look:line;--fig-corner:6;--fig-line:4}
+.scene{background:#f6f8fd;color:#121418;font:600 26px/1.45 "Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+.a{position:absolute}
+h1,h2{position:absolute;font-weight:900;letter-spacing:-.02em;line-height:1.15}
+h2{left:72px;top:62px;font-size:52px;white-space:nowrap}
+.tag{position:absolute;display:flex;align-items:center;justify-content:center;background:#121418;color:#fff;font-weight:900;font-size:24px}
+.card{position:absolute;background:#fff;border:4px solid #121418;box-shadow:10px 10px 0 #121418}
+.box{position:absolute;display:flex;align-items:center;justify-content:center;border:4px solid #121418;font-weight:900}
+.msg{position:absolute;background:#eceef3;border:3px solid #121418;border-radius:22px}
+.t{position:absolute;white-space:nowrap}
+table{position:absolute;border-collapse:collapse;background:#fff;font-size:26px}
+th,td{border:3px solid #121418;padding:14px 16px;text-align:center}
+th{background:#121418;color:#fff;font-weight:800}
+td:first-child{font-weight:900}
+</style>
+</head>
+<body>
+<main class="deck" aria-roledescription="발표" data-edit-id="deck" data-edit-kind="page">
+<section class="scene is-active" aria-label="1장 · 표지" data-edit-id="s1" data-edit-kind="section"><svg class="a" style="left:0;top:0" width="1280" height="720" aria-hidden="true"><path d="M40 0V720M80 0V720M120 0V720M160 0V720M200 0V720M240 0V720M280 0V720M320 0V720M360 0V720M400 0V720M440 0V720M480 0V720M520 0V720M560 0V720M600 0V720M640 0V720M680 0V720M720 0V720M760 0V720M800 0V720M840 0V720M880 0V720M920 0V720M960 0V720M1000 0V720M1040 0V720M1080 0V720M1120 0V720M1160 0V720M1200 0V720M1240 0V720M0 40H1280M0 80H1280M0 120H1280M0 160H1280M0 200H1280M0 240H1280M0 280H1280M0 320H1280M0 360H1280M0 400H1280M0 440H1280M0 480H1280M0 520H1280M0 560H1280M0 600H1280M0 640H1280M0 680H1280" stroke="#dfe5f4" stroke-width="1.5" fill="none"/></svg>
+<div class="a" style="left:92px;top:96px;width:660px;height:440px;background:#ffd84d;border:5px solid #121418"></div>
+<div class="card" style="left:72px;top:76px;width:660px;height:440px;box-shadow:none;border-width:5px"></div>
+<h1 data-edit-id="s1-h" data-edit-kind="heading" style="left:124px;top:176px;font-size:104px;line-height:1.3">이 문자,<br>눌러도 될까</h1>
+<div class="box" data-edit-id="s1-tag" data-edit-kind="text" style="left:72px;top:558px;width:380px;height:70px;background:#121418;color:#fff;font-size:30px">사기 문자 예방 교육</div>
+<p class="t" data-edit-id="s1-d" data-edit-kind="text" style="left:72px;top:652px;font-size:26px;">두 문제를 풀고 손에 익힌다 · 가상 자료</p>
+<div class="a" style="left:830px;top:56px;width:372px;height:690px;background:#121418;border-radius:44px"></div><div class="a" style="left:844px;top:70px;width:344px;height:662px;background:#fff;border-radius:32px"></div><div class="a" style="left:970px;top:82px;width:92px;height:14px;background:#121418;border-radius:8px"></div>
+<div class="msg" style="left:858px;top:148px;width:300px;height:176px"></div>
+<p class="t" data-edit-id="s1-m1" data-edit-kind="text" style="left:884px;top:164px;font-size:27px;">[택배] 주소가 틀려</p>
+<p class="t" data-edit-id="s1-m2" data-edit-kind="text" style="left:884px;top:204px;font-size:27px;">배송이 멈췄습니다.</p>
+<p class="t" data-edit-id="s1-m3" data-edit-kind="text" style="left:884px;top:260px;font-size:27px;color:#1246c8;text-decoration:underline">parcel.example/7k</p>
+<svg class="a" style="left:972px;top:300px" width="230" height="300" viewBox="0 0 230 300" role="img" aria-label="링크를 누르려는 손가락">
+<path d="M58 40C58 14 98 14 100 40L104 128C118 112 140 116 144 134C160 122 180 128 184 148C204 142 218 156 216 176C214 230 200 262 186 300H80C70 260 40 232 14 196C-2 170 24 150 46 170L62 188Z" fill="#ffd3ae" stroke="#121418" stroke-width="6" stroke-linejoin="round"/>
+<path d="M104 128V168M144 134V172M184 148V180M68 42C70 30 88 30 90 42V66H68Z" fill="none" stroke="#121418" stroke-width="5" stroke-linecap="round"/></svg>
+<svg class="a" style="left:1134px;top:236px" width="90" height="90" aria-hidden="true"><path d="M12 40H36M20 8L40 30M24 76L42 56" stroke="#d7263d" stroke-width="8" fill="none" stroke-linecap="round"/></svg>
+<aside class="notes">최근에 이런 문자를 받아 본 분이 있는지 손을 들어 보게 한다. 답을 맞히는 자리가 아니라 멈추는 연습이라고 말한다.</aside></section>
+<section class="scene" aria-label="2장 · 문제 1" data-edit-id="s2" data-edit-kind="section" style="background:#ffd84d"><svg class="a" style="left:0;top:0" width="1280" height="720" aria-hidden="true"><path d="M40 0V720M80 0V720M120 0V720M160 0V720M200 0V720M240 0V720M280 0V720M320 0V720M360 0V720M400 0V720M440 0V720M480 0V720M520 0V720M560 0V720M600 0V720M640 0V720M680 0V720M720 0V720M760 0V720M800 0V720M840 0V720M880 0V720M920 0V720M960 0V720M1000 0V720M1040 0V720M1080 0V720M1120 0V720M1160 0V720M1200 0V720M1240 0V720M0 40H1280M0 80H1280M0 120H1280M0 160H1280M0 200H1280M0 240H1280M0 280H1280M0 320H1280M0 360H1280M0 400H1280M0 440H1280M0 480H1280M0 520H1280M0 560H1280M0 600H1280M0 640H1280M0 680H1280" stroke="#f2c62f" stroke-width="1.5" fill="none"/></svg>
+<div class="tag" data-edit-id="s2-tag" data-edit-kind="text" style="left:72px;top:64px;width:132px;height:52px">문제 1</div>
+<h2 data-edit-id="s2-h" data-edit-kind="heading" style="left:228px;top:58px">택배가 멈췄다는 문자, 눌러도 될까?</h2>
+<div class="card" style="left:72px;top:160px;width:560px;height:480px;border-radius:28px"></div>
+<p class="t" data-edit-id="s2-from" data-edit-kind="text" style="left:112px;top:190px;font-size:26px;">보낸 사람 010-○○○○-○○○○</p>
+<div class="a" style="left:72px;top:244px;width:560px;height:4px;background:#121418"></div>
+<div class="msg" style="left:108px;top:276px;width:488px;height:322px"></div>
+<p class="t" data-edit-id="s2-m1" data-edit-kind="text" style="left:140px;top:302px;font-size:34px;">[한빛택배] 고객님,</p>
+<p class="t" data-edit-id="s2-m2" data-edit-kind="text" style="left:140px;top:354px;font-size:34px;">주소가 달라 상품이</p>
+<p class="t" data-edit-id="s2-m3" data-edit-kind="text" style="left:140px;top:406px;font-size:34px;">보관 중입니다.</p>
+<p class="t" data-edit-id="s2-m4" data-edit-kind="text" style="left:140px;top:468px;font-size:34px;">오늘 안에 고쳐 주세요.</p>
+<p class="t" data-edit-id="s2-m5" data-edit-kind="text" style="left:140px;top:530px;font-size:34px;color:#1246c8;text-decoration:underline">parcel.example/7k</p>
+<div class="card" style="left:700px;top:176px;width:498px;height:204px"></div>
+<div class="box" data-edit-id="s2-a" data-edit-kind="text" style="left:732px;top:226px;width:104px;height:104px;border-radius:52px;background:#121418;color:#fff;font-size:52px">가</div>
+<p class="t" data-edit-id="s2-a1" data-edit-kind="text" style="left:866px;top:232px;font-size:36px;font-weight:900">링크를 눌러</p>
+<p class="t" data-edit-id="s2-a2" data-edit-kind="text" style="left:866px;top:282px;font-size:36px;font-weight:900">주소를 고친다</p>
+<div class="card" style="left:700px;top:424px;width:498px;height:204px"></div>
+<div class="box" data-edit-id="s2-b" data-edit-kind="text" style="left:732px;top:474px;width:104px;height:104px;border-radius:52px;background:#fff;font-size:52px">나</div>
+<p class="t" data-edit-id="s2-b1" data-edit-kind="text" style="left:866px;top:480px;font-size:36px;font-weight:900">누르지 않고</p>
+<p class="t" data-edit-id="s2-b2" data-edit-kind="text" style="left:866px;top:530px;font-size:36px;font-weight:900">따로 알아본다</p>
+<aside class="notes">열을 세는 동안 마음속으로 하나를 고르게 한다. 옆 사람과 상의하지 않는 것이 실제 상황과 같다.</aside></section>
+<section class="scene" aria-label="3장 · 답과 까닭 1" data-edit-id="s3" data-edit-kind="section">
+<div class="a" style="left:0px;top:0px;width:680px;height:720px;background:#8fd3ff;border-right:5px solid #121418"></div>
+<h2 data-edit-id="s3-h" data-edit-kind="heading">답은 ‘나’. 수상한 곳이 셋이다</h2>
+<div class="card" style="left:72px;top:160px;width:500px;height:500px;border-radius:28px"></div>
+<p class="t" data-edit-id="s3-from" data-edit-kind="text" style="left:106px;top:190px;font-size:26px;">010-○○○○-○○○○</p>
+<div class="a" style="left:104px;top:182px;width:270px;height:50px;border:4px solid #d7263d;border-radius:10px"></div>
+<div class="box" data-edit-id="s3-k1" data-edit-kind="text" style="left:388px;top:180px;width:54px;height:54px;border-radius:27px;background:#d7263d;color:#fff;font-size:28px">1</div>
+<div class="msg" style="left:100px;top:256px;width:444px;height:372px"></div>
+<p class="t" data-edit-id="s3-m1" data-edit-kind="text" style="left:126px;top:280px;font-size:32px;">[한빛택배] 고객님,</p>
+<p class="t" data-edit-id="s3-m2" data-edit-kind="text" style="left:126px;top:328px;font-size:32px;">주소가 달라 상품이</p>
+<p class="t" data-edit-id="s3-m3" data-edit-kind="text" style="left:126px;top:376px;font-size:32px;">보관 중입니다.</p>
+<div class="a" style="left:120px;top:434px;width:360px;height:54px;background:#ffd84d"></div>
+<p class="t" data-edit-id="s3-m4" data-edit-kind="text" style="left:126px;top:438px;font-size:32px;">오늘 안에 고쳐 주세요.</p>
+<div class="box" data-edit-id="s3-k2" data-edit-kind="text" style="left:510px;top:434px;width:54px;height:54px;border-radius:27px;background:#d7263d;color:#fff;font-size:28px">2</div>
+<div class="a" style="left:120px;top:532px;width:320px;height:54px;background:#ffd84d"></div>
+<p class="t" data-edit-id="s3-m5" data-edit-kind="text" style="left:126px;top:536px;font-size:32px;color:#1246c8;text-decoration:underline">parcel.example/7k</p>
+<div class="box" data-edit-id="s3-k3" data-edit-kind="text" style="left:468px;top:532px;width:54px;height:54px;border-radius:27px;background:#d7263d;color:#fff;font-size:28px">3</div>
+<div class="box" data-edit-id="s3-r1" data-edit-kind="text" style="left:722px;top:190px;width:54px;height:54px;border-radius:27px;background:#d7263d;color:#fff;font-size:28px">1</div><p class="t" data-edit-id="s3-w1a" data-edit-kind="text" style="left:798px;top:188px;font-size:32px;font-weight:900">개인 휴대전화 번호</p><p class="t" data-edit-id="s3-w1b" data-edit-kind="text" style="left:798px;top:236px;font-size:24px;">회사 알림이 개인 번호로 오면 의심한다</p>
+<div class="box" data-edit-id="s3-r2" data-edit-kind="text" style="left:722px;top:362px;width:54px;height:54px;border-radius:27px;background:#d7263d;color:#fff;font-size:28px">2</div><p class="t" data-edit-id="s3-w2a" data-edit-kind="text" style="left:798px;top:360px;font-size:32px;font-weight:900">오늘 안에, 지금 바로</p><p class="t" data-edit-id="s3-w2b" data-edit-kind="text" style="left:798px;top:408px;font-size:24px;">급하게 만들어 생각할 틈을 빼앗는다</p>
+<div class="box" data-edit-id="s3-r3" data-edit-kind="text" style="left:722px;top:534px;width:54px;height:54px;border-radius:27px;background:#d7263d;color:#fff;font-size:28px">3</div><p class="t" data-edit-id="s3-w3a" data-edit-kind="text" style="left:798px;top:532px;font-size:32px;font-weight:900">처음 보는 주소</p><p class="t" data-edit-id="s3-w3b" data-edit-kind="text" style="left:798px;top:580px;font-size:24px;">택배사 앱에서 직접 찾아본다</p>
+<aside class="notes">세 가지가 모두 맞아야 사기인 것은 아니다. 하나만 보여도 손을 멈추면 된다고 강조한다.</aside></section>
+<section class="scene" aria-label="4장 · 문제 2" data-edit-id="s4" data-edit-kind="section" style="background:#ff9fb2"><svg class="a" style="left:0;top:0" width="1280" height="720" aria-hidden="true"><path d="M40 0V720M80 0V720M120 0V720M160 0V720M200 0V720M240 0V720M280 0V720M320 0V720M360 0V720M400 0V720M440 0V720M480 0V720M520 0V720M560 0V720M600 0V720M640 0V720M680 0V720M720 0V720M760 0V720M800 0V720M840 0V720M880 0V720M920 0V720M960 0V720M1000 0V720M1040 0V720M1080 0V720M1120 0V720M1160 0V720M1200 0V720M1240 0V720M0 40H1280M0 80H1280M0 120H1280M0 160H1280M0 200H1280M0 240H1280M0 280H1280M0 320H1280M0 360H1280M0 400H1280M0 440H1280M0 480H1280M0 520H1280M0 560H1280M0 600H1280M0 640H1280M0 680H1280" stroke="#f4869d" stroke-width="1.5" fill="none"/></svg>
+<div class="tag" data-edit-id="s4-tag" data-edit-kind="text" style="left:72px;top:50px;width:132px;height:52px">문제 2</div>
+<h2 data-edit-id="s4-h" data-edit-kind="heading" style="left:228px;top:44px">둘 가운데 사기 문자는 어느 쪽?</h2>
+<div class="a" style="left:150px;top:150px;width:430px;height:640px;background:#121418;border-radius:44px"></div><div class="a" style="left:164px;top:164px;width:402px;height:612px;background:#fff;border-radius:32px"></div><div class="a" style="left:319px;top:176px;width:92px;height:14px;background:#121418;border-radius:8px"></div>
+<div class="box" data-edit-id="s4-a" data-edit-kind="text" style="left:112px;top:170px;width:92px;height:92px;border-radius:46px;background:#ffd84d;font-size:48px">가</div>
+<div class="msg" style="left:186px;top:278px;width:358px;height:306px"></div>
+<p class="t" data-edit-id="s4-a0" data-edit-kind="text" style="left:212px;top:300px;font-size:29px;">[마을도서관]</p><p class="t" data-edit-id="s4-a1" data-edit-kind="text" style="left:212px;top:354px;font-size:29px;">빌린 책 2권의</p><p class="t" data-edit-id="s4-a2" data-edit-kind="text" style="left:212px;top:408px;font-size:29px;">반납일이 모레,</p><p class="t" data-edit-id="s4-a3" data-edit-kind="text" style="left:212px;top:462px;font-size:29px;">12월 14일입니다.</p><p class="t" data-edit-id="s4-a4" data-edit-kind="text" style="left:212px;top:516px;font-size:29px;">1층 반납함도 됩니다.</p>
+<div class="a" style="left:700px;top:150px;width:430px;height:640px;background:#121418;border-radius:44px"></div><div class="a" style="left:714px;top:164px;width:402px;height:612px;background:#fff;border-radius:32px"></div><div class="a" style="left:869px;top:176px;width:92px;height:14px;background:#121418;border-radius:8px"></div>
+<div class="box" data-edit-id="s4-b" data-edit-kind="text" style="left:662px;top:170px;width:92px;height:92px;border-radius:46px;background:#ffd84d;font-size:48px">나</div>
+<div class="msg" style="left:736px;top:278px;width:358px;height:306px"></div>
+<p class="t" data-edit-id="s4-b0" data-edit-kind="text" style="left:762px;top:300px;font-size:29px;">[건강검진센터]</p><p class="t" data-edit-id="s4-b1" data-edit-kind="text" style="left:762px;top:354px;font-size:29px;">검진 결과가 나왔습니다.</p><p class="t" data-edit-id="s4-b2" data-edit-kind="text" style="left:762px;top:408px;font-size:29px;">아래 앱을 깔아야</p><p class="t" data-edit-id="s4-b3" data-edit-kind="text" style="left:762px;top:462px;font-size:29px;">볼 수 있습니다.</p><p class="t" data-edit-id="s4-b4" data-edit-kind="text" style="left:762px;top:516px;font-size:29px;color:#1246c8;text-decoration:underline">result.example/app</p>
+<div class="box" data-edit-id="s4-vs" data-edit-kind="text" style="left:597px;top:380px;width:86px;height:86px;border-radius:43px;background:#fff;font-size:34px">또는</div>
+<aside class="notes">이번에는 손가락으로 가, 나를 펴서 답하게 한다. 왜 그렇게 골랐는지 두 사람에게만 물어본다.</aside></section>
+<section class="scene" aria-label="5장 · 답과 까닭 2" data-edit-id="s5" data-edit-kind="section"><svg class="a" style="left:0;top:0" width="1280" height="720" aria-hidden="true"><path d="M40 0V720M80 0V720M120 0V720M160 0V720M200 0V720M240 0V720M280 0V720M320 0V720M360 0V720M400 0V720M440 0V720M480 0V720M520 0V720M560 0V720M600 0V720M640 0V720M680 0V720M720 0V720M760 0V720M800 0V720M840 0V720M880 0V720M920 0V720M960 0V720M1000 0V720M1040 0V720M1080 0V720M1120 0V720M1160 0V720M1200 0V720M1240 0V720M0 40H1280M0 80H1280M0 120H1280M0 160H1280M0 200H1280M0 240H1280M0 280H1280M0 320H1280M0 360H1280M0 400H1280M0 440H1280M0 480H1280M0 520H1280M0 560H1280M0 600H1280M0 640H1280M0 680H1280" stroke="#dfe5f4" stroke-width="1.5" fill="none"/></svg>
+<h2 data-edit-id="s5-h" data-edit-kind="heading">사기는 ‘나’. 앱을 깔라면 멈춘다</h2>
+<table data-edit-id="s5-tb" data-edit-kind="table" style="left:72px;top:170px;width:820px">
+<colgroup><col style="width:240px"><col style="width:290px"><col style="width:290px"></colgroup>
+<tr style="height:76px"><th>따져 볼 것</th><th>가 · 도서관</th><th>나 · 검진센터</th></tr>
+<tr style="height:92px"><td>링크</td><td>없다</td><td style="background:#ff9fb2">있다</td></tr>
+<tr style="height:92px"><td>앱 설치</td><td>말하지 않는다</td><td style="background:#ff9fb2">깔라고 한다</td></tr>
+<tr style="height:92px"><td>내가 아는 일</td><td>책을 빌렸다</td><td style="background:#ff9fb2">날짜·장소가 없다</td></tr>
+<tr style="height:92px"><td>확인하는 길</td><td>반납함, 창구</td><td style="background:#ff9fb2">링크뿐이다</td></tr>
+</table>
+<svg class="a" style="left:930px;top:170px" width="280" height="280" viewBox="0 0 280 280" role="img" aria-label="설치 파일이 담긴 상자에 빨간 금지 표시">
+<path d="M58 106L140 66L222 106V204L140 246L58 204Z" fill="#ffd84d" stroke="#121418" stroke-width="6" stroke-linejoin="round"/><path d="M58 106L140 146L222 106M140 146V246" fill="none" stroke="#121418" stroke-width="6" stroke-linejoin="round"/>
+<circle cx="140" cy="150" r="124" fill="none" stroke="#d7263d" stroke-width="18"/><path d="M52 62L228 238" stroke="#d7263d" stroke-width="18"/></svg>
+<p class="t" data-edit-id="s5-d1" data-edit-kind="text" style="left:942px;top:488px;font-size:30px;font-weight:900">문자로 온 앱은</p>
+<p class="t" data-edit-id="s5-d2" data-edit-kind="text" style="left:942px;top:532px;font-size:30px;font-weight:900">깔지 않는다.</p>
+<p class="t" data-edit-id="s5-d3" data-edit-kind="text" style="left:942px;top:592px;font-size:24px;">앱은 휴대전화에</p>
+<p class="t" data-edit-id="s5-d4" data-edit-kind="text" style="left:942px;top:628px;font-size:24px;">있는 가게에서 받는다.</p>
+<aside class="notes">설치 파일을 깔면 문자와 연락처를 빼 갈 수 있다. 누르기보다 설치가 훨씬 위험하다고 덧붙인다.</aside></section>
+<section class="scene" aria-label="6장 · 열 명 가운데 셋" data-edit-id="s6" data-edit-kind="section" style="background:#8fd3ff">
+<h2 data-edit-id="s6-h" data-edit-kind="heading">연습 문자를 열 명 가운데 셋이 눌렀다</h2>
+<div class="card" style="left:72px;top:164px;width:1136px;height:300px"></div>
+<figure class="a" data-edit-id="s6-fig" data-edit-kind="figure" style="left:110px;top:186px;width:1060px;height:260px;font-size:28px" aria-label="열 명 가운데 세 명은 연습 문자의 링크를 눌렀고 일곱 명은 누르지 않았다" data-diagram='{"type":"people","groups":[{"name":"눌렀다","n":3,"on":true},{"name":"누르지 않았다","n":7}],"row":10}'><svg viewBox="0 0 1060 260" width="1060" height="260" data-diagram-key="zjw3ws" style="display:block;stroke:none;overflow:visible"><path d="M17.39 40.02A20.7 20.7 0 1 1 58.79 40.02A20.7 20.7 0 1 1 17.39 40.02ZM21.53 65.69H54.66A21.53 21.53 0 0 1 76.19 87.22V119.52A7.45 7.45 0 0 1 61.28 119.52V176.66A7.45 7.45 0 0 1 53.83 184.11H47.2A7.45 7.45 0 0 1 39.75 176.66V134.42H36.44V176.66A7.45 7.45 0 0 1 28.98 184.11H22.36A7.45 7.45 0 0 1 14.91 176.66V119.52A7.45 7.45 0 0 1 0 119.52V87.22A21.53 21.53 0 0 1 21.53 65.69ZM126.71 40.02A20.7 20.7 0 1 1 168.11 40.02A20.7 20.7 0 1 1 126.71 40.02ZM130.84 65.69H163.97A21.53 21.53 0 0 1 185.5 87.22V119.52A7.45 7.45 0 0 1 170.59 119.52V176.66A7.45 7.45 0 0 1 163.14 184.11H156.52A7.45 7.45 0 0 1 149.06 176.66V134.42H145.75V176.66A7.45 7.45 0 0 1 138.3 184.11H131.67A7.45 7.45 0 0 1 124.22 176.66V119.52A7.45 7.45 0 0 1 109.31 119.52V87.22A21.53 21.53 0 0 1 130.84 65.69ZM236.02 40.02A20.7 20.7 0 1 1 277.42 40.02A20.7 20.7 0 1 1 236.02 40.02ZM240.16 65.69H273.28A21.53 21.53 0 0 1 294.81 87.22V119.52A7.45 7.45 0 0 1 279.91 119.52V176.66A7.45 7.45 0 0 1 272.45 184.11H265.83A7.45 7.45 0 0 1 258.38 176.66V134.42H255.06V176.66A7.45 7.45 0 0 1 247.61 184.11H240.98A7.45 7.45 0 0 1 233.53 176.66V119.52A7.45 7.45 0 0 1 218.63 119.52V87.22A21.53 21.53 0 0 1 240.16 65.69Z" style="fill:#d7263d"/><path d="M345.33 40.02A20.7 20.7 0 1 1 386.73 40.02A20.7 20.7 0 1 1 345.33 40.02ZM349.47 65.69H382.59A21.53 21.53 0 0 1 404.13 87.22V119.52A7.45 7.45 0 0 1 389.22 119.52V176.66A7.45 7.45 0 0 1 381.77 184.11H375.14A7.45 7.45 0 0 1 367.69 176.66V134.42H364.38V176.66A7.45 7.45 0 0 1 356.92 184.11H350.3A7.45 7.45 0 0 1 342.84 176.66V119.52A7.45 7.45 0 0 1 327.94 119.52V87.22A21.53 21.53 0 0 1 349.47 65.69ZM454.64 40.02A20.7 20.7 0 1 1 496.04 40.02A20.7 20.7 0 1 1 454.64 40.02ZM458.78 65.69H491.91A21.53 21.53 0 0 1 513.44 87.22V119.52A7.45 7.45 0 0 1 498.53 119.52V176.66A7.45 7.45 0 0 1 491.08 184.11H484.45A7.45 7.45 0 0 1 477 176.66V134.42H473.69V176.66A7.45 7.45 0 0 1 466.23 184.11H459.61A7.45 7.45 0 0 1 452.16 176.66V119.52A7.45 7.45 0 0 1 437.25 119.52V87.22A21.53 21.53 0 0 1 458.78 65.69ZM563.96 40.02A20.7 20.7 0 1 1 605.36 40.02A20.7 20.7 0 1 1 563.96 40.02ZM568.09 65.69H601.22A21.53 21.53 0 0 1 622.75 87.22V119.52A7.45 7.45 0 0 1 607.84 119.52V176.66A7.45 7.45 0 0 1 600.39 184.11H593.77A7.45 7.45 0 0 1 586.31 176.66V134.42H583V176.66A7.45 7.45 0 0 1 575.55 184.11H568.92A7.45 7.45 0 0 1 561.47 176.66V119.52A7.45 7.45 0 0 1 546.56 119.52V87.22A21.53 21.53 0 0 1 568.09 65.69ZM673.27 40.02A20.7 20.7 0 1 1 714.67 40.02A20.7 20.7 0 1 1 673.27 40.02ZM677.41 65.69H710.53A21.53 21.53 0 0 1 732.06 87.22V119.52A7.45 7.45 0 0 1 717.16 119.52V176.66A7.45 7.45 0 0 1 709.7 184.11H703.08A7.45 7.45 0 0 1 695.63 176.66V134.42H692.31V176.66A7.45 7.45 0 0 1 684.86 184.11H678.23A7.45 7.45 0 0 1 670.78 176.66V119.52A7.45 7.45 0 0 1 655.88 119.52V87.22A21.53 21.53 0 0 1 677.41 65.69ZM782.58 40.02A20.7 20.7 0 1 1 823.98 40.02A20.7 20.7 0 1 1 782.58 40.02ZM786.72 65.69H819.84A21.53 21.53 0 0 1 841.38 87.22V119.52A7.45 7.45 0 0 1 826.47 119.52V176.66A7.45 7.45 0 0 1 819.02 184.11H812.39A7.45 7.45 0 0 1 804.94 176.66V134.42H801.63V176.66A7.45 7.45 0 0 1 794.17 184.11H787.55A7.45 7.45 0 0 1 780.09 176.66V119.52A7.45 7.45 0 0 1 765.19 119.52V87.22A21.53 21.53 0 0 1 786.72 65.69ZM891.89 40.02A20.7 20.7 0 1 1 933.29 40.02A20.7 20.7 0 1 1 891.89 40.02ZM896.03 65.69H929.16A21.53 21.53 0 0 1 950.69 87.22V119.52A7.45 7.45 0 0 1 935.78 119.52V176.66A7.45 7.45 0 0 1 928.33 184.11H921.7A7.45 7.45 0 0 1 914.25 176.66V134.42H910.94V176.66A7.45 7.45 0 0 1 903.48 184.11H896.86A7.45 7.45 0 0 1 889.41 176.66V119.52A7.45 7.45 0 0 1 874.5 119.52V87.22A21.53 21.53 0 0 1 896.03 65.69ZM1001.21 40.02A20.7 20.7 0 1 1 1042.61 40.02A20.7 20.7 0 1 1 1001.21 40.02ZM1005.34 65.69H1038.47A21.53 21.53 0 0 1 1060 87.22V119.52A7.45 7.45 0 0 1 1045.09 119.52V176.66A7.45 7.45 0 0 1 1037.64 184.11H1031.02A7.45 7.45 0 0 1 1023.56 176.66V134.42H1020.25V176.66A7.45 7.45 0 0 1 1012.8 184.11H1006.17A7.45 7.45 0 0 1 998.72 176.66V119.52A7.45 7.45 0 0 1 983.81 119.52V87.22A21.53 21.53 0 0 1 1005.34 65.69Z" style="fill:#8a8b8d"/><rect x="321.63" y="206.11" width="22.4" height="22.4" rx="3" data-node="dzjw3ws-1" style="fill:#d7263d;stroke:none"/><rect x="507.28" y="206.11" width="22.4" height="22.4" rx="3" data-node="dzjw3ws-2" style="fill:#8a8b8d;stroke:none"/><text x="354.03" y="227.11" style="font:inherit;font-weight:700;font-size:28px;letter-spacing:0;fill:#d7263d">눌렀다 3명</text><text x="539.68" y="227.11" style="font:inherit;font-weight:700;font-size:28px;letter-spacing:0;fill:#121418">누르지 않았다 7명</text></svg></figure>
+<div class="box" data-edit-id="s6-n" data-edit-kind="text" style="left:72px;top:510px;width:300px;height:140px;background:#ffd84d;font-size:80px;font-family:'DIN Alternate','Apple SD Gothic Neo',sans-serif">31%</div>
+<p class="t" data-edit-id="s6-a" data-edit-kind="text" style="left:410px;top:518px;font-size:30px;font-weight:900">주민 200명에게 연습 문자를 보냈더니 62명이 눌렀다.</p>
+<p class="t" data-edit-id="s6-b" data-edit-kind="text" style="left:410px;top:570px;font-size:24px;">2026년 11월 한 달, 택배를 흉내 낸 문자 한 통 (가상 자료)</p>
+<p class="t" data-edit-id="s6-c" data-edit-kind="text" style="left:410px;top:612px;font-size:24px;">누른 사람을 탓하지 않는다. 누구나 바쁠 때 누른다.</p>
+<aside class="notes">62명 가운데 절반은 마침 택배를 기다리던 중이었다고 답했다. 조심성보다 때가 문제라는 점을 말한다.</aside></section>
+<section class="scene" aria-label="7장 · 따지는 순서" data-edit-id="s7" data-edit-kind="section"><svg class="a" style="left:0;top:0" width="1280" height="720" aria-hidden="true"><path d="M40 0V720M80 0V720M120 0V720M160 0V720M200 0V720M240 0V720M280 0V720M320 0V720M360 0V720M400 0V720M440 0V720M480 0V720M520 0V720M560 0V720M600 0V720M640 0V720M680 0V720M720 0V720M760 0V720M800 0V720M840 0V720M880 0V720M920 0V720M960 0V720M1000 0V720M1040 0V720M1080 0V720M1120 0V720M1160 0V720M1200 0V720M1240 0V720M0 40H1280M0 80H1280M0 120H1280M0 160H1280M0 200H1280M0 240H1280M0 280H1280M0 320H1280M0 360H1280M0 400H1280M0 440H1280M0 480H1280M0 520H1280M0 560H1280M0 600H1280M0 640H1280M0 680H1280" stroke="#dfe5f4" stroke-width="1.5" fill="none"/></svg>
+<h2 data-edit-id="s7-h" data-edit-kind="heading">문자를 받으면 두 번만 물으면 된다</h2>
+<figure class="a" data-edit-id="s7-fig" data-edit-kind="figure" style="left:72px;top:140px;width:1136px;height:430px;font-size:28px" aria-label="링크가 없으면 읽고 끝낸다. 링크가 있고 기다리던 일이 아니면 지우고, 기다리던 일이어도 누르지 말고 직접 확인한다"
+data-diagram='{"type":"flow","nodes":[{"name":"문자 도착","kind":"end"},{"name":"링크가 있나?","kind":"ask"},{"name":"기다리던 일?","kind":"ask"},{"name":"직접 확인","note":"누르지 않고","on":true},{"name":"읽고 끝낸다","kind":"end"},{"name":"지운다","kind":"end"}],"links":[["문자 도착","링크가 있나?"],["링크가 있나?","기다리던 일?","예"],["링크가 있나?","읽고 끝낸다","아니오"],["기다리던 일?","직접 확인","예"],["기다리던 일?","지운다","아니오"]]}'><svg viewBox="0 0 1136 430" width="1136" height="430" data-diagram-key="15hnk9o" style="display:block;stroke:none;overflow:visible"><defs><marker id="d15hnk9o-tip1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" style="fill:#383a3f;stroke:none"/></marker></defs><path data-wire="bentConnector3 h 0.5" data-from="d15hnk9o-1 right" data-to="d15hnk9o-2 left" d="M184.36 258.25L304.31 258.25" marker-end="url(#d15hnk9o-tip1)" style="fill:none;stroke:#383a3f;stroke-width:4;stroke-linejoin:round"/><path data-wire="bentConnector3 h 0.07474" data-from="d15hnk9o-2 right" data-to="d15hnk9o-3 left" d="M514.48 258.25H522.48V171.75H621.52" marker-end="url(#d15hnk9o-tip1)" style="fill:none;stroke:#383a3f;stroke-width:4;stroke-linejoin:round"/><path data-wire="bentConnector3 h 0.0667" data-from="d15hnk9o-2 right" data-to="d15hnk9o-5 left" d="M514.48 258.25H522.48V344.74H634.42" marker-end="url(#d15hnk9o-tip1)" style="fill:none;stroke:#383a3f;stroke-width:4;stroke-linejoin:round"/><path data-wire="bentConnector3 h 0.0667" data-from="d15hnk9o-3 right" data-to="d15hnk9o-4 left" d="M831.69 171.75H839.69V85.26H951.64" marker-end="url(#d15hnk9o-tip1)" style="fill:none;stroke:#383a3f;stroke-width:4;stroke-linejoin:round"/><path data-wire="bentConnector3 h 0.0667" data-from="d15hnk9o-3 right" data-to="d15hnk9o-6 left" d="M831.69 171.75H839.69V258.25H951.64" marker-end="url(#d15hnk9o-tip1)" style="fill:none;stroke:#383a3f;stroke-width:4;stroke-linejoin:round"/><rect x="0" y="199.45" width="184.36" height="117.6" rx="58.8" data-node="d15hnk9o-1" style="fill:#121418;stroke:none"/><polygon points="409.39,174.99 512.48,258.25 409.39,341.51 306.31,258.25" data-node="d15hnk9o-2" data-shape="diamond" style="fill:#f6f8fd;stroke:#121418;stroke-width:4"/><polygon points="726.61,88.49 829.69,171.75 726.61,255.01 623.52,171.75" data-node="d15hnk9o-3" data-shape="diamond" style="fill:#f6f8fd;stroke:#121418;stroke-width:4"/><rect x="951.64" y="26.46" width="184.36" height="117.6" rx="6" data-node="d15hnk9o-4" style="fill:#d7263d;stroke:none"/><rect x="634.42" y="285.94" width="184.36" height="117.6" rx="58.8" data-node="d15hnk9o-5" style="fill:#121418;stroke:none"/><rect x="951.64" y="199.45" width="184.36" height="117.6" rx="58.8" data-node="d15hnk9o-6" style="fill:#121418;stroke:none"/><text x="92.18" y="269.1" text-anchor="middle" style="font:inherit;font-weight:700;font-size:31px;letter-spacing:0;fill:#f6f8fd">문자 도착</text><text text-anchor="middle" style="font:inherit;font-weight:700;font-size:31px;letter-spacing:0;fill:#121418"><tspan x="409.39" y="249.57">링크가</tspan><tspan x="409.39" y="288.63">있나?</tspan></text><text text-anchor="middle" style="font:inherit;font-weight:700;font-size:31px;letter-spacing:0;fill:#121418"><tspan x="726.61" y="163.07">기다리던</tspan><tspan x="726.61" y="202.13">일?</tspan></text><text x="1043.82" y="77.48" text-anchor="middle" style="font:inherit;font-weight:700;font-size:31px;letter-spacing:0;fill:#f6f8fd">직접 확인</text><text x="1043.82" y="115.86" text-anchor="middle" style="font:inherit;font-weight:400;font-size:27px;letter-spacing:0;fill:#f6f8fd">누르지 않고</text><text x="726.61" y="355.59" text-anchor="middle" style="font:inherit;font-weight:700;font-size:31px;letter-spacing:0;fill:#f6f8fd">읽고 끝낸다</text><text x="1043.82" y="269.1" text-anchor="middle" style="font:inherit;font-weight:700;font-size:31px;letter-spacing:0;fill:#f6f8fd">지운다</text><text x="566" y="161.25" text-anchor="middle" style="font:inherit;font-weight:700;font-size:26px;letter-spacing:0;fill:#121418">예</text><text x="566" y="334.24" text-anchor="middle" style="font:inherit;font-weight:700;font-size:26px;letter-spacing:0;fill:#121418">아니오</text><text x="889.66" y="74.76" text-anchor="middle" style="font:inherit;font-weight:700;font-size:26px;letter-spacing:0;fill:#121418">예</text><text x="889.66" y="247.75" text-anchor="middle" style="font:inherit;font-weight:700;font-size:26px;letter-spacing:0;fill:#121418">아니오</text></svg></figure>
+<div class="box" data-edit-id="s7-p" data-edit-kind="text" style="left:72px;top:576px;width:260px;height:84px;background:#ff9fb2;font-size:30px">이미 눌렀다면</div>
+<div class="box" data-edit-id="s7-q" data-edit-kind="text" style="left:328px;top:576px;width:880px;height:84px;background:#fff;font-size:28px">통신을 끄고, 설치한 것을 지우고, 은행과 경찰에 바로 알린다</div>
+<aside class="notes">직접 확인한다는 것은 문자에 적힌 번호가 아니라 내가 알던 번호나 앱으로 확인한다는 뜻이다.</aside></section>
+<section class="scene" aria-label="8장 · 냉장고에 붙일 세 줄" data-edit-id="s8" data-edit-kind="section" style="background:#ffd84d"><svg class="a" style="left:0;top:0" width="1280" height="720" aria-hidden="true"><path d="M40 0V720M80 0V720M120 0V720M160 0V720M200 0V720M240 0V720M280 0V720M320 0V720M360 0V720M400 0V720M440 0V720M480 0V720M520 0V720M560 0V720M600 0V720M640 0V720M680 0V720M720 0V720M760 0V720M800 0V720M840 0V720M880 0V720M920 0V720M960 0V720M1000 0V720M1040 0V720M1080 0V720M1120 0V720M1160 0V720M1200 0V720M1240 0V720M0 40H1280M0 80H1280M0 120H1280M0 160H1280M0 200H1280M0 240H1280M0 280H1280M0 320H1280M0 360H1280M0 400H1280M0 440H1280M0 480H1280M0 520H1280M0 560H1280M0 600H1280M0 640H1280M0 680H1280" stroke="#f2c62f" stroke-width="1.5" fill="none"/></svg>
+<svg class="a" style="left:0;top:0" width="1280" height="720" viewBox="0 0 1280 720" role="img" aria-label="자석 메모가 붙은 냉장고 문">
+<path d="M84 44H420V740H84Z" fill="#fff" stroke="#121418" stroke-width="6"/><path d="M84 268H420" stroke="#121418" stroke-width="6"/>
+<path d="M366 120V224M366 312V470" stroke="#121418" stroke-width="18" stroke-linecap="round"/>
+<path d="M130 100H238V190H130Z" fill="#8fd3ff" stroke="#121418" stroke-width="5"/><path d="M142 172L170 138L190 158L206 144L228 172Z" fill="#2f7a5b"/><circle cx="212" cy="122" r="10" fill="#ffd84d"/>
+<circle cx="184" cy="100" r="14" fill="#d7263d" stroke="#121418" stroke-width="5"/>
+<path d="M138 330L300 322L308 500L146 508Z" fill="#ff9fb2" stroke="#121418" stroke-width="5"/><path d="M168 374L276 369M170 410L278 405M172 446L240 443" stroke="#121418" stroke-width="7" stroke-linecap="round"/><circle cx="220" cy="326" r="16" fill="#ffd84d" stroke="#121418" stroke-width="5"/></svg>
+<div class="card" style="left:490px;top:132px;width:718px;height:468px"></div>
+
+<h2 data-edit-id="s8-h" data-edit-kind="heading" style="left:490px;top:52px">냉장고에 붙일 세 줄</h2>
+<div class="box" data-edit-id="s8-n1" data-edit-kind="text" style="left:530px;top:190px;width:68px;height:68px;background:#ff9fb2;font-size:38px">1</div><p class="t" data-edit-id="s8-l1" data-edit-kind="text" style="left:624px;top:200px;font-size:40px;font-weight:900">문자 속 링크는 누르지 않는다</p>
+<div class="a" style="left:530px;top:292px;width:638px;height:4px;background:#121418"></div>
+<div class="box" data-edit-id="s8-n2" data-edit-kind="text" style="left:530px;top:330px;width:68px;height:68px;background:#8fd3ff;font-size:38px">2</div><p class="t" data-edit-id="s8-l2" data-edit-kind="text" style="left:624px;top:340px;font-size:40px;font-weight:900">급하다고 하면 더 천천히</p>
+<div class="a" style="left:530px;top:432px;width:638px;height:4px;background:#121418"></div>
+<div class="box" data-edit-id="s8-n3" data-edit-kind="text" style="left:530px;top:470px;width:68px;height:68px;background:#ffd84d;font-size:38px">3</div><p class="t" data-edit-id="s8-l3" data-edit-kind="text" style="left:624px;top:480px;font-size:40px;font-weight:900">내가 아는 번호로 다시 묻는다</p>
+<div class="a" style="left:816px;top:112px;width:66px;height:40px;background:#d7263d;border:4px solid #121418;border-radius:20px"></div>
+<p class="t" data-edit-id="s8-src" data-edit-kind="text" style="left:1000px;top:644px;font-size:18px;">견본 · 가상 자료</p>
+<aside class="notes">세 줄을 함께 소리 내어 읽고 마친다. 인쇄한 종이를 나가는 문 앞에서 나누어 준다.</aside></section>
+  <div class="hud" aria-hidden="true"></div>
+</main>
+<script>
+/* 넘기기: 방향키·스페이스·클릭(왼쪽 1/3은 뒤로)·주소 끝 #번호. 인쇄하면 한 장에 한 쪽씩 나온다. */
+(function () {
+  var root = document.documentElement, deck = document.querySelector(".deck"), hud = document.querySelector(".hud");
+  var scenes = [].slice.call(document.querySelectorAll(".scene")), cur = -1;
+  if (!deck || !scenes.length) return;
+  root.classList.add("is-deck");
+  function fit() { deck.style.transform = "scale(" + Math.min(innerWidth / 1280, innerHeight / 720) + ")"; }
+  function step(d) { var n = cur + d; while (scenes[n] && scenes[n].hasAttribute("data-hidden")) n += d; if (scenes[n]) go(n); }
+  function go(n, quiet) {
+    n = Math.max(0, Math.min(scenes.length - 1, n));
+    if (n === cur) return;
+    if (scenes[cur]) scenes[cur].classList.remove("is-active");
+    scenes[n].classList.add("is-active");
+    cur = n;
+    root.setAttribute("data-slide", n + 1);
+    if (hud) { hud.textContent = n + 1 + " / " + scenes.length; hud.classList.remove("show"); void hud.offsetWidth; hud.classList.add("show"); }
+    if (!quiet) history.replaceState(null, "", "#" + (n + 1));
+  }
+  function fromHash() { var h = parseInt(location.hash.slice(1), 10); go(h > 0 ? h - 1 : 0, true); }
+  addEventListener("keydown", function (e) {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (["ArrowRight", "ArrowDown", "PageDown", " ", "Enter"].indexOf(e.key) > -1) { e.preventDefault(); step(1); }
+    else if (["ArrowLeft", "ArrowUp", "PageUp", "Backspace"].indexOf(e.key) > -1) { e.preventDefault(); step(-1); }
+    else if (e.key === "Home") go(0);
+    else if (e.key === "End") go(scenes.length - 1);
+  });
+  deck.addEventListener("click", function (e) {
+    if (e.target.closest("a")) return;
+    var r = deck.getBoundingClientRect();
+    step(e.clientX < r.left + r.width / 3 ? -1 : 1);
+  });
+  addEventListener("hashchange", fromHash);
+  addEventListener("resize", fit);
+  fit(); fromHash();
+})();
+</script>
+</body>
+</html>

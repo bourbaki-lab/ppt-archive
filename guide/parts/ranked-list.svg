@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="560" viewBox="0 0 560 280" role="img" aria-label="책을 찾는 세 가지 방법">
+<text x="21" y="81" text-anchor="start" fill="var(--main,#14746e)" font-size="40" font-weight="800">1</text>
+<text x="68" y="60" text-anchor="start" fill="var(--ink,#172f37)" font-size="19" font-weight="700">현장에서 찾기</text>
+<text x="68" y="86" text-anchor="start" fill="var(--muted,#455d65)" font-size="14" font-weight="500">입구의 안내 지도를 확인한다.</text>
+<line x1="21" y1="102" x2="533" y2="102" stroke="var(--line,#a3b5b5)" stroke-width="1"/>
+<text x="21" y="154" text-anchor="start" fill="var(--main,#14746e)" font-size="40" font-weight="800">2</text>
+<text x="68" y="133" text-anchor="start" fill="var(--ink,#172f37)" font-size="19" font-weight="700">목록에서 찾기</text>
+<text x="68" y="159" text-anchor="start" fill="var(--muted,#455d65)" font-size="14" font-weight="500">서명이나 분류 기호로 검색한다.</text>
+<line x1="21" y1="175" x2="533" y2="175" stroke="var(--line,#a3b5b5)" stroke-width="1"/>
+<text x="21" y="227" text-anchor="start" fill="var(--main,#14746e)" font-size="40" font-weight="800">3</text>
+<text x="68" y="206" text-anchor="start" fill="var(--ink,#172f37)" font-size="19" font-weight="700">사람에게 묻기</text>
+<text x="68" y="232" text-anchor="start" fill="var(--muted,#455d65)" font-size="14" font-weight="500">안내대에 찾는 주제를 말한다.</text>
+<line x1="21" y1="248" x2="533" y2="248" stroke="var(--line,#a3b5b5)" stroke-width="1"/>
+</svg>

@@ -1,0 +1,28 @@
+{
+  "name": "hanjang",
+  "version": "0.1.0",
+  "private": true,
+  "description": "디자인을 고르면 고칠 수 있는 한국어 PPT가 나온다. HTML과 PPTX를 서로 바꾸고, 넘친 글자를 잡는다.",
+  "license": "MIT",
+  "repository": "github:bourbaki-lab/ppt-archive",
+  "type": "module",
+  "bin": {
+    "hanjang": "src/cli.ts"
+  },
+  "scripts": {
+    "check": "tsc --noEmit -p . && bun test",
+    "test": "bun test",
+    "gallery": "bun docs/build.ts"
+  },
+  "engines": {
+    "bun": ">=1.2"
+  },
+  "dependencies": {
+    "pdfjs-dist": "6.5.438",
+    "playwright-core": "1.66.1"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.5.0",
+    "typescript": "^7.1.2"
+  }
+}

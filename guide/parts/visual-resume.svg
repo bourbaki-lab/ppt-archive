@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="560" viewBox="0 0 560 280" role="img" aria-label="일한 시기와 만든 결과물">
+<text x="22" y="46" text-anchor="start" fill="var(--ink,#172f37)" font-size="22" font-weight="700">기록 편집자  /  가상 이력</text>
+<line x1="51" y1="80" x2="51" y2="225" stroke="var(--main,#14746e)" stroke-width="2"/>
+<circle cx="51" cy="92" r="7" fill="var(--main,#14746e)"/>
+<text x="74" y="97" text-anchor="start" fill="var(--muted,#455d65)" font-size="15" font-weight="500">2021–22</text>
+<text x="181" y="97" text-anchor="start" fill="var(--ink,#172f37)" font-size="18" font-weight="650">기록 정리</text>
+<text x="327" y="97" text-anchor="start" fill="var(--ink,#172f37)" font-size="16" font-weight="500">기증 자료 목록 2종</text>
+<circle cx="51" cy="147" r="7" fill="var(--point,#aa4829)"/>
+<text x="74" y="152" text-anchor="start" fill="var(--muted,#455d65)" font-size="15" font-weight="500">2023–24</text>
+<text x="181" y="152" text-anchor="start" fill="var(--ink,#172f37)" font-size="18" font-weight="650">전시 기획</text>
+<text x="327" y="152" text-anchor="start" fill="var(--ink,#172f37)" font-size="16" font-weight="500">상설전 해설지 3종</text>
+<circle cx="51" cy="202" r="7" fill="var(--third,#386388)"/>
+<text x="74" y="207" text-anchor="start" fill="var(--muted,#455d65)" font-size="15" font-weight="500">2025–26</text>
+<text x="181" y="207" text-anchor="start" fill="var(--ink,#172f37)" font-size="18" font-weight="650">편집 책임</text>
+<text x="327" y="207" text-anchor="start" fill="var(--ink,#172f37)" font-size="16" font-weight="500">연간 보고서 2권</text>
+</svg>

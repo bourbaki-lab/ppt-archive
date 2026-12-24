@@ -1,0 +1,430 @@
+<!doctype html>
+<html lang="ko" data-editable-document="v1">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>엘리베이터 층 이동 발표 · 느티나무길 17 리모델링 층별 계획 (가상 자료)</title>
+<style>
+:root{--bg:#1b1c1e;--car:#e9dfc8;--paper:#f8f3e7;--ink:#24262a;--muted:#6b6457;--charcoal:#2d2f32;--char-dk:#1c1d1f;
+  --brass:#c49a4a;--brass-lt:#efd592;--brass-dk:#7a5720;--amber:#ffb847;--concrete:#bdb5a5;--accent:#815b19;--f:#815b19;
+  --sans:-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;--mono:Menlo,"SF Mono",monospace;
+  --num:"DIN Condensed","Avenir Next Condensed","Bahnschrift","Arial Narrow",sans-serif;--from:0}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%}
+body{background:var(--bg);font-family:var(--sans);color:var(--ink);-webkit-font-smoothing:antialiased;word-break:keep-all}
+/* 기본(스크립트 없음): 장면을 위아래로 쌓고, 문이 열린 최종 상태를 보여 준다 */
+.deck{display:grid;gap:24px;justify-content:center;padding:24px 0}
+.scene{position:relative;width:1280px;height:720px;overflow:hidden;background:repeating-linear-gradient(90deg,rgba(120,96,60,.07) 0 2px,transparent 2px 160px),linear-gradient(#efe6d2,#e3d8be)}
+.hud,.notes{display:none}
+/* 발표 모드 */
+.is-deck,.is-deck body{height:100%;overflow:hidden}
+.is-deck .deck{display:block;position:absolute;left:50%;top:50%;width:1280px;height:720px;margin:-360px 0 0 -640px;padding:0;transform-origin:center}
+.is-deck .scene{position:absolute;inset:0;visibility:hidden}
+.is-deck .scene.is-active,.is-deck .scene.is-leaving{visibility:visible}
+.is-deck .scene.is-active{z-index:2}
+.is-deck .scene.is-leaving{z-index:3}
+.is-deck .hud{display:flex;position:absolute;left:0;right:0;bottom:0;height:34px;align-items:center;gap:16px;padding:0 36px;font:600 12px/1 var(--mono);color:var(--muted);z-index:10;pointer-events:none}
+.hud .bar{flex:1;height:3px;background:rgba(0,0,0,.12)}
+.hud .bar i{display:block;height:100%;background:var(--brass-dk);transform-origin:left;transform:scaleX(0);transition:transform .5s ease}
+
+/* 조작반(황동) */
+.panel{position:absolute;left:36px;top:36px;width:206px;height:616px;border-radius:12px;padding:18px 16px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.07) 0 1px,transparent 1px 3px),linear-gradient(140deg,#ecd08c,#b98d3e 42%,#d8b468 58%,#8a6527);box-shadow:inset 0 0 0 2px rgba(90,62,20,.5),0 10px 24px rgba(60,40,10,.25)}
+.dial{display:block;width:174px;height:104px;margin:0 auto}
+.needle{transform-box:view-box;transform-origin:87px 94px;transform:rotate(calc(var(--lv) * 30deg - 75deg))}
+.window{position:relative;margin:14px auto 0;width:174px;height:96px;border-radius:10px;background:#121212;box-shadow:inset 0 3px 10px #000,0 0 0 3px #6e4f1c;overflow:hidden}
+.num{position:absolute;left:18px;top:8px;font:700 84px/1 var(--num);color:var(--amber);text-shadow:0 0 14px rgba(255,170,50,.6);letter-spacing:.02em}
+.arr{position:absolute;right:18px;width:0;height:0;border:16px solid transparent;opacity:.22}
+.arr.up{top:14px;border-bottom:24px solid var(--amber);border-top:0}
+.arr.dn{bottom:14px;border-top:24px solid var(--amber);border-bottom:0}
+.next-up .arr.up,.next-dn .arr.dn{opacity:1;filter:drop-shadow(0 0 6px rgba(255,170,50,.8))}
+.btns{display:grid;grid-template-columns:repeat(2,64px);gap:14px 22px;justify-content:center;margin-top:26px}
+.btn{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font:700 22px/1 var(--num);color:#d9c79e;background:radial-gradient(circle at 50% 40%,#3a3c40,#1e1f22 70%);box-shadow:0 0 0 4px #8a6527,0 0 0 6px #f0d38e,0 3px 6px 6px rgba(60,40,10,.25)}
+.btn.on{color:var(--amber);box-shadow:0 0 0 4px var(--amber),0 0 0 6px #fff0c4,0 0 22px 8px rgba(255,170,50,.55)}
+.where{margin-top:26px;text-align:center;font:700 20px/1.35 var(--sans);color:#3b2a0e}
+/* 승강로 창과 층 */
+.frame{position:absolute;left:272px;top:36px;width:972px;height:616px;border-radius:6px;background:var(--charcoal);box-shadow:inset 0 0 0 3px #45484c,0 10px 24px rgba(40,30,10,.3)}
+.shaft{position:absolute;left:288px;top:52px;width:940px;height:584px;overflow:hidden;background:linear-gradient(90deg,transparent 0 120px,#3b3d40 120px 132px,transparent 132px 808px,#3b3d40 808px 820px,transparent 820px),repeating-linear-gradient(180deg,#151617 0 40px,#18191b 40px 80px)}
+.floor{position:absolute;inset:0;background:var(--paper)}
+.slab{position:absolute;left:0;right:0;height:28px;background:repeating-linear-gradient(90deg,rgba(0,0,0,.05) 0 3px,transparent 3px 9px),var(--concrete);font:700 15px/28px var(--mono);letter-spacing:.12em;color:#3d3a33;padding-left:56px}
+.slab.t{top:0;border-bottom:3px solid var(--f)}.slab.b{bottom:0;border-top:3px solid #a39a87}
+.door{position:absolute;top:28px;bottom:28px;width:50%;z-index:3;background:linear-gradient(180deg,transparent 0 calc(100% - 46px),#a88443 calc(100% - 46px),#d9b86d calc(100% - 40px),#8c6a2c),repeating-linear-gradient(90deg,rgba(255,255,255,.04) 0 1px,transparent 1px 4px),linear-gradient(90deg,#3b3d41,#2a2c2f 45%,#34363a)}
+.door i{position:absolute;font-style:normal}
+.door .dn{right:40px;top:60px;font:700 170px/1 var(--num);color:#e6c97f;text-shadow:0 3px 0 rgba(0,0,0,.35)}
+.door .dp{left:40px;top:96px;padding:9px 14px;border:2px solid #b8924a;border-radius:4px;font:700 22px/1 var(--sans);color:#efd592}
+.door.l{left:0;transform:translateX(-94%);box-shadow:inset -3px 0 0 #141517}
+.door.r{right:0;transform:translateX(94%);box-shadow:inset 3px 0 0 #141517}
+.txt{position:absolute;left:76px;top:82px;width:404px}
+.kick{font:700 18px/1 var(--mono);letter-spacing:.1em;color:var(--f)}
+.txt h2,.txt h1{margin-top:16px;font:800 44px/1.18 var(--sans);letter-spacing:-.03em;color:var(--ink)}
+.txt .lead{margin-top:18px;font:500 24px/1.5 var(--sans);color:#4a463e}
+.facts{list-style:none;margin-top:24px;display:grid;gap:12px}
+.facts li{display:flex;align-items:baseline;gap:14px;font:500 22px/1.35 var(--sans);color:var(--ink);border-top:1px solid #ddd3bd;padding-top:10px}
+.facts b{min-width:92px;font:700 34px/1 var(--num);color:var(--f)}
+.plan{position:absolute;left:500px;top:70px;width:372px;height:446px}
+.sill{position:absolute;left:0;right:0;bottom:28px;height:20px;background:repeating-linear-gradient(90deg,#8f8e86 0 3px,#cfcdc3 3px 9px);border-top:2px solid #6f6e68}
+.plan text{font:600 17px var(--sans);fill:#3a3730}
+.plan .cap{font:700 16px var(--mono);letter-spacing:.12em;fill:var(--f)}
+.footer-line{position:absolute;left:76px;bottom:44px;font:600 16px/1 var(--sans);color:var(--muted)}
+
+/* ── 움직임: 문이 닫히고 → 층이 위아래로 미끄러지고(층 표시기 바늘·숫자가 따라 바뀌고) → 문이 열린다 ── */
+.is-deck .scene.is-active .floor{animation:fromTop .42s .26s cubic-bezier(.55,0,.45,1) both}
+.is-deck[data-dir=down] .scene.is-active .floor{animation-name:fromBottom}
+.is-deck .scene.is-active .door{animation:doorOpen .6s .82s cubic-bezier(.45,0,.2,1) both}
+.is-deck .scene.is-active .needle{animation:needle .5s .26s cubic-bezier(.5,0,.3,1.2) both}
+.is-deck .scene.is-active .num{animation:numUp .32s .4s cubic-bezier(.3,0,.3,1) both}
+.is-deck[data-dir=down] .scene.is-active .num{animation-name:numDn}
+.is-deck[data-dir=up] .scene.is-active .arr.up,.is-deck[data-dir=down] .scene.is-active .arr.dn{animation:travel 1.1s .1s both}
+.is-deck .scene.is-active .btn.on{animation:ding .3s .72s both}
+.is-deck .scene.is-active .where{animation:rise .4s .7s both}
+.is-deck .scene.is-active .rise{animation:rise .6s calc(1.15s + var(--d,0s)) cubic-bezier(.2,.8,.2,1) both}
+.is-deck .scene.is-active .draw{stroke-dasharray:1;animation:draw 1s calc(1.2s + var(--d,0s)) ease-out both}
+@keyframes fromTop{from{transform:translateY(-100%)}}
+@keyframes fromBottom{from{transform:translateY(100%)}}
+@keyframes doorOpen{from{transform:translateX(0)}}
+@keyframes needle{from{transform:rotate(calc(var(--from) * 30deg - 75deg))}}
+@keyframes numUp{from{transform:translateY(100%);opacity:0}}
+@keyframes numDn{from{transform:translateY(-100%);opacity:0}}
+@keyframes travel{0%,75%{opacity:1;filter:drop-shadow(0 0 8px rgba(255,170,50,.9))}}
+@keyframes ding{from{color:#d9c79e;box-shadow:0 0 0 4px #8a6527,0 0 0 6px #f0d38e,0 3px 6px 6px rgba(60,40,10,.25)}}
+@keyframes rise{from{opacity:0;transform:translateY(22px)}}
+@keyframes draw{from{stroke-dashoffset:1}}
+/* 나가는 층 — 문이 먼저 닫히고, 닫힌 문째로 위나 아래로 빠져나간다 */
+.is-deck .scene.is-leaving{background:transparent;animation:gone .68s linear both}
+.is-deck .scene.is-leaving>:not(.shaft){visibility:hidden}
+.is-deck .scene.is-leaving .shaft{background:none}
+.is-deck .scene.is-leaving .door{animation:doorShut .26s cubic-bezier(.5,0,.6,1) both}
+.is-deck .scene.is-leaving .floor{animation:toBottom .42s .26s cubic-bezier(.55,0,.45,1) both}
+.is-deck[data-dir=down] .scene.is-leaving .floor{animation-name:toTop}
+@keyframes doorShut{to{transform:translateX(0)}}
+@keyframes toBottom{to{transform:translateY(100%)}}
+@keyframes toTop{to{transform:translateY(-100%)}}
+@keyframes gone{0%,96%{opacity:1}to{opacity:0}}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:0s!important;animation-delay:0s!important;transition-duration:0s!important}
+}
+.is-paused *,.is-paused *::before,.is-paused *::after{animation-play-state:paused!important}
+.deck svg{fill:#2b2a27}
+/* data-diagram으로 그리는 인포그래픽의 색과 모양. 쓰는 법: guide/diagrams.md */
+.deck{--fig-main:#2c4d6e;--fig-point:#815b19;--fig-look:soft;--fig-corner:6;--fig-line:2}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <g id="dial-face">
+      <path d="M8 94A79 79 0 0 1 166 94Z" fill="#f6eed8" stroke="#6e4f1c" stroke-width="3"/>
+      <g font-family="DIN Condensed,Avenir Next Condensed,Arial Narrow,sans-serif" font-weight="700" font-size="17" fill="#2d2f32" text-anchor="middle">
+        <text x="34" y="86">B1</text><text x="48" y="61">1</text><text x="73" y="46">2</text><text x="102" y="46">3</text><text x="127" y="61">4</text><text x="141" y="86">R</text>
+      </g>
+      <path d="M17 94A70 70 0 0 1 157 94" fill="none" stroke="#c49a4a" stroke-width="2" stroke-dasharray="2 7"/><g fill="#2d2f32"><circle cx="19.4" cy="75.9" r="3.5"/><circle cx="37.5" cy="44.5" r="3.5"/><circle cx="68.9" cy="26.4" r="3.5"/><circle cx="105.1" cy="26.4" r="3.5"/><circle cx="136.5" cy="44.5" r="3.5"/><circle cx="154.6" cy="75.9" r="3.5"/></g>
+    </g>
+    <g id="needle-art"><path d="M87 94L82.5 89L87 36L91.5 89Z" fill="#b3261e"/><circle cx="87" cy="94" r="9" fill="#c49a4a" stroke="#6e4f1c" stroke-width="2"/></g>
+    <g id="core"><rect x="170" y="12" width="62" height="72" fill="#e9e1cf" stroke="#2d2f32" stroke-width="3"/><path d="M178 20l46 56M224 20l-46 56" stroke="#2d2f32" stroke-width="1.5" opacity=".45"/><text x="201" y="104" text-anchor="middle" style="font-size:16px">승강기</text></g>
+  </defs>
+</svg>
+<main class="deck" aria-roledescription="발표" data-edit-id="deck" data-edit-kind="page">
+
+  <!-- 1 표지 · B1 -->
+  <section class="scene next-up" style="--lv:0;--f:#815b19" data-level="0" aria-label="1장 · 표지 (지하 1층)" data-edit-id="s1" data-edit-kind="section">
+    <div class="panel" aria-hidden="true">
+      <svg class="dial" viewBox="0 0 174 104"><use href="#dial-face"/><g class="needle"><use href="#needle-art"/></g></svg>
+      <div class="window"><b class="num">B1</b><i class="arr up"></i><i class="arr dn"></i></div>
+      <div class="btns"><b class="btn">R</b><b class="btn">4</b><b class="btn">3</b><b class="btn">2</b><b class="btn">1</b><b class="btn on">B1</b></div>
+      <p class="where">지하 1층<br>여기서 출발</p>
+    </div>
+    <div class="frame" aria-hidden="true"></div>
+    <div class="shaft"><div class="floor">
+      <div class="slab t" aria-hidden="true">B1 · 기계실</div><div class="slab b" aria-hidden="true"></div><div class="sill" aria-hidden="true"></div>
+      <div class="txt">
+        <p class="kick rise" data-edit-id="s1-kick" data-edit-kind="text">가상 자료 · 느티나무길 17 리모델링</p>
+        <h1 class="rise" style="--d:.08s;font-size:52px" data-edit-id="s1-title" data-edit-kind="heading">4층 건물,<br>층마다 다시 쓴다</h1>
+        <p class="lead rise" style="--d:.16s" data-edit-id="s1-lead" data-edit-kind="text">지하 1층에서 옥상까지 엘리베이터를 타고 한 층씩 올라가며 무엇이 바뀌는지 본다.</p>
+        <ul class="facts rise" style="--d:.24s" data-edit-id="s1-facts" data-edit-kind="list">
+          <li><b>1979</b>지은 해(가상 건물)</li>
+          <li><b>860㎡</b>모든 층을 더한 넓이</li>
+        </ul>
+      </div>
+      <svg class="plan" viewBox="0 0 392 470" role="img" aria-label="건물 단면 스케치: 지하 1층부터 옥상까지 여섯 층과 가운데 승강로" data-edit-id="s1-section" data-edit-kind="diagram">
+        <text class="cap" x="20" y="22">단면 스케치</text>
+        <path d="M60 60H300V440H60Z" fill="#fffdf7" stroke="#2d2f32" stroke-width="4"/>
+        <path d="M60 120H300M60 184H300M60 248H300M60 312H300M60 376H300" stroke="#2d2f32" stroke-width="3"/>
+        <path d="M150 60V440M210 60V440" stroke="#2d2f32" stroke-width="2" stroke-dasharray="6 5"/>
+        <rect x="156" y="384" width="48" height="50" fill="#ffb847" stroke="#7a5720" stroke-width="2"/>
+        <path d="M20 440H360" stroke="#7a5720" stroke-width="3"/><path d="M20 376H60M300 376H360" stroke="#7a5720" stroke-width="2" stroke-dasharray="4 4"/>
+        <g style="font-size:17px"><text x="316" y="96">옥상</text><text x="316" y="158">4층</text><text x="316" y="222">3층</text><text x="316" y="286">2층</text><text x="316" y="350">1층</text><text x="316" y="414">B1</text></g>
+        <text x="74" y="414" style="font-size:16px">지금 여기</text>
+        <text x="20" y="463" style="font-size:16px;fill:#6b6457">땅 높이</text>
+      </svg>
+    
+      <div class="door l" aria-hidden="true"><i class="dn">B1</i></div><div class="door r" aria-hidden="true"><i class="dp">기계실</i></div>
+    </div></div>
+  </section>
+
+  <!-- 2 · 1층 -->
+  <section class="scene next-up" style="--lv:1;--f:#a74b24" data-level="1" aria-label="2장 · 1층 골목 책방 카페" data-edit-id="s2" data-edit-kind="section">
+    <div class="panel" aria-hidden="true">
+      <svg class="dial" viewBox="0 0 174 104"><use href="#dial-face"/><g class="needle"><use href="#needle-art"/></g></svg>
+      <div class="window"><b class="num">1</b><i class="arr up"></i><i class="arr dn"></i></div>
+      <div class="btns"><b class="btn">R</b><b class="btn">4</b><b class="btn">3</b><b class="btn">2</b><b class="btn on">1</b><b class="btn">B1</b></div>
+      <p class="where">1층<br>골목 책방 카페</p>
+    </div>
+    <div class="frame" aria-hidden="true"></div>
+    <div class="shaft"><div class="floor">
+      <div class="slab t" aria-hidden="true">1F · 책방 카페</div><div class="slab b" aria-hidden="true"></div><div class="sill" aria-hidden="true"></div>
+      <div class="txt">
+        <p class="kick rise" data-edit-id="s2-kick" data-edit-kind="text">1층 · 길에서 바로 들어온다</p>
+        <h2 class="rise" style="--d:.08s" data-edit-id="s2-title" data-edit-kind="heading">닫힌 가게 두 칸을<br>골목 책방 카페로</h2>
+        <p class="lead rise" style="--d:.16s" data-edit-id="s2-lead" data-edit-kind="text">길 쪽 벽을 유리로 바꿔 안이 보이게 하고, 계단 앞에 경사로를 놓는다.</p>
+        <ul class="facts rise" style="--d:.24s" data-edit-id="s2-facts" data-edit-kind="list">
+          <li><b>24석</b>창가 자리와 긴 탁자</li>
+          <li><b>3면</b>길에서 보이는 유리 벽</li>
+        </ul>
+      </div>
+      <svg class="plan" viewBox="0 0 392 470" role="img" aria-label="1층 평면 스케치: 왼쪽 서가, 가운데 카운터, 오른쪽 창가 자리, 아래 입구 경사로" data-edit-id="s2-plan" data-edit-kind="diagram">
+        <text class="cap" x="12" y="22">1층 평면</text>
+        <g transform="translate(0 40)">
+          <rect x="10" y="10" width="380" height="300" fill="#fffdf7" stroke="#2d2f32" stroke-width="6"/><use href="#core"/>
+          <rect class="rise" style="--d:.3s" x="22" y="22" width="110" height="276" fill="#b85a34" opacity=".16"/>
+          <path d="M36 40v240M62 40v240M88 40v240" stroke="#b85a34" stroke-width="7"/>
+          <rect x="160" y="150" width="96" height="26" rx="4" fill="#2d2f32"/>
+          <g fill="#fff" stroke="#b85a34" stroke-width="3"><circle cx="322" cy="60" r="16"/><circle cx="322" cy="120" r="16"/><circle cx="322" cy="180" r="16"/><circle cx="322" cy="240" r="16"/><rect x="160" y="216" width="110" height="34" rx="4"/></g>
+          <path d="M390 30v260" stroke="#8fb8d6" stroke-width="8"/><path d="M10 310H390" stroke="#8fb8d6" stroke-width="8" stroke-dasharray="60 30"/>
+          <path d="M170 312V364H250V312" fill="none" stroke="#b85a34" stroke-width="3"/><path d="M210 356V322m-10 12 10-12 10 12" fill="none" stroke="#b85a34" stroke-width="3"/>
+          <text x="40" y="330" style="font-size:16px">서가</text><text x="166" y="140">카운터</text><text x="292" y="296" style="font-size:16px">창가 자리</text><text x="262" y="352" style="font-size:16px">경사로</text>
+        </g>
+      </svg>
+    
+      <div class="door l" aria-hidden="true"><i class="dn">1</i></div><div class="door r" aria-hidden="true"><i class="dp">책방 카페</i></div>
+    </div></div>
+  </section>
+
+  <!-- 3 · 2층 -->
+  <section class="scene next-up" style="--lv:2;--f:#4b6f45" data-level="2" aria-label="3장 · 2층 공유 작업실" data-edit-id="s3" data-edit-kind="section">
+    <div class="panel" aria-hidden="true">
+      <svg class="dial" viewBox="0 0 174 104"><use href="#dial-face"/><g class="needle"><use href="#needle-art"/></g></svg>
+      <div class="window"><b class="num">2</b><i class="arr up"></i><i class="arr dn"></i></div>
+      <div class="btns"><b class="btn">R</b><b class="btn">4</b><b class="btn">3</b><b class="btn on">2</b><b class="btn">1</b><b class="btn">B1</b></div>
+      <p class="where">2층<br>공유 작업실</p>
+    </div>
+    <div class="frame" aria-hidden="true"></div>
+    <div class="shaft"><div class="floor">
+      <div class="slab t" aria-hidden="true">2F · 작업실</div><div class="slab b" aria-hidden="true"></div><div class="sill" aria-hidden="true"></div>
+      <div class="txt">
+        <p class="kick rise" data-edit-id="s3-kick" data-edit-kind="text">2층 · 동네 사람이 빌려 쓴다</p>
+        <h2 class="rise" style="--d:.08s" data-edit-id="s3-title" data-edit-kind="heading">사무실 한 칸을<br>열두 자리 작업실로</h2>
+        <p class="lead rise" style="--d:.16s" data-edit-id="s3-lead" data-edit-kind="text">책상은 한 달씩 빌려준다. 바닥에는 소리를 줄이는 판을 새로 깐다.</p>
+        <ul class="facts rise" style="--d:.24s" data-edit-id="s3-facts" data-edit-kind="list">
+          <li><b>12석</b>한 달씩 빌리는 책상</li>
+          <li><b>1칸</b>여섯 명이 앉는 회의실</li>
+        </ul>
+      </div>
+      <svg class="plan" viewBox="0 0 392 470" role="img" aria-label="2층 평면 스케치: 책상 열두 개, 오른쪽 위 회의실, 오른쪽 아래 전화 부스 두 칸" data-edit-id="s3-plan" data-edit-kind="diagram">
+        <text class="cap" x="12" y="22">2층 평면</text>
+        <g transform="translate(0 40)">
+          <rect x="10" y="10" width="380" height="300" fill="#fffdf7" stroke="#2d2f32" stroke-width="6"/><use href="#core"/>
+          <g fill="#fff" stroke="#5f8459" stroke-width="3"><rect x="34" y="110" width="52" height="30"/><rect x="96" y="110" width="52" height="30"/><rect x="34" y="150" width="52" height="30"/><rect x="96" y="150" width="52" height="30"/><rect x="34" y="210" width="52" height="30"/><rect x="96" y="210" width="52" height="30"/><rect x="34" y="250" width="52" height="30"/><rect x="96" y="250" width="52" height="30"/><rect x="170" y="210" width="52" height="30"/><rect x="170" y="250" width="52" height="30"/><rect x="34" y="40" width="52" height="30"/><rect x="96" y="40" width="52" height="30"/></g>
+          <rect class="rise" style="--d:.3s" x="256" y="22" width="122" height="150" fill="#5f8459" opacity=".2" stroke="#5f8459" stroke-width="3"/>
+          <rect x="282" y="70" width="70" height="40" rx="6" fill="#fff" stroke="#2d2f32" stroke-width="2"/>
+          <path d="M256 200H378M317 200V298" stroke="#2d2f32" stroke-width="3"/>
+          <text x="282" y="160">회의실</text><text x="286" y="256" text-anchor="middle" style="font-size:16px">부스</text><text x="348" y="256" text-anchor="middle" style="font-size:16px">부스</text><text x="40" y="304" style="font-size:16px">책상 12석</text>
+        </g>
+      </svg>
+    
+      <div class="door l" aria-hidden="true"><i class="dn">2</i></div><div class="door r" aria-hidden="true"><i class="dp">작업실</i></div>
+    </div></div>
+  </section>
+
+  <!-- 4 · 3층 -->
+  <section class="scene next-up" style="--lv:3;--f:#49698d" data-level="3" aria-label="4장 · 3층 작은 집" data-edit-id="s4" data-edit-kind="section">
+    <div class="panel" aria-hidden="true">
+      <svg class="dial" viewBox="0 0 174 104"><use href="#dial-face"/><g class="needle"><use href="#needle-art"/></g></svg>
+      <div class="window"><b class="num">3</b><i class="arr up"></i><i class="arr dn"></i></div>
+      <div class="btns"><b class="btn">R</b><b class="btn">4</b><b class="btn on">3</b><b class="btn">2</b><b class="btn">1</b><b class="btn">B1</b></div>
+      <p class="where">3층<br>작은 집 네 채</p>
+    </div>
+    <div class="frame" aria-hidden="true"></div>
+    <div class="shaft"><div class="floor">
+      <div class="slab t" aria-hidden="true">3F · 작은 집</div><div class="slab b" aria-hidden="true"></div><div class="sill" aria-hidden="true"></div>
+      <div class="txt">
+        <p class="kick rise" data-edit-id="s4-kick" data-edit-kind="text">3층 · 사는 층</p>
+        <h2 class="rise" style="--d:.08s" data-edit-id="s4-title" data-edit-kind="heading">원룸 여섯 칸을<br>작은 집 네 채로</h2>
+        <p class="lead rise" style="--d:.16s" data-edit-id="s4-lead" data-edit-kind="text">방 수를 줄이는 대신 집마다 창을 두 방향으로 내서 바람이 통하게 한다.</p>
+        <ul class="facts rise" style="--d:.24s" data-edit-id="s4-facts" data-edit-kind="list">
+          <li><b>33㎡</b>한 채의 넓이</li>
+          <li><b>2방향</b>모든 집의 창</li>
+        </ul>
+      </div>
+      <svg class="plan" viewBox="0 0 392 470" role="img" aria-label="3층 평면 스케치: 가운데 복도를 사이에 두고 작은 집 네 채" data-edit-id="s4-plan" data-edit-kind="diagram">
+        <text class="cap" x="12" y="22">3층 평면</text>
+        <g transform="translate(0 40)">
+          <rect x="10" y="10" width="380" height="300" fill="#fffdf7" stroke="#2d2f32" stroke-width="6"/><use href="#core"/>
+          <g fill="#4f6f93" opacity=".16"><rect class="rise" style="--d:.3s" x="16" y="16" width="148" height="118"/><rect class="rise" style="--d:.4s" x="238" y="16" width="146" height="118"/><rect class="rise" style="--d:.5s" x="16" y="186" width="178" height="118"/><rect class="rise" style="--d:.6s" x="200" y="186" width="184" height="118"/></g>
+          <path d="M164 10V140M238 10V140M10 140H390M10 180H390M197 180V310" stroke="#2d2f32" stroke-width="3"/>
+          <g fill="none" stroke="#4f6f93" stroke-width="2.5"><rect x="24" y="24" width="40" height="40"/><rect x="340" y="24" width="38" height="40"/><rect x="24" y="258" width="40" height="40"/><rect x="336" y="258" width="40" height="40"/></g>
+          <path d="M10 60v60M390 60v60M10 210v60M390 210v60M80 310h70M250 310h70M80 10h60M270 10h80" stroke="#8fb8d6" stroke-width="8"/>
+          <g style="font-size:20px;font-weight:700"><text x="86" y="98">집 A</text><text x="290" y="98">집 B</text><text x="90" y="250">집 C</text><text x="270" y="250">집 D</text></g>
+          <text x="172" y="166" style="font-size:16px">복도</text>
+        </g>
+      </svg>
+    
+      <div class="door l" aria-hidden="true"><i class="dn">3</i></div><div class="door r" aria-hidden="true"><i class="dp">작은 집</i></div>
+    </div></div>
+  </section>
+
+  <!-- 5 · 4층 -->
+  <section class="scene next-up" style="--lv:4;--f:#896000" data-level="4" aria-label="5장 · 4층 함께 쓰는 부엌" data-edit-id="s5" data-edit-kind="section">
+    <div class="panel" aria-hidden="true">
+      <svg class="dial" viewBox="0 0 174 104"><use href="#dial-face"/><g class="needle"><use href="#needle-art"/></g></svg>
+      <div class="window"><b class="num">4</b><i class="arr up"></i><i class="arr dn"></i></div>
+      <div class="btns"><b class="btn">R</b><b class="btn on">4</b><b class="btn">3</b><b class="btn">2</b><b class="btn">1</b><b class="btn">B1</b></div>
+      <p class="where">4층<br>함께 쓰는 부엌</p>
+    </div>
+    <div class="frame" aria-hidden="true"></div>
+    <div class="shaft"><div class="floor">
+      <div class="slab t" aria-hidden="true">4F · 부엌·세탁실</div><div class="slab b" aria-hidden="true"></div><div class="sill" aria-hidden="true"></div>
+      <div class="txt">
+        <p class="kick rise" data-edit-id="s5-kick" data-edit-kind="text">4층 · 모두가 쓰는 층</p>
+        <h2 class="rise" style="--d:.08s" data-edit-id="s5-title" data-edit-kind="heading">부엌과 세탁실은<br>한 층에 모은다</h2>
+        <p class="lead rise" style="--d:.16s" data-edit-id="s5-lead" data-edit-kind="text">3층 입주자와 2층 작업실 회원이 함께 쓴다. 저녁 시간은 예약표로 나눈다.</p>
+        <ul class="facts rise" style="--d:.24s" data-edit-id="s5-facts" data-edit-kind="list">
+          <li><b>10인</b>긴 식탁 하나</li>
+          <li><b>4대</b>세탁기와 건조기</li>
+        </ul>
+      </div>
+      <svg class="plan" viewBox="0 0 392 470" role="img" aria-label="4층 평면 스케치: 왼쪽 부엌 조리대와 긴 식탁, 오른쪽 세탁실의 기계 네 대" data-edit-id="s5-plan" data-edit-kind="diagram">
+        <text class="cap" x="12" y="22">4층 평면</text>
+        <g transform="translate(0 40)">
+          <rect x="10" y="10" width="380" height="300" fill="#fffdf7" stroke="#2d2f32" stroke-width="6"/><use href="#core"/>
+          <path d="M22 22H150V48H48V140H22Z" fill="#b07f17" opacity=".25" stroke="#b07f17" stroke-width="3"/>
+          <rect class="rise" style="--d:.3s" x="70" y="170" width="170" height="44" rx="6" fill="#fff" stroke="#b07f17" stroke-width="3"/>
+          <g fill="#b07f17"><circle cx="86" cy="160" r="7"/><circle cx="120" cy="160" r="7"/><circle cx="154" cy="160" r="7"/><circle cx="188" cy="160" r="7"/><circle cx="222" cy="160" r="7"/><circle cx="86" cy="224" r="7"/><circle cx="120" cy="224" r="7"/><circle cx="154" cy="224" r="7"/><circle cx="188" cy="224" r="7"/><circle cx="222" cy="224" r="7"/></g>
+          <path d="M268 130V310M268 130H390" stroke="#2d2f32" stroke-width="3"/>
+          <g fill="#fff" stroke="#2d2f32" stroke-width="2.5"><rect x="284" y="150" width="40" height="40"/><rect x="334" y="150" width="40" height="40"/><rect x="284" y="250" width="40" height="40"/><rect x="334" y="250" width="40" height="40"/></g>
+          <g fill="none" stroke="#b07f17" stroke-width="3"><circle cx="304" cy="170" r="12"/><circle cx="354" cy="170" r="12"/><circle cx="304" cy="270" r="12"/><circle cx="354" cy="270" r="12"/></g>
+          <text x="58" y="100">조리대</text><text x="116" y="262">긴 식탁</text><text x="296" y="232">세탁실</text>
+        </g>
+      </svg>
+    
+      <div class="door l" aria-hidden="true"><i class="dn">4</i></div><div class="door r" aria-hidden="true"><i class="dp">부엌 · 세탁실</i></div>
+    </div></div>
+  </section>
+
+  <!-- 6 · 옥상 -->
+  <section class="scene next-dn" style="--lv:5;--f:#367433" data-level="5" aria-label="6장 · 옥상 텃밭과 햇빛 발전" data-edit-id="s6" data-edit-kind="section">
+    <div class="panel" aria-hidden="true">
+      <svg class="dial" viewBox="0 0 174 104"><use href="#dial-face"/><g class="needle"><use href="#needle-art"/></g></svg>
+      <div class="window"><b class="num">R</b><i class="arr up"></i><i class="arr dn"></i></div>
+      <div class="btns"><b class="btn on">R</b><b class="btn">4</b><b class="btn">3</b><b class="btn">2</b><b class="btn">1</b><b class="btn">B1</b></div>
+      <p class="where">옥상<br>텃밭과 햇빛 발전</p>
+    </div>
+    <div class="frame" aria-hidden="true"></div>
+    <div class="shaft"><div class="floor" style="background:linear-gradient(#dcebf2,#f8f3e7 62%)">
+      <div class="slab t" aria-hidden="true">R · 옥상</div><div class="slab b" aria-hidden="true"></div><div class="sill" aria-hidden="true"></div>
+      <div class="txt">
+        <p class="kick rise" data-edit-id="s6-kick" data-edit-kind="text">옥상 · 하늘이 보이는 층</p>
+        <h2 class="rise" style="--d:.08s" data-edit-id="s6-title" data-edit-kind="heading">빈 옥상에<br>텃밭과 태양광을</h2>
+        <p class="lead rise" style="--d:.16s" data-edit-id="s6-lead" data-edit-kind="text">패널은 남쪽 절반에, 텃밭 상자는 북쪽 난간을 따라 놓는다. 난간은 더 높인다.</p>
+        <ul class="facts rise" style="--d:.24s" data-edit-id="s6-facts" data-edit-kind="list">
+          <li><b>18장</b>태양광 패널(가상 계획)</li>
+          <li><b>20칸</b>입주자 텃밭 상자</li>
+        </ul>
+      </div>
+      <svg class="plan" viewBox="0 0 392 470" role="img" aria-label="옥상 평면 스케치: 위쪽 텃밭 상자 스무 칸, 아래쪽 태양광 패널 열여덟 장" data-edit-id="s6-plan" data-edit-kind="diagram">
+        <text class="cap" x="12" y="22">옥상 평면</text>
+        <g transform="translate(0 40)">
+          <rect x="10" y="10" width="380" height="300" fill="#fffdf7" stroke="#2d2f32" stroke-width="6" stroke-dasharray="14 6"/><use href="#core"/>
+          <g fill="#3f7d3c" opacity=".8"><rect x="22" y="22" width="26" height="22"/><rect x="54" y="22" width="26" height="22"/><rect x="86" y="22" width="26" height="22"/><rect x="118" y="22" width="26" height="22"/><rect x="250" y="22" width="26" height="22"/><rect x="282" y="22" width="26" height="22"/><rect x="314" y="22" width="26" height="22"/><rect x="346" y="22" width="26" height="22"/><rect x="22" y="52" width="26" height="22"/><rect x="54" y="52" width="26" height="22"/><rect x="86" y="52" width="26" height="22"/><rect x="118" y="52" width="26" height="22"/><rect x="250" y="52" width="26" height="22"/><rect x="282" y="52" width="26" height="22"/><rect x="314" y="52" width="26" height="22"/><rect x="346" y="52" width="26" height="22"/><rect x="22" y="82" width="26" height="22"/><rect x="54" y="82" width="26" height="22"/><rect x="314" y="82" width="26" height="22"/><rect x="346" y="82" width="26" height="22"/></g>
+          <g class="rise" style="--d:.3s" fill="#2c4d6e" stroke="#9cc0dd" stroke-width="1.5"><rect x="34" y="150" width="50" height="34"/><rect x="90" y="150" width="50" height="34"/><rect x="146" y="150" width="50" height="34"/><rect x="202" y="150" width="50" height="34"/><rect x="258" y="150" width="50" height="34"/><rect x="314" y="150" width="50" height="34"/><rect x="34" y="200" width="50" height="34"/><rect x="90" y="200" width="50" height="34"/><rect x="146" y="200" width="50" height="34"/><rect x="202" y="200" width="50" height="34"/><rect x="258" y="200" width="50" height="34"/><rect x="314" y="200" width="50" height="34"/><rect x="34" y="250" width="50" height="34"/><rect x="90" y="250" width="50" height="34"/><rect x="146" y="250" width="50" height="34"/><rect x="202" y="250" width="50" height="34"/><rect x="258" y="250" width="50" height="34"/><rect x="314" y="250" width="50" height="34"/></g>
+          <text x="22" y="134" style="font-size:16px">텃밭 상자 20칸</text><text x="22" y="340" style="font-size:16px">태양광 패널 18장 · 남쪽</text>
+        </g>
+      </svg>
+    
+      <div class="door l" aria-hidden="true"><i class="dn">R</i></div><div class="door r" aria-hidden="true"><i class="dp">옥상</i></div>
+    </div></div>
+  </section>
+
+  <!-- 7 마무리 · 다시 1층 -->
+  <section class="scene" style="--lv:1;--f:#815b19" data-level="1" aria-label="7장 · 마무리 (다시 1층)" data-edit-id="s7" data-edit-kind="section">
+    <div class="panel" aria-hidden="true">
+      <svg class="dial" viewBox="0 0 174 104"><use href="#dial-face"/><g class="needle"><use href="#needle-art"/></g></svg>
+      <div class="window"><b class="num">1</b><i class="arr up"></i><i class="arr dn"></i></div>
+      <div class="btns"><b class="btn">R</b><b class="btn">4</b><b class="btn">3</b><b class="btn">2</b><b class="btn on">1</b><b class="btn">B1</b></div>
+      <p class="where">다시 1층<br>내리실 층</p>
+    </div>
+    <div class="frame" aria-hidden="true"></div>
+    <div class="shaft"><div class="floor">
+      <div class="slab t" aria-hidden="true">1F · 로비 안내판</div><div class="slab b" aria-hidden="true"></div><div class="sill" aria-hidden="true"></div>
+      <div class="txt">
+        <p class="kick rise" data-edit-id="s7-kick" data-edit-kind="text">다시 1층 · 정리 · 가상 일정</p>
+        <h2 class="rise" style="--d:.08s" data-edit-id="s7-title" data-edit-kind="heading">여섯 층,<br>공사는 아홉 달</h2>
+        <p class="lead rise" style="--d:.16s" data-edit-id="s7-lead" data-edit-kind="text">공사는 2027년 3월부터 11월까지다. 1층 책방은 그중 석 달만 문을 닫는다.</p>
+      </div>
+      <ol class="rise" style="--d:.2s;position:absolute;left:500px;top:78px;width:372px;list-style:none;background:#2d2f32;border-radius:8px;padding:18px 22px;box-shadow:inset 0 0 0 3px #c49a4a" data-edit-id="s7-board" data-edit-kind="list">
+        <li style="display:flex;gap:18px;padding:8px 0;border-bottom:1px solid #4a4c50;font:500 22px/1.3 var(--sans);color:#f3e6c4"><b style="width:44px;font:700 28px/1 var(--num);color:#efd592">R</b>텃밭 · 햇빛 발전</li>
+        <li style="display:flex;gap:18px;padding:8px 0;border-bottom:1px solid #4a4c50;font:500 22px/1.3 var(--sans);color:#f3e6c4"><b style="width:44px;font:700 28px/1 var(--num);color:#efd592">4</b>함께 부엌 · 세탁실</li>
+        <li style="display:flex;gap:18px;padding:8px 0;border-bottom:1px solid #4a4c50;font:500 22px/1.3 var(--sans);color:#f3e6c4"><b style="width:44px;font:700 28px/1 var(--num);color:#efd592">3</b>작은 집 네 채</li>
+        <li style="display:flex;gap:18px;padding:8px 0;border-bottom:1px solid #4a4c50;font:500 22px/1.3 var(--sans);color:#f3e6c4"><b style="width:44px;font:700 28px/1 var(--num);color:#efd592">2</b>공유 작업실 12석</li>
+        <li style="display:flex;gap:18px;padding:8px 0;border-bottom:1px solid #4a4c50;font:500 22px/1.3 var(--sans);color:#ffb847"><b style="width:44px;font:700 28px/1 var(--num);color:#ffb847">1</b>골목 책방 카페 · 지금 여기</li>
+        <li style="display:flex;gap:18px;padding:8px 0;font:500 22px/1.3 var(--sans);color:#f3e6c4"><b style="width:44px;font:700 28px/1 var(--num);color:#efd592">B1</b>기계실 · 자전거 보관</li>
+      </ol>
+      <p class="footer-line" style="bottom:64px" data-edit-id="s7-credit" data-edit-kind="footer">견본 · 가상 자료</p>
+    
+      <div class="door l" aria-hidden="true"><i class="dn">1</i></div><div class="door r" aria-hidden="true"><i class="dp">로비</i></div>
+    </div></div>
+  </section>
+
+  <div class="hud" aria-hidden="true"><span data-counter>1 / 7</span><span class="bar"><i data-progress></i></span><span>← → 넘기기 · P 멈춤 · 한 층씩 오르내린다</span></div>
+</main>
+<script>
+/* 발표 런타임: 화면 맞춤, 장면 넘기기(키보드·클릭·#번호), 움직임 다시 재생. 스크립트가 없으면 장면이 위아래로 쌓여 그대로 읽힌다.
+   덧붙인 기능: 장면의 data-level(층)을 비교해 html에 data-dir(up·down)과 --from(떠나온 층)을 적어, 문·층·바늘이 오르내리는 방향을 맞춘다. */
+(function () {
+  var root = document.documentElement, deck = document.querySelector(".deck");
+  var scenes = [].slice.call(document.querySelectorAll(".scene"));
+  if (!deck || !scenes.length) return;
+  root.classList.add("is-deck");
+  var cur = -1, counter = document.querySelector("[data-counter]"), bar = document.querySelector("[data-progress]");
+  function fit() { deck.style.transform = "scale(" + Math.min(innerWidth / 1280, innerHeight / 720) + ")"; }
+  function level(el, i) { var v = parseFloat(el.getAttribute("data-level")); return isNaN(v) ? i : v; }
+  function step(d) { var n = cur + d; while (scenes[n] && scenes[n].hasAttribute("data-hidden")) n += d; if (scenes[n]) go(n); }
+  function go(n, quiet) {
+    n = Math.max(0, Math.min(scenes.length - 1, n));
+    if (n === cur) return;
+    var prev = scenes[cur];
+    var next = scenes[n];
+    if (prev) {
+      var a = level(prev, cur), b = level(next, n);
+      root.setAttribute("data-dir", b < a ? "down" : "up");
+      root.style.setProperty("--from", a);
+      prev.classList.remove("is-active");
+      prev.classList.add("is-leaving");
+      setTimeout(function () { prev.classList.remove("is-leaving"); }, 700);
+    }
+    void next.offsetWidth;
+    next.classList.add("is-active");
+    cur = n;
+    if (counter) counter.textContent = n + 1 + " / " + scenes.length;
+    if (bar) bar.style.transform = "scaleX(" + (n + 1) / scenes.length + ")";
+    if (!quiet) history.replaceState(null, "", "#" + (n + 1));
+  }
+  addEventListener("keydown", function (e) {
+    if (["ArrowRight", "ArrowDown", "PageDown", " ", "Enter"].indexOf(e.key) > -1) { e.preventDefault(); step(1); }
+    else if (["ArrowLeft", "ArrowUp", "PageUp", "Backspace"].indexOf(e.key) > -1) { e.preventDefault(); step(-1); }
+    else if (e.key === "Home") go(0);
+    else if (e.key === "End") go(scenes.length - 1);
+    else if (e.key === "p" || e.key === "P") root.classList.toggle("is-paused");
+  });
+  deck.addEventListener("click", function (e) {
+    if (e.target.closest("a,button,input,label")) return;
+    var r = deck.getBoundingClientRect();
+    step(e.clientX < r.left + r.width / 3 ? -1 : 1);
+  });
+  addEventListener("resize", fit);
+  addEventListener("hashchange", function () { var h = parseInt(location.hash.slice(1), 10); if (h > 0) go(h - 1, true); });
+  fit();
+  var start = parseInt(location.hash.slice(1), 10);
+  go(start > 0 ? start - 1 : 0, true);
+})();
+</script>
+</body>
+</html>

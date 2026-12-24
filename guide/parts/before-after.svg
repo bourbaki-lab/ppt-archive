@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="560" viewBox="0 0 560 280" role="img" aria-label="신청 화면을 합친 뒤의 발급 시간">
+<rect x="20" y="36" width="252" height="185" rx="8" fill="color-mix(in oklab,var(--point,#aa4829) 12%,var(--paper,#fffefa))"/>
+<text x="38" y="72" text-anchor="start" fill="var(--muted,#455d65)" font-size="18" font-weight="500">변경 전</text>
+<text x="36" y="137" text-anchor="start" fill="var(--ink,#172f37)" font-size="51" font-weight="750">12분</text>
+<text x="38" y="183" text-anchor="start" fill="var(--ink,#172f37)" font-size="13" font-weight="500">검색 → 신청 → 확인 → 발급</text>
+<rect x="286" y="36" width="252" height="185" rx="8" fill="color-mix(in oklab,var(--main,#14746e) 16%,var(--paper,#fffefa))"/>
+<text x="304" y="72" text-anchor="start" fill="var(--muted,#455d65)" font-size="18" font-weight="500">변경 후</text>
+<text x="302" y="137" text-anchor="start" fill="var(--main,#14746e)" font-size="51" font-weight="750">7분</text>
+<text x="304" y="183" text-anchor="start" fill="var(--ink,#172f37)" font-size="13" font-weight="500">검색 → 즉시 발급</text>
+<text x="21" y="249" text-anchor="start" fill="var(--muted,#455d65)" font-size="16" font-weight="500">같은 한 건의 발급 절차 · 5분 단축</text>
+</svg>

@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="ko" data-editable-document="v1">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>『구름을 빨래한 날』 북토크 · 책장 넘김 발표 견본</title>
+<style>
+:root{--bg:#7d8a78;--table:#b8c3ae;--paper:#fbf6ea;--ink:#35312c;--muted:#766c60;--rose:#9d5d55;--accent:#9d5d55;
+  --sky:#9cc0dc;--peach:#f0b39a;--leaf:#a9cfa0;--lilac:#c1b1d9;--sand:#e6cd98;--gutter:rgba(112,88,58,.24);
+  --serif:"AppleMyungjo","Nanum Myeongjo","Noto Serif KR","Batang",serif;
+  --sans:-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;--mono:Menlo,"SF Mono",monospace;
+  --turn:.9s;--ease:cubic-bezier(.42,.02,.28,1);--leave-ms:960}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%}
+body{background:var(--bg);font-family:var(--serif);color:var(--ink);-webkit-font-smoothing:antialiased;word-break:keep-all}
+/* 기본(스크립트 없음): 장면을 위아래로 쌓고, 모든 장면의 최종 상태를 보여 준다 */
+.deck{display:grid;gap:24px;justify-content:center;padding:24px 0}
+.scene{position:relative;width:1280px;height:720px;overflow:hidden;background:radial-gradient(ellipse 980px 560px at 50% 44%,#c8d2bd 0,var(--table) 62%,#9eab95 100%)}
+.hud,.notes{display:none}
+/* 발표 모드(스크립트가 html에 .is-deck을 붙인다) */
+.is-deck,.is-deck body{height:100%;overflow:hidden}
+.is-deck .deck{display:block;position:absolute;left:50%;top:50%;width:1280px;height:720px;margin:-360px 0 0 -640px;padding:0;transform-origin:center}
+.is-deck .scene{position:absolute;inset:0;visibility:hidden}
+.is-deck .scene.is-active,.is-deck .scene.is-leaving{visibility:visible}
+.is-deck .scene.is-active{z-index:1}
+.is-deck .scene.is-leaving{z-index:2}
+.is-deck .hud{display:flex;position:absolute;left:0;right:0;bottom:0;height:34px;align-items:center;gap:16px;padding:0 28px;font:600 12px/1 var(--mono);color:#4c5546;z-index:10;pointer-events:none}
+.hud .bar{flex:1;height:3px;background:rgba(0,0,0,.12)}
+.hud .bar i{display:block;height:100%;background:var(--accent);transform-origin:left;transform:scaleX(0);transition:transform .5s ease}
+/* 펼친 책: 왼쪽 쪽·오른쪽 쪽은 앞면·뒷면이 있는 종이 한 장이다 */
+.book{position:absolute;left:80px;top:44px;width:1120px;height:608px;perspective:2600px;perspective-origin:50% 35%}
+.cover{position:absolute;left:-13px;right:-13px;top:-10px;bottom:-14px;border-radius:6px;background:var(--rose);box-shadow:0 22px 44px rgba(46,58,40,.34),inset 0 0 0 2px rgba(0,0,0,.08)}
+.cover::after{content:"";position:absolute;left:50%;top:-10px;bottom:-12px;width:4px;margin-left:-2px;background:rgba(0,0,0,.18)}
+.page,.ghost{position:absolute;top:0;width:560px;height:608px;transform-style:preserve-3d}
+.page.l{left:0;transform-origin:100% 50%}
+.page.r,.ghost{left:560px;transform-origin:0 50%}
+.face{position:absolute;inset:0;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--paper)}
+.face.back{transform:rotateY(180deg)}
+.l>.face:first-child,.r>.back,.ghost>.back{background:linear-gradient(to left,var(--gutter),rgba(112,88,58,0) 11%),linear-gradient(to right,rgba(112,88,58,.08),rgba(0,0,0,0) 4%),var(--paper);box-shadow:inset 3px 0 0 #ece2cd}
+.r>.face:first-child,.l>.back,.ghost>.face:first-child{background:linear-gradient(to right,var(--gutter),rgba(112,88,58,0) 11%),linear-gradient(to left,rgba(112,88,58,.08),rgba(0,0,0,0) 4%),var(--paper);box-shadow:inset -3px 0 0 #ece2cd}
+.face::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;background:linear-gradient(to right,rgba(70,52,30,.05),rgba(70,52,30,.38))}
+.ghost .face{opacity:0}
+.ghost{transform:rotateY(-180deg)}
+.art{position:absolute;left:0;top:0;width:560px;height:608px}
+.ink{position:absolute;inset:0}
+/* 쪽 안의 글 */
+.tag{position:absolute;left:64px;top:62px;font:600 15px/1 var(--mono);letter-spacing:.1em;color:var(--rose)}
+.pt{position:absolute;left:64px;width:440px;font:400 40px/1.32 var(--serif);letter-spacing:-.01em;color:var(--ink)}
+.hero{font-size:66px;line-height:1.18}
+.pb{position:absolute;left:64px;width:440px;font:400 24px/1.7 var(--serif);color:var(--ink)}
+.pb.m{color:var(--muted)}
+.q{position:absolute;left:64px;width:432px;padding-left:24px;border-left:3px solid var(--sky);font:400 30px/1.5 var(--serif);color:var(--ink)}
+.cap{position:absolute;text-align:center;font:400 22px/1.3 var(--serif);color:var(--muted)}
+.big{position:absolute;left:60px;font:400 120px/1 var(--serif);color:var(--rose);letter-spacing:-.04em}
+.big small{font-size:36px;margin-left:6px;color:var(--muted)}
+.steps{position:absolute;left:64px;width:440px;list-style:none;counter-reset:s}
+.steps li{position:relative;padding-left:52px;margin-bottom:22px;font:400 24px/1.55 var(--serif)}
+.steps li::before{counter-increment:s;content:counter(s);position:absolute;left:0;top:2px;width:36px;height:36px;border-radius:50%;background:var(--sky);color:var(--ink);font:600 18px/36px var(--sans);text-align:center}
+.folio{position:absolute;bottom:26px;left:0;right:0;text-align:center;font:400 15px/1 var(--serif);color:#6e6459;letter-spacing:.2em}
+.foot{position:absolute;left:64px;right:40px;bottom:58px;font:500 16px/1.4 var(--sans);color:var(--muted)}
+/* 움직임: 넘기는 종이(.page / .ghost)는 책등을 축으로 rotateY. 기본 상태가 최종 상태다 */
+.is-deck .scene.is-leaving{background:transparent}
+.is-deck .scene.is-leaving .cover{visibility:hidden}
+.is-deck[data-dir=next] .scene.is-leaving .page.r{animation:turnL var(--turn) var(--ease) both}
+.is-deck[data-dir=back] .scene.is-leaving .page.l{z-index:3}
+.is-deck[data-dir=back] .scene.is-leaving .page.l{animation:turnR var(--turn) var(--ease) both}
+.is-deck[data-dir=next] .scene.is-leaving .page.r>.face::after,.is-deck[data-dir=back] .scene.is-leaving .page.l>.face::after,
+.is-deck .scene.is-active .ghost>.face::after{animation:shade var(--turn) var(--ease) both}
+.is-deck[data-dir=next] .scene.is-active .ghost{animation:ghostL var(--turn) var(--ease) both}
+.is-deck[data-dir=back] .scene.is-active .ghost{animation:ghostR var(--turn) var(--ease) both}
+.is-deck .scene.is-active .ghost>.face{animation:ghostFade .45s calc(var(--turn) - .05s) ease-out both}
+.is-deck[data-dir=next] .scene.is-active .r>.face:first-child::after{animation:cast var(--turn) ease-out both}
+.is-deck[data-dir=back] .scene.is-active .l>.face:first-child::after{animation:cast var(--turn) ease-out both}
+.is-deck[data-dir=next] .scene.is-active .l .ink,.is-deck[data-dir=back] .scene.is-active .r .ink{animation:ink .9s calc(var(--turn) - .08s) ease-out both}
+@keyframes turnL{to{transform:rotateY(-180deg)}}
+@keyframes turnR{to{transform:rotateY(180deg)}}
+@keyframes ghostL{from{transform:rotateY(0)}to{transform:rotateY(-180deg)}}
+@keyframes ghostR{from{transform:rotateY(-180deg)}to{transform:rotateY(0)}}
+@keyframes ghostFade{from{opacity:1}to{opacity:0}}
+@keyframes shade{50%{opacity:1}}
+@keyframes cast{from{opacity:.75}}
+@keyframes ink{from{opacity:0;filter:blur(5px)}}
+.is-paused *,.is-paused *::before,.is-paused *::after{animation-play-state:paused!important}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:0s!important;animation-delay:0s!important;transition-duration:0s!important}
+  .is-deck .scene.is-leaving{visibility:hidden}
+}
+/* data-diagram으로 그리는 인포그래픽의 색과 모양. 쓰는 법: guide/diagrams.md */
+.deck{--fig-main:#46633f;--fig-point:#9d5d55;--fig-look:soft;--fig-corner:12;--fig-line:2}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <filter id="m1449-wc" x="-15%" y="-15%" width="130%" height="130%"><feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="3" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="10" xChannelSelector="R" yChannelSelector="G"/><feGaussianBlur stdDeviation=".7"/></filter>
+    <filter id="m1449-soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="7"/></filter>
+    <symbol id="m1449-cloud" viewBox="0 0 120 74">
+      <path d="M18 60 Q2 58 6 44 Q10 30 26 34 Q28 14 50 16 Q62 2 78 14 Q100 10 102 32 Q118 36 114 52 Q110 64 96 62 Z" fill="currentColor" opacity=".55"/>
+      <path d="M18 54 Q4 52 8 40 Q12 28 26 31 Q28 12 50 13 Q62 0 78 11 Q100 8 102 28 Q116 32 112 46 Q108 57 96 56 Z" fill="#fffdf7"/>
+    </symbol>
+    <symbol id="m1449-pin" viewBox="0 0 10 26"><rect x="1" y="0" width="8" height="26" rx="2" fill="#d79d83"/><rect x="4" y="2" width="2" height="22" fill="#b97d66"/></symbol>
+  </defs>
+</svg>
+<main class="deck" aria-roledescription="발표" data-edit-id="deck" data-edit-kind="page">
+
+  <section class="scene" aria-label="1장 · 표지" data-edit-id="s1" data-edit-kind="section">
+    <div class="book"><div class="cover"></div>
+      <div class="page l"><div class="face"><div class="ink">
+        <svg class="art" viewBox="0 0 560 608" role="img" aria-label="빨랫줄에 집게로 널어 둔 구름 세 덩이를 그린 수채 그림" data-edit-id="s1-art" data-edit-kind="image">
+          <rect x="44" y="44" width="476" height="516" rx="4" fill="#cfe1ee" filter="url(#m1449-wc)"/>
+          <rect x="44" y="300" width="476" height="260" fill="#e9f0f2" opacity=".7" filter="url(#m1449-soft)"/>
+          <circle cx="430" cy="130" r="44" fill="#f6c9a6" opacity=".8" filter="url(#m1449-wc)"/>
+          <path d="M44 470 Q180 440 300 462 T520 450 V560 H44 Z" fill="#b9d6ab" filter="url(#m1449-wc)"/>
+          <g stroke="#7d6e5e" stroke-width="5" stroke-linecap="round"><path d="M92 250 V520"/><path d="M470 250 V520"/></g>
+          <path d="M92 262 Q281 336 470 262" fill="none" stroke="#6c6257" stroke-width="2"/>
+          <g color="#9fbcd6" filter="url(#m1449-wc)"><use href="#m1449-cloud" x="118" y="286" width="118" height="72"/><use href="#m1449-cloud" x="226" y="306" width="132" height="80"/><use href="#m1449-cloud" x="350" y="284" width="110" height="68"/></g>
+          <use href="#m1449-pin" x="168" y="280" width="9" height="22"/><use href="#m1449-pin" x="288" y="296" width="9" height="22"/><use href="#m1449-pin" x="402" y="282" width="9" height="22"/>
+        </svg></div></div><div class="face back"></div></div>
+      <div class="page r"><div class="face"><div class="ink">
+        <p class="tag" data-edit-id="s1-tag" data-edit-kind="text">가상 작가 · 가상 책 · 가상 자료</p>
+        <p class="pb m" style="top:120px" data-edit-id="s1-kicker" data-edit-kind="text">그림책 북토크</p>
+        <h1 class="pt hero" style="top:170px" data-edit-id="s1-title" data-edit-kind="heading">구름을<br>빨래한 날</h1>
+        <p class="pb" style="top:350px" data-edit-id="s1-author" data-edit-kind="text">글·그림 하늘결</p>
+        <p class="pb m" style="top:420px;font-size:22px" data-edit-id="s1-note" data-edit-kind="text">작가와 책, 이야기 속 숫자는 모두 지어낸 것이다. 쪽을 넘기듯 이야기한다.</p>
+        <p class="folio" data-edit-id="s1-folio" data-edit-kind="text">1</p>
+      </div></div><div class="face back"></div></div>
+      <div class="ghost" aria-hidden="true"><div class="face"></div><div class="face back"></div></div>
+    </div>
+  </section>
+
+  <section class="scene" aria-label="2장 · 한 문장에서 시작했다" data-edit-id="s2" data-edit-kind="section">
+    <div class="book"><div class="cover"></div>
+      <div class="page l"><div class="face"><div class="ink">
+        <svg class="art" viewBox="0 0 560 608" role="img" aria-label="구름이 비친 물웅덩이와 수첩 한 권을 그린 수채 그림" data-edit-id="s2-art" data-edit-kind="image">
+          <path d="M40 330 Q200 300 300 318 T524 310 V560 H40 Z" fill="#eadbbb" opacity=".8" filter="url(#m1449-wc)"/>
+          <ellipse cx="270" cy="420" rx="200" ry="86" fill="#a8c6dd" filter="url(#m1449-wc)"/>
+          <ellipse cx="250" cy="406" rx="150" ry="52" fill="#c9dceb" opacity=".8" filter="url(#m1449-soft)"/>
+          <g fill="#f6f9fb" opacity=".9" filter="url(#m1449-wc)"><ellipse cx="236" cy="408" rx="58" ry="17"/><ellipse cx="282" cy="400" rx="42" ry="19"/><ellipse cx="196" cy="414" rx="32" ry="11"/></g>
+          <g fill="none" stroke="#7fa3c2" stroke-width="2" opacity=".7"><ellipse cx="350" cy="440" rx="34" ry="9"/><ellipse cx="350" cy="440" rx="58" ry="16"/><ellipse cx="170" cy="400" rx="22" ry="6"/></g>
+          <g transform="rotate(-8 300 160)"><rect x="210" y="96" width="190" height="136" rx="4" fill="#fffdf6" stroke="#cdbfa6" stroke-width="2"/><path d="M232 138 Q290 128 370 138 M232 168 Q270 162 320 168" stroke="#8aa9c7" stroke-width="3" fill="none" stroke-linecap="round"/></g>
+          <path d="M120 120 L190 210" stroke="#e3b07c" stroke-width="9" stroke-linecap="round"/><path d="M190 210 L198 222" stroke="#5b5148" stroke-width="5" stroke-linecap="round"/>
+        </svg>
+        <p class="folio" data-edit-id="s2-folio-l" data-edit-kind="text">2</p></div></div><div class="face back"></div></div>
+      <div class="page r"><div class="face"><div class="ink">
+        <p class="tag" data-edit-id="s2-tag" data-edit-kind="text">01 · 시작</p>
+        <h2 class="pt" style="top:110px" data-edit-id="s2-title" data-edit-kind="heading">이 책은 한 문장에서 시작했다</h2>
+        <blockquote class="q" style="top:250px" data-edit-id="s2-quote" data-edit-kind="text">“구름도 가끔은 빨아서 널어야 해.”</blockquote>
+        <p class="pb m" style="top:400px" data-edit-id="s2-body" data-edit-kind="text">비 그친 오후, 일곱 살 조카가 한 말을 수첩에 적어 두었다.</p>
+        <p class="folio" data-edit-id="s2-folio-r" data-edit-kind="text">3</p>
+      </div></div><div class="face back"></div></div>
+      <div class="ghost" aria-hidden="true"><div class="face"></div><div class="face back"></div></div>
+    </div>
+  </section>
+
+  <section class="scene" aria-label="3장 · 물을 먼저 칠한다" data-edit-id="s3" data-edit-kind="section">
+    <div class="book"><div class="cover"></div>
+      <div class="page l"><div class="face"><div class="ink">
+        <svg class="art" viewBox="0 0 560 608" role="img" aria-label="맑은 물, 떨어뜨린 파란 물감, 파랑과 복숭아색이 번진 모습을 차례로 그린 원 세 개" data-edit-id="s3-art" data-edit-kind="image">
+          <circle cx="130" cy="270" r="72" fill="#e3edf3" opacity=".9" filter="url(#m1449-wc)"/>
+          <path d="M100 236 Q120 224 142 232" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round" opacity=".9"/>
+          <circle cx="280" cy="270" r="72" fill="#e3edf3" opacity=".9" filter="url(#m1449-wc)"/>
+          <circle cx="280" cy="270" r="44" fill="#8fb6d6" filter="url(#m1449-soft)"/>
+          <circle cx="280" cy="270" r="16" fill="#6f9cc4" filter="url(#m1449-wc)"/>
+          <circle cx="430" cy="270" r="72" fill="#e3edf3" opacity=".9" filter="url(#m1449-wc)"/>
+          <circle cx="408" cy="262" r="46" fill="#93b9d8" opacity=".85" filter="url(#m1449-soft)"/>
+          <circle cx="456" cy="282" r="42" fill="#f1ae94" opacity=".8" filter="url(#m1449-soft)"/>
+          <g fill="none" stroke="#b7aa97" stroke-width="2" stroke-linecap="round"><path d="M196 270 H212 M346 270 H362"/><path d="M206 262 L214 270 L206 278 M356 262 L364 270 L356 278"/></g>
+        </svg>
+        <p class="cap" style="left:58px;top:370px;width:144px" data-edit-id="s3-c1" data-edit-kind="text">맑은 물</p>
+        <p class="cap" style="left:208px;top:370px;width:144px" data-edit-id="s3-c2" data-edit-kind="text">물감 한 방울</p>
+        <p class="cap" style="left:358px;top:370px;width:144px" data-edit-id="s3-c3" data-edit-kind="text">번진 경계</p>
+        <p class="folio" data-edit-id="s3-folio-l" data-edit-kind="text">4</p></div></div><div class="face back"></div></div>
+      <div class="page r"><div class="face"><div class="ink">
+        <p class="tag" data-edit-id="s3-tag" data-edit-kind="text">02 · 그리는 법</p>
+        <h2 class="pt" style="top:110px" data-edit-id="s3-title" data-edit-kind="heading">구름은 물을 먼저 칠하고 그린다</h2>
+        <ol class="steps" style="top:250px" data-edit-id="s3-steps" data-edit-kind="list">
+          <li data-edit-id="s3-st1" data-edit-kind="text">종이에 맑은 물을 고르게 바른다.</li>
+          <li data-edit-id="s3-st2" data-edit-kind="text">마르기 전에 물감을 떨어뜨린다.</li>
+          <li data-edit-id="s3-st3" data-edit-kind="text">번진 가장자리를 손대지 않고 말린다.</li>
+        </ol>
+        <p class="folio" data-edit-id="s3-folio-r" data-edit-kind="text">5</p>
+      </div></div><div class="face back"></div></div>
+      <div class="ghost" aria-hidden="true"><div class="face"></div><div class="face back"></div></div>
+    </div>
+  </section>
+
+  <section class="scene" aria-label="4장 · 32쪽에 하루를 담았다" data-edit-id="s4" data-edit-kind="section">
+    <div class="book"><div class="cover"></div>
+      <div class="page l"><div class="face"><div class="ink">
+        <svg class="art" viewBox="0 0 560 608" role="img" aria-label="펼침면 16개를 네 줄로 놓은 그림 순서표. 위는 아침의 노란빛, 아래로 갈수록 저녁의 분홍과 밤의 보라" data-edit-id="s4-art" data-edit-kind="image">
+          <g filter="url(#m1449-wc)" opacity=".85">
+            <rect x="62" y="96" width="436" height="58" fill="#f6dc9e"/><rect x="62" y="186" width="436" height="58" fill="#b9d4e9"/>
+            <rect x="62" y="276" width="436" height="58" fill="#f3b9a2"/><rect x="62" y="366" width="436" height="58" fill="#b9acd3"/>
+          </g>
+          <g fill="none" stroke="#f9f4e8" stroke-width="10"><path d="M164 90 V430 M280 90 V430 M396 90 V430"/></g>
+          <g stroke="#b8ab95" stroke-width="1.2" opacity=".8"><path d="M113 98 V152 M229 98 V152 M345 98 V152 M461 98 V152 M113 188 V242 M229 188 V242 M345 188 V242 M461 188 V242 M113 278 V332 M229 278 V332 M345 278 V332 M461 278 V332 M113 368 V422 M229 368 V422 M345 368 V422 M461 368 V422"/></g>
+          <g color="#a9c3db"><use href="#m1449-cloud" x="186" y="196" width="60" height="36"/><use href="#m1449-cloud" x="420" y="282" width="52" height="32"/></g>
+        </svg>
+        <p class="cap" style="left:60px;top:450px;width:440px" data-edit-id="s4-cap" data-edit-kind="text">펼침면 16개 = 32쪽 · 위에서부터 아침, 낮, 저녁, 밤</p>
+        <p class="folio" data-edit-id="s4-folio-l" data-edit-kind="text">6</p></div></div><div class="face back"></div></div>
+      <div class="page r"><div class="face"><div class="ink">
+        <p class="tag" data-edit-id="s4-tag" data-edit-kind="text">03 · 구성</p>
+        <h2 class="pt" style="top:110px" data-edit-id="s4-title" data-edit-kind="heading">32쪽에 하루를 담았다</h2>
+        <p class="pb" style="top:230px" data-edit-id="s4-body" data-edit-kind="text">아침 햇빛에서 시작해 저녁 빨래 걷기로 끝난다.</p>
+        <p class="pb m" style="top:350px" data-edit-id="s4-body2" data-edit-kind="text">장을 넘길 때마다 하늘색이 조금씩 바뀌어, 글을 못 읽는 아이도 시간이 흐르는 것을 안다.</p>
+        <p class="folio" data-edit-id="s4-folio-r" data-edit-kind="text">7</p>
+      </div></div><div class="face back"></div></div>
+      <div class="ghost" aria-hidden="true"><div class="face"></div><div class="face back"></div></div>
+    </div>
+  </section>
+
+  <section class="scene" aria-label="5장 · 색은 다섯 가지만" data-edit-id="s5" data-edit-kind="section">
+    <div class="book"><div class="cover"></div>
+      <div class="page l"><div class="face"><div class="ink">
+        <svg class="art" viewBox="0 0 560 608" role="img" aria-label="하늘, 복숭아, 풀잎, 라일락, 모래 다섯 가지 수채 물감 자국" data-edit-id="s5-art" data-edit-kind="image">
+          <g filter="url(#m1449-wc)"><circle cx="140" cy="190" r="62" fill="#9cc0dc"/><circle cx="280" cy="190" r="62" fill="#f0b39a"/><circle cx="420" cy="190" r="62" fill="#a9cfa0"/><circle cx="210" cy="360" r="62" fill="#c1b1d9"/><circle cx="350" cy="360" r="62" fill="#e6cd98"/></g>
+          <g fill="#fff" opacity=".35"><circle cx="122" cy="172" r="20"/><circle cx="262" cy="172" r="20"/><circle cx="402" cy="172" r="20"/><circle cx="192" cy="342" r="20"/><circle cx="332" cy="342" r="20"/></g>
+        </svg>
+        <p class="cap" style="left:80px;top:266px;width:120px" data-edit-id="s5-c1" data-edit-kind="text">하늘</p>
+        <p class="cap" style="left:220px;top:266px;width:120px" data-edit-id="s5-c2" data-edit-kind="text">복숭아</p>
+        <p class="cap" style="left:360px;top:266px;width:120px" data-edit-id="s5-c3" data-edit-kind="text">풀잎</p>
+        <p class="cap" style="left:150px;top:436px;width:120px" data-edit-id="s5-c4" data-edit-kind="text">라일락</p>
+        <p class="cap" style="left:290px;top:436px;width:120px" data-edit-id="s5-c5" data-edit-kind="text">모래</p>
+        <p class="folio" data-edit-id="s5-folio-l" data-edit-kind="text">8</p></div></div><div class="face back"></div></div>
+      <div class="page r"><div class="face"><div class="ink">
+        <p class="tag" data-edit-id="s5-tag" data-edit-kind="text">04 · 색</p>
+        <h2 class="pt" style="top:110px" data-edit-id="s5-title" data-edit-kind="heading">물감은 다섯 가지만 썼다</h2>
+        <p class="pb" style="top:230px" data-edit-id="s5-body" data-edit-kind="text">같은 색이 장면마다 다시 나오게 했다.</p>
+        <p class="pb m" style="top:310px" data-edit-id="s5-body2" data-edit-kind="text">아이들은 하늘색 구름을 찾아 쪽을 넘기고, 복숭아색이 보이면 저녁이 온 줄 안다.</p>
+        <p class="folio" data-edit-id="s5-folio-r" data-edit-kind="text">9</p>
+      </div></div><div class="face back"></div></div>
+      <div class="ghost" aria-hidden="true"><div class="face"></div><div class="face back"></div></div>
+    </div>
+  </section>
+
+  <section class="scene" aria-label="6장 · 아이들이 보낸 그림" data-edit-id="s6" data-edit-kind="section">
+    <div class="book"><div class="cover"></div>
+      <div class="page l"><div class="face"><div class="ink">
+        <svg class="art" viewBox="0 0 560 608" role="img" aria-label="빨랫줄에 걸린 아이 그림 세 장. 양말 모양 구름, 비 내리는 구름, 해와 구름" data-edit-id="s6-art" data-edit-kind="image">
+          <path d="M30 130 Q280 190 530 130" fill="none" stroke="#6c6257" stroke-width="2"/>
+          <g transform="rotate(-6 120 240)"><rect x="56" y="150" width="140" height="170" fill="#fffdf6" stroke="#d6cab4" stroke-width="2"/><path d="M96 200 h52 v62 q0 24 -26 24 h-38 q-18 0 -18 -18 q0 -18 18 -18 h12 z" fill="#9cc0dc" opacity=".85" filter="url(#m1449-wc)"/></g>
+          <g transform="rotate(4 280 260)"><rect x="210" y="166" width="140" height="170" fill="#fffdf6" stroke="#d6cab4" stroke-width="2"/><path d="M18 54 Q4 52 8 40 Q12 28 26 31 Q28 12 50 13 Q62 0 78 11 Q100 8 102 28 Q116 32 112 46 Q108 57 96 56 Z" transform="translate(228 196) scale(.88)" fill="#c3d6ea" stroke="#7f9fc4" stroke-width="3"/><path d="M246 276 l-6 18 M276 276 l-6 18 M306 276 l-6 18" stroke="#8fb6d6" stroke-width="4" stroke-linecap="round"/></g>
+          <g transform="rotate(-3 440 240)"><rect x="370" y="150" width="140" height="170" fill="#fffdf6" stroke="#d6cab4" stroke-width="2"/><circle cx="470" cy="196" r="24" fill="#f6c79c" filter="url(#m1449-wc)"/><path d="M18 54 Q4 52 8 40 Q12 28 26 31 Q28 12 50 13 Q62 0 78 11 Q100 8 102 28 Q116 32 112 46 Q108 57 96 56 Z" transform="translate(384 222) scale(.8)" fill="#d8cdea" stroke="#a08cc6" stroke-width="3"/></g>
+          <use href="#m1449-pin" x="122" y="140" width="9" height="22"/><use href="#m1449-pin" x="278" y="156" width="9" height="22"/><use href="#m1449-pin" x="436" y="140" width="9" height="22"/>
+        </svg>
+        <p class="cap" style="left:60px;top:400px;width:440px" data-edit-id="s6-cap" data-edit-kind="text">가장 많이 그린 것은 ‘양말 모양 구름’</p>
+        <p class="folio" data-edit-id="s6-folio-l" data-edit-kind="text">10</p></div></div><div class="face back"></div></div>
+      <div class="page r"><div class="face"><div class="ink">
+        <p class="tag" data-edit-id="s6-tag" data-edit-kind="text">05 · 독자 (가상 수치)</p>
+        <h2 class="pt" style="top:110px" data-edit-id="s6-title" data-edit-kind="heading">아이들이 보낸 그림</h2>
+        <p class="big" style="top:220px" data-edit-id="s6-num" data-edit-kind="text">214<small>장</small></p>
+        <p class="pb m" style="top:370px" data-edit-id="s6-body" data-edit-kind="text">책이 나온 뒤 석 달 동안 도서관 열두 곳에서 모은 그림이다.</p>
+        <p class="folio" data-edit-id="s6-folio-r" data-edit-kind="text">11</p>
+      </div></div><div class="face back"></div></div>
+      <div class="ghost" aria-hidden="true"><div class="face"></div><div class="face back"></div></div>
+    </div>
+  </section>
+
+  <section class="scene" aria-label="7장 · 마무리" data-edit-id="s7" data-edit-kind="section">
+    <div class="book"><div class="cover"></div>
+      <div class="page l"><div class="face"><div class="ink">
+        <svg class="art" viewBox="0 0 560 608" role="img" aria-label="노을 진 하늘 아래 빨랫줄에서 마르는 구름을 그린 수채 그림" data-edit-id="s7-art" data-edit-kind="image">
+          <rect x="44" y="44" width="476" height="516" rx="4" fill="#f5cdb6" filter="url(#m1449-wc)"/>
+          <rect x="44" y="44" width="476" height="220" fill="#c9b8dd" opacity=".75" filter="url(#m1449-soft)"/>
+          <circle cx="150" cy="380" r="54" fill="#f7a985" opacity=".85" filter="url(#m1449-wc)"/>
+          <path d="M44 450 Q180 420 300 440 T520 430 V560 H44 Z" fill="#9db58f" filter="url(#m1449-wc)"/>
+          <g stroke="#6d5e52" stroke-width="5" stroke-linecap="round"><path d="M92 220 V500"/><path d="M470 220 V500"/></g>
+          <path d="M92 232 Q281 300 470 232" fill="none" stroke="#5f554b" stroke-width="2"/>
+          <g color="#e3a58e" filter="url(#m1449-wc)"><use href="#m1449-cloud" x="150" y="256" width="110" height="66"/><use href="#m1449-cloud" x="300" y="258" width="120" height="72"/></g>
+          <use href="#m1449-pin" x="198" y="250" width="9" height="22"/><use href="#m1449-pin" x="352" y="252" width="9" height="22"/>
+        </svg>
+        <p class="folio" data-edit-id="s7-folio-l" data-edit-kind="text">12</p></div></div><div class="face back"></div></div>
+      <div class="page r"><div class="face"><div class="ink">
+        <p class="tag" data-edit-id="s7-tag" data-edit-kind="text">06 · 마무리</p>
+        <h2 class="pt" style="top:110px" data-edit-id="s7-title" data-edit-kind="heading">다음 책은<br>『바람을 개는 날』</h2>
+        <p class="pb" style="top:270px" data-edit-id="s7-body" data-edit-kind="text">오늘 와 줘서 고맙다. 이제 질문을 받는다.</p>
+        <p class="foot" data-edit-id="s7-foot" data-edit-kind="text">견본 · 가상 자료</p>
+        <p class="folio" data-edit-id="s7-folio-r" data-edit-kind="text">13</p>
+      </div></div><div class="face back"></div></div>
+      <div class="ghost" aria-hidden="true"><div class="face"></div><div class="face back"></div></div>
+    </div>
+  </section>
+
+  <div class="hud" aria-hidden="true"><span data-counter>1 / 7</span><span class="bar"><i data-progress></i></span><span>← → 넘기기 · P 멈춤</span></div>
+</main>
+<script>
+/* 발표 런타임: 화면 맞춤, 장면 넘기기(키보드·클릭·#번호), 움직임 다시 재생. 스크립트가 없으면 장면이 위아래로 쌓여 그대로 읽힌다.
+   추가: 나가는 움직임 길이는 :root의 --leave-ms, 넘기는 방향은 html[data-dir="next|back"]로 CSS에 알린다. P 키는 모든 움직임을 멈추고 다시 재생한다(WCAG 2.2.2). */
+(function () {
+  var root = document.documentElement, deck = document.querySelector(".deck");
+  var scenes = [].slice.call(document.querySelectorAll(".scene"));
+  if (!deck || !scenes.length) return;
+  root.classList.add("is-deck");
+  var cur = -1, counter = document.querySelector("[data-counter]"), bar = document.querySelector("[data-progress]");
+  var leaveMs = parseFloat(getComputedStyle(root).getPropertyValue("--leave-ms")) || 700;
+  function fit() { deck.style.transform = "scale(" + Math.min(innerWidth / 1280, innerHeight / 720) + ")"; }
+  function step(d) { var n = cur + d; while (scenes[n] && scenes[n].hasAttribute("data-hidden")) n += d; if (scenes[n]) go(n); }
+  function go(n, quiet) {
+    n = Math.max(0, Math.min(scenes.length - 1, n));
+    if (n === cur) return;
+    root.setAttribute("data-dir", n < cur ? "back" : "next");
+    var prev = scenes[cur];
+    if (prev) {
+      prev.classList.remove("is-active");
+      prev.classList.add("is-leaving");
+      clearTimeout(prev.leaveTimer);
+      prev.leaveTimer = setTimeout(function () { prev.classList.remove("is-leaving"); }, leaveMs);
+    }
+    var next = scenes[n];
+    clearTimeout(next.leaveTimer);
+    next.classList.remove("is-leaving");
+    void next.offsetWidth;
+    next.classList.add("is-active");
+    cur = n;
+    if (counter) counter.textContent = n + 1 + " / " + scenes.length;
+    if (bar) bar.style.transform = "scaleX(" + (n + 1) / scenes.length + ")";
+    if (!quiet) history.replaceState(null, "", "#" + (n + 1));
+  }
+  addEventListener("keydown", function (e) {
+    if (["ArrowRight", "ArrowDown", "PageDown", " ", "Enter"].indexOf(e.key) > -1) { e.preventDefault(); step(1); }
+    else if (["ArrowLeft", "ArrowUp", "PageUp", "Backspace"].indexOf(e.key) > -1) { e.preventDefault(); step(-1); }
+    else if (e.key === "Home") go(0);
+    else if (e.key === "End") go(scenes.length - 1);
+    else if (e.key === "p" || e.key === "P") root.classList.toggle("is-paused");
+  });
+  deck.addEventListener("click", function (e) {
+    if (e.target.closest("a,button,input,label")) return;
+    var r = deck.getBoundingClientRect();
+    step(e.clientX < r.left + r.width / 3 ? -1 : 1);
+  });
+  addEventListener("resize", fit);
+  addEventListener("hashchange", function () { var h = parseInt(location.hash.slice(1), 10); if (h > 0) go(h - 1, true); });
+  fit();
+  var start = parseInt(location.hash.slice(1), 10);
+  go(start > 0 ? start - 1 : 0, true);
+})();
+</script>
+</body>
+</html>

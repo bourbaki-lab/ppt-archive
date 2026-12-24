@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="ko" data-editable-document="v1">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>심야 배송을 멈출지 결정해 주십시오 · 슬라이드 덱 (가상 자료)</title>
+<style>
+:root{--ink:#16181d;--paper:#ffffff;--accent:#e5322d;
+  --sans:-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%}
+h1,h2,h3,blockquote{text-wrap:balance}p,li,dd,td{text-wrap:pretty}
+body{background:#1b1c1f;color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;word-break:keep-all;overflow-wrap:break-word}
+/* 스크립트가 없으면 장을 위아래로 쌓는다 */
+.deck{display:grid;gap:24px;justify-content:center;padding:24px 0}
+.scene{position:relative;width:1280px;height:720px;overflow:hidden;background:var(--paper)}
+.hud,.notes{display:none}
+/* 발표 모드 */
+.is-deck,.is-deck body{height:100%;overflow:hidden}
+.is-deck .deck{display:block;position:absolute;left:50%;top:50%;width:1280px;height:720px;margin:-360px 0 0 -640px;padding:0;transform-origin:center}
+.is-deck .scene{position:absolute;inset:0;visibility:hidden}
+.is-deck .scene.is-active{visibility:visible}
+.is-deck .scene.is-active{animation:slide-in .28s ease-out both}
+@keyframes slide-in{from{opacity:0}}
+.is-deck .hud{display:block;position:absolute;right:18px;bottom:14px;z-index:20;padding:6px 11px;border-radius:99px;background:rgba(0,0,0,.66);color:#fff;font:600 15px/1 var(--sans);font-variant-numeric:tabular-nums;pointer-events:none;opacity:0}
+.is-deck .hud.show{animation:hud 2.2s ease both}
+@keyframes hud{0%,70%{opacity:1}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:0s!important;animation-delay:0s!important;transition-duration:0s!important}}
+@media print{@page{size:1280px 720px;margin:0}body{background:none}.is-deck,.is-deck body{height:auto;overflow:visible}
+  .deck,.is-deck .deck{display:block;position:static;margin:0;padding:0;height:auto;transform:none!important}
+  .scene,.is-deck .scene{position:relative;visibility:visible;break-after:page;print-color-adjust:exact;-webkit-print-color-adjust:exact}.hud,.is-deck .hud{display:none}}
+
+.scene{--ink:#1a1817;--p:#9c1650;background:#fff;color:var(--ink);font-family:"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+.scene svg{position:absolute;display:block;overflow:visible}.scene svg text{font-size:20px;font-weight:600;fill:currentColor}
+.scene svg text[fill="#fff"]{fill:#fff}.scene svg .b{font-size:26px;font-weight:800}.scene svg .l{font-size:22px;font-weight:700}.scene svg .n{font-size:30px;font-weight:800;letter-spacing:-.03em}.scene svg .p{fill:var(--p)}.scene svg text.p{font-size:32px;font-weight:800}.scene svg text.h{font-family:"Nanum Myeongjo","AppleMyungjo",serif;font-size:46px;font-weight:800}
+.run{position:absolute;left:64px;right:64px;top:28px;padding-bottom:11px;display:flex;justify-content:space-between;font-size:18px;font-weight:600;border-bottom:1.5px solid var(--ink)}
+.run::after{content:"";position:absolute;left:0;right:0;bottom:-7px;height:3px;background:var(--ink)}
+.scene :is(h1,h2){position:absolute;left:62px;right:62px;top:86px;font-family:"Nanum Myeongjo","AppleMyungjo",serif;font-weight:800;font-size:50px;line-height:1.24;letter-spacing:-.045em}
+.src{position:absolute;left:64px;right:64px;bottom:26px;font-size:17.5px;color:#5c5753}
+.o1 h1{top:78px;font-size:62px}
+.band{position:absolute;left:0;right:0;top:172px;height:124px;padding:0 64px;background:var(--p);color:#fff;display:flex;align-items:center}
+.band p{font-family:"Nanum Myeongjo","AppleMyungjo",serif;font-weight:800;font-size:33px;line-height:1.42;letter-spacing:-.035em}
+.why{position:absolute;left:64px;top:328px;width:1152px;display:grid;grid-template-columns:repeat(3,1fr);list-style:none}
+.why li{padding:0 28px;border-left:1.5px solid #b9b3ad;height:240px}.why li:first-child{padding-left:0;border:0}.why li:last-child{padding-right:0}
+.why b{display:block;font-family:"Nanum Myeongjo",serif;font-size:76px;line-height:1.1;font-weight:800;letter-spacing:-.05em}.why b small{font-size:38px;letter-spacing:-.04em}
+.why h3{font-size:27px;line-height:1.3;margin:14px 0 9px;letter-spacing:-.03em}.why p{font-size:22px;line-height:1.48;color:#3b3734}
+.ask{position:absolute;left:64px;right:64px;bottom:34px;border-top:5px solid var(--ink);padding-top:19px;display:flex;align-items:center;justify-content:space-between;font-size:24px;font-weight:700;letter-spacing:-.03em}
+.ask strong{font-family:"Nanum Myeongjo",serif;font-weight:800;font-size:31px}.ask span{display:flex;align-items:center;gap:12px}.ask i{width:26px;height:26px;border:3px solid var(--ink)}
+.sumline{position:absolute;left:64px;right:64px;top:572px;border-top:1.5px solid var(--ink);padding-top:18px;font-size:26px;font-weight:600;display:flex;justify-content:space-between;align-items:baseline}.sumline b{font-family:"Nanum Myeongjo",serif;font-weight:800;font-size:40px;letter-spacing:-.04em}
+.ans{position:absolute;left:748px;top:200px;width:468px}.ans div{display:grid;grid-template-columns:150px 1fr;align-items:start;border-top:1.5px solid var(--ink);padding:17px 0 19px}.ans dt{font-family:"Nanum Myeongjo",serif;font-weight:800;font-size:58px;line-height:1;letter-spacing:-.05em}.ans dt small{font-size:28px}
+.ans dd{font-size:21px;line-height:1.48}.ans dd b{display:block;font-size:25px;letter-spacing:-.03em;margin-bottom:4px}.ans div:last-child :is(dt,dd b){color:var(--p)}
+table{position:absolute;left:64px;top:186px;width:1152px;border-collapse:collapse;table-layout:fixed}
+th,td{height:70px;padding:0 22px;text-align:left;font-size:24px;border-top:1.5px solid #b9b3ad;font-weight:500;letter-spacing:-.02em}thead th{border-top:0;height:74px;font-family:"Nanum Myeongjo",serif;font-size:30px;font-weight:800;letter-spacing:-.04em}
+tbody th{padding-left:0;font-weight:600;font-size:22px;color:#4a4541}tr:first-child td{font-size:33px;font-weight:800;letter-spacing:-.04em}th:first-child{width:216px}
+.pick{border-left:5px solid var(--p);border-right:5px solid var(--p);font-weight:700}thead .pick{border-top:5px solid var(--p);color:var(--p)}tbody tr:last-child .pick{border-bottom:5px solid var(--p)}
+.calc{position:absolute;left:64px;right:64px;top:626px;font-size:20px;line-height:1.5;color:#3b3734}
+.when{position:absolute;top:462px;width:236px}.when time{display:block;font-family:"Nanum Myeongjo",serif;font-weight:800;font-size:30px;letter-spacing:-.04em}.when p{font-size:22px;line-height:1.42;margin-top:6px}.when small{font-size:18px;color:#5c5753}
+.stop{position:absolute;left:64px;right:64px;top:622px;font-size:23px;line-height:1.5;font-weight:600;border-top:1.5px solid var(--ink);padding-top:15px}
+.vote{position:absolute;left:64px;top:206px;width:1152px;list-style:none}.vote li{display:grid;grid-template-columns:1fr repeat(3,112px);column-gap:14px;align-items:center;border-top:1.5px solid var(--ink);height:132px}.vote li:last-child{border-bottom:1.5px solid var(--ink)}
+.vote h3{font-family:"Nanum Myeongjo",serif;font-weight:800;font-size:35px;letter-spacing:-.045em}.vote p{font-size:21px;color:#3b3734;margin-top:8px}.vote span{height:84px;border:2.5px solid var(--ink);font-size:20px;font-weight:600;padding:8px 11px;color:#4a4541}.vote span:nth-of-type(1){border-color:var(--p);border-width:5px;color:var(--p);font-weight:800;padding:6px 9px}
+/* data-diagram으로 그리는 인포그래픽의 색과 모양. 쓰는 법: guide/diagrams.md */
+.deck{--fig-main:#1a1817;--fig-point:#9c1650;--fig-look:line;--fig-corner:0;--fig-line:1.5}
+</style>
+</head>
+<body>
+<main class="deck" aria-roledescription="발표" data-edit-id="deck" data-edit-kind="page">
+  <section class="scene o1" aria-label="1장 · 한 장 요약" data-edit-id="s1" data-edit-kind="section"><p class="run" data-edit-id="s1-k" data-edit-kind="text"><span>임원 회의 · 식자재 배송본부</span><span>2026년 12월 · 가상 자료</span></p>
+<h1 data-edit-id="s1-t" data-edit-kind="heading">심야 배송을 멈출지 결정해 주십시오</h1>
+<div class="band"><p data-edit-id="s1-c" data-edit-kind="text">3월 2일부터 밤 11시~새벽 4시 배송을 멈추고 새벽 5시로 모으자.<br>첫해에 손익이 2억 8천만 원 나아진다.</p></div>
+<ul class="why" data-edit-id="s1-w" data-edit-kind="list"><li><b>6,400<small>원</small></b><h3>한 건 나를 때마다 잃는다</h3><p>밤에는 낮의 두 배인 14,600원이 든다. 1년이면 약 3억 원이다.</p></li><li><b>87<small>곳 / 96곳</small></b><h3>새벽 5시면 된다고 한다</h3><p>심야 거래처를 모두 조사했다. 곤란하다는 곳은 아홉 곳이다.</p></li><li><b>5<small>명 / 14명</small></b><h3>심야 기사가 한 해에 떠났다</h3><p>낮 기사는 38명 중 4명이다. 지금 기사 14명은 새벽 조로 옮긴다.</p></li></ul>
+<div class="ask" data-edit-id="s1-a" data-edit-kind="list"><strong>오늘 정할 것</strong><span><i></i>3월 2일 종료</span><span><i></i>전환 비용 3,000만 원</span><span><i></i>아홉 곳은 직접 협의</span></div></section>
+
+<section class="scene" aria-label="2장 · 비용" data-edit-id="s2" data-edit-kind="section"><p class="run" data-edit-id="s2-k" data-edit-kind="text"><span>심야 배송 결정 요청</span><span>근거 하나, 비용</span></p>
+<h2 data-edit-id="s2-t" data-edit-kind="heading">밤 배송은 버는 돈보다 쓰는 돈이 많다</h2><figure class="chart" style="position:absolute;margin:0;left:64px;top:184px;width:1157.3px;height:311px;font-size:20px;color:#1a1817" aria-label="배송 한 건에 드는 돈. 낮은 7,300원으로 운전 4,300, 차량·연료 1,900, 창고 900, 보상 200. 밤은 14,600원으로 운전 7,900, 차량·연료 3,100, 창고 2,700, 보상 900" data-edit-id="s2-day" data-edit-kind="chart" data-chart='{"type":"bar","stacked":true,"categories":["낮 한 건","밤 한 건"],"series":[{"name":"운전","values":[4300,7900],"color":"#1a1817","outline":{"color":"#ffffff","width":4},"labels":[1]},{"name":"차량·연료","values":[1900,3100],"color":"#55504c","outline":{"color":"#ffffff","width":4},"labels":[1]},{"name":"창고","values":[900,2700],"color":"#8d8781","outline":{"color":"#ffffff","width":4},"labels":[1]},{"name":"보상","values":[200,900],"color":"#bdb7b0","outline":{"color":"#ffffff","width":4}}],"labelSize":26,"legend":"none","gap":63,"format":"#,##0","axis":{"max":15400,"hide":true},"xAxis":{"hide":true,"line":false}}'><svg viewBox="0 0 1157 311" width="1157" height="311" aria-hidden="true" data-chart-key="xg01uc" style="display:block;font-family:inherit;font-size:20px;fill:currentColor;stroke:none;overflow:visible"><rect x="0" y="39.99" width="320.27" height="92.02" style="fill:#1a1817;stroke:#ffffff;stroke-width:4"/><rect x="0" y="189.99" width="588.4" height="92.02" style="fill:#1a1817;stroke:#ffffff;stroke-width:4"/><text x="294.2" y="245.62" text-anchor="middle" style="font:inherit;font-weight:700;font-size:26px;letter-spacing:0;fill:#FFFFFF">7,900</text><rect x="320.27" y="39.99" width="141.51" height="92.02" style="fill:#55504c;stroke:#ffffff;stroke-width:4"/><rect x="588.4" y="189.99" width="230.89" height="92.02" style="fill:#55504c;stroke:#ffffff;stroke-width:4"/><text x="703.84" y="245.62" text-anchor="middle" style="font:inherit;font-weight:700;font-size:26px;letter-spacing:0;fill:#FFFFFF">3,100</text><rect x="461.78" y="39.99" width="67.03" height="92.02" style="fill:#8d8781;stroke:#ffffff;stroke-width:4"/><rect x="819.29" y="189.99" width="201.1" height="92.02" style="fill:#8d8781;stroke:#ffffff;stroke-width:4"/><text x="919.83" y="245.62" text-anchor="middle" style="font:inherit;font-weight:700;font-size:26px;letter-spacing:0;fill:#FFFFFF">2,700</text><rect x="528.81" y="39.99" width="14.9" height="92.02" style="fill:#bdb7b0;stroke:#ffffff;stroke-width:4"/><rect x="1020.38" y="189.99" width="67.03" height="92.02" style="fill:#bdb7b0;stroke:#ffffff;stroke-width:4"/></svg></figure><svg style="left:64px;top:184px" width="1152" height="368" viewBox="0 0 1152 368" role="img" aria-label="배송 한 건에 드는 돈 막대. 낮 7,300원, 밤 14,600원. 한 건에서 버는 8,200원 선을 밤 막대가 6,400원 넘는다" data-edit-id="s2-g" data-edit-kind="figure">
+<text x="0" y="24" class="l">낮 한 건 <tspan class="n">7,300원</tspan></text>
+<text x="0" y="174" class="l">밤 한 건 <tspan class="n">14,600원</tspan></text><text x="294" y="214" text-anchor="middle" fill="#fff" style="font-weight:800">운전</text><text x="704" y="214" text-anchor="middle" fill="#fff" style="font-weight:800">차량·연료</text><text x="920" y="214" text-anchor="middle" fill="#fff" style="font-weight:800">창고</text><text x="1087.7" y="176" text-anchor="end">보상 900</text>
+<path d="M610.9 12V306" stroke="#1a1817" stroke-width="3" stroke-dasharray="3 7"/><path d="M610.9 190V282" stroke="#fff" stroke-width="3" stroke-dasharray="3 7"/><text x="626.9" y="26">한 건에서 버는 돈 <tspan class="n">8,200원</tspan></text>
+<path d="M610.9 304v18H1085.7v-18" fill="none" stroke="#9c1650" stroke-width="5"/><text x="849.3" y="360" text-anchor="middle" class="p">6,400원씩 잃는다</text></svg>
+<p class="sumline" data-edit-id="s2-b" data-edit-kind="text"><span>6,400원 × 하루 150건 × 26일 × 12달</span><b>한 해 약 3억 원 손해</b></p>
+<p class="src" data-edit-id="s2-s" data-edit-kind="text">2026년 1~11월 배송 장부 평균. 버는 돈은 배송료와 상품 이익을 더한 값. 심야 150건은 하루 전체 주문 1,875건의 8%.</p></section>
+
+<section class="scene" aria-label="3장 · 고객 영향" data-edit-id="s3" data-edit-kind="section"><p class="run" data-edit-id="s3-k" data-edit-kind="text"><span>심야 배송 결정 요청</span><span>근거 둘, 고객</span></p>
+<h2 data-edit-id="s3-t" data-edit-kind="heading">아흔여섯 곳 가운데 아홉 곳만 곤란하다</h2><svg style="left:64px;top:206px" width="620" height="414" role="img" aria-label="거래처 96곳을 네모로 놓은 그림. 71곳은 새벽 5시면 된다, 16곳은 열쇠 보관함이 있으면 된다, 9곳은 안 된다" data-edit-id="s3-g" data-edit-kind="figure"><rect x="0" y="0" width="44" height="44" fill="#1a1817"/><rect x="52" y="0" width="44" height="44" fill="#1a1817"/><rect x="104" y="0" width="44" height="44" fill="#1a1817"/><rect x="156" y="0" width="44" height="44" fill="#1a1817"/><rect x="208" y="0" width="44" height="44" fill="#1a1817"/><rect x="260" y="0" width="44" height="44" fill="#1a1817"/><rect x="312" y="0" width="44" height="44" fill="#1a1817"/><rect x="364" y="0" width="44" height="44" fill="#1a1817"/><rect x="416" y="0" width="44" height="44" fill="#1a1817"/><rect x="468" y="0" width="44" height="44" fill="#1a1817"/><rect x="520" y="0" width="44" height="44" fill="#1a1817"/><rect x="572" y="0" width="44" height="44" fill="#1a1817"/><rect x="0" y="52" width="44" height="44" fill="#1a1817"/><rect x="52" y="52" width="44" height="44" fill="#1a1817"/><rect x="104" y="52" width="44" height="44" fill="#1a1817"/><rect x="156" y="52" width="44" height="44" fill="#1a1817"/><rect x="208" y="52" width="44" height="44" fill="#1a1817"/><rect x="260" y="52" width="44" height="44" fill="#1a1817"/><rect x="312" y="52" width="44" height="44" fill="#1a1817"/><rect x="364" y="52" width="44" height="44" fill="#1a1817"/><rect x="416" y="52" width="44" height="44" fill="#1a1817"/><rect x="468" y="52" width="44" height="44" fill="#1a1817"/><rect x="520" y="52" width="44" height="44" fill="#1a1817"/><rect x="572" y="52" width="44" height="44" fill="#1a1817"/><rect x="0" y="104" width="44" height="44" fill="#1a1817"/><rect x="52" y="104" width="44" height="44" fill="#1a1817"/><rect x="104" y="104" width="44" height="44" fill="#1a1817"/><rect x="156" y="104" width="44" height="44" fill="#1a1817"/><rect x="208" y="104" width="44" height="44" fill="#1a1817"/><rect x="260" y="104" width="44" height="44" fill="#1a1817"/><rect x="312" y="104" width="44" height="44" fill="#1a1817"/><rect x="364" y="104" width="44" height="44" fill="#1a1817"/><rect x="416" y="104" width="44" height="44" fill="#1a1817"/><rect x="468" y="104" width="44" height="44" fill="#1a1817"/><rect x="520" y="104" width="44" height="44" fill="#1a1817"/><rect x="572" y="104" width="44" height="44" fill="#1a1817"/><rect x="0" y="156" width="44" height="44" fill="#1a1817"/><rect x="52" y="156" width="44" height="44" fill="#1a1817"/><rect x="104" y="156" width="44" height="44" fill="#1a1817"/><rect x="156" y="156" width="44" height="44" fill="#1a1817"/><rect x="208" y="156" width="44" height="44" fill="#1a1817"/><rect x="260" y="156" width="44" height="44" fill="#1a1817"/><rect x="312" y="156" width="44" height="44" fill="#1a1817"/><rect x="364" y="156" width="44" height="44" fill="#1a1817"/><rect x="416" y="156" width="44" height="44" fill="#1a1817"/><rect x="468" y="156" width="44" height="44" fill="#1a1817"/><rect x="520" y="156" width="44" height="44" fill="#1a1817"/><rect x="572" y="156" width="44" height="44" fill="#1a1817"/><rect x="0" y="208" width="44" height="44" fill="#1a1817"/><rect x="52" y="208" width="44" height="44" fill="#1a1817"/><rect x="104" y="208" width="44" height="44" fill="#1a1817"/><rect x="156" y="208" width="44" height="44" fill="#1a1817"/><rect x="208" y="208" width="44" height="44" fill="#1a1817"/><rect x="260" y="208" width="44" height="44" fill="#1a1817"/><rect x="312" y="208" width="44" height="44" fill="#1a1817"/><rect x="364" y="208" width="44" height="44" fill="#1a1817"/><rect x="416" y="208" width="44" height="44" fill="#1a1817"/><rect x="468" y="208" width="44" height="44" fill="#1a1817"/><rect x="520" y="208" width="44" height="44" fill="#1a1817"/><rect x="572" y="208" width="44" height="44" fill="#1a1817"/><rect x="0" y="260" width="44" height="44" fill="#1a1817"/><rect x="52" y="260" width="44" height="44" fill="#1a1817"/><rect x="104" y="260" width="44" height="44" fill="#1a1817"/><rect x="156" y="260" width="44" height="44" fill="#1a1817"/><rect x="208" y="260" width="44" height="44" fill="#1a1817"/><rect x="260" y="260" width="44" height="44" fill="#1a1817"/><rect x="312" y="260" width="44" height="44" fill="#1a1817"/><rect x="364" y="260" width="44" height="44" fill="#1a1817"/><rect x="416" y="260" width="44" height="44" fill="#1a1817"/><rect x="468" y="260" width="44" height="44" fill="#1a1817"/><rect x="520" y="260" width="44" height="44" fill="#1a1817"/><rect x="574.5" y="262.5" width="39" height="39" fill="#fff" stroke="#1a1817" stroke-width="5"/><rect x="2.5" y="314.5" width="39" height="39" fill="#fff" stroke="#1a1817" stroke-width="5"/><rect x="54.5" y="314.5" width="39" height="39" fill="#fff" stroke="#1a1817" stroke-width="5"/><rect x="106.5" y="314.5" width="39" height="39" fill="#fff" stroke="#1a1817" stroke-width="5"/><rect x="158.5" y="314.5" width="39" height="39" fill="#fff" stroke="#1a1817" stroke-width="5"/><rect x="210.5" y="314.5" width="39" height="39" fill="#fff" stroke="#1a1817" stroke-width="5"/><rect x="262.5" y="314.5" width="39" height="39" fill="#fff" stroke="#1a1817" stroke-width="5"/><rect x="314.5" y="314.5" width="39" height="39" fill="#fff" stroke="#1a1817" stroke-width="5"/><rect x="366.5" y="314.5" width="39" height="39" fill="#fff" stroke="#1a1817" stroke-width="5"/><rect x="418.5" y="314.5" width="39" height="39" fill="#fff" stroke="#1a1817" stroke-width="5"/><rect x="470.5" y="314.5" width="39" height="39" fill="#fff" stroke="#1a1817" stroke-width="5"/><rect x="522.5" y="314.5" width="39" height="39" fill="#fff" stroke="#1a1817" stroke-width="5"/><rect x="574.5" y="314.5" width="39" height="39" fill="#fff" stroke="#1a1817" stroke-width="5"/><rect x="2.5" y="366.5" width="39" height="39" fill="#fff" stroke="#1a1817" stroke-width="5"/><rect x="54.5" y="366.5" width="39" height="39" fill="#fff" stroke="#1a1817" stroke-width="5"/><rect x="106.5" y="366.5" width="39" height="39" fill="#fff" stroke="#1a1817" stroke-width="5"/><rect x="156" y="364" width="44" height="44" fill="#9c1650"/><rect x="208" y="364" width="44" height="44" fill="#9c1650"/><rect x="260" y="364" width="44" height="44" fill="#9c1650"/><rect x="312" y="364" width="44" height="44" fill="#9c1650"/><rect x="364" y="364" width="44" height="44" fill="#9c1650"/><rect x="416" y="364" width="44" height="44" fill="#9c1650"/><rect x="468" y="364" width="44" height="44" fill="#9c1650"/><rect x="520" y="364" width="44" height="44" fill="#9c1650"/><rect x="572" y="364" width="44" height="44" fill="#9c1650"/></svg>
+<dl class="ans" data-edit-id="s3-l" data-edit-kind="list"><div><dt>71<small>곳</small></dt><dd><b>새벽 5시면 된다</b>가게 문을 여는 시간보다 이르다.</dd></div><div><dt>16<small>곳</small></dt><dd><b>열쇠 보관함이 있으면 된다</b>받을 사람이 없어 문 앞에 넣어 둔다.</dd></div><div><dt>9<small>곳</small></dt><dd><b>새벽에는 받을 수 없다</b>24시간 식당 6곳, 밤 시장 가게 3곳.<br>한 달 매출은 1,150만 원이다.</dd></div></dl>
+<p class="src" data-edit-id="s3-s" data-edit-kind="text">2026년 11월 전화 조사. 심야 거래처 96곳 모두 답했다. 네모 하나가 한 곳.</p></section>
+
+<section class="scene" aria-label="4장 · 대안 셋 비교" data-edit-id="s4" data-edit-kind="section"><p class="run" data-edit-id="s4-k" data-edit-kind="text"><span>심야 배송 결정 요청</span><span>대안 비교</span></p>
+<h2 data-edit-id="s4-t" data-edit-kind="heading">세 안 가운데 손해가 멈추는 안은 하나다</h2>
+<table data-edit-id="s4-g" data-edit-kind="table"><thead><tr><th></th><th>그대로 둔다</th><th>요금을 올린다</th><th class="pick">새벽 5시로 모은다</th></tr></thead><tbody>
+<tr><th>한 해 손익</th><td>−3억 원</td><td>−1억 2천만 원</td><td class="pick">+1천만 원</td></tr>
+<tr><th>거래처가 낼 돈</th><td>변화 없음</td><td>한 건에 4,000원 더</td><td class="pick">변화 없음</td></tr>
+<tr><th>떠날 거래처(추정)</th><td>0곳</td><td>32곳</td><td class="pick">최대 9곳</td></tr>
+<tr><th>밤에 일하는 기사</th><td>14명</td><td>14명</td><td class="pick">0명</td></tr>
+<tr><th>되돌리기</th><td>해당 없음</td><td>어렵다</td><td class="pick">석 달 안이면 쉽다</td></tr></tbody></table>
+<p class="calc" data-edit-id="s4-s" data-edit-kind="text">새벽으로 옮기면 하루 136건에서 한 건에 300원이 남는다. 첫해에는 전환 비용 3,000만 원이 한 번 든다.<br>요금 인상은 물량이 3분의 1 줄어 한 건 비용이 16,100원으로 오른다고 보았다.</p></section>
+
+<section class="scene" aria-label="5장 · 멈추는 순서" data-edit-id="s5" data-edit-kind="section"><p class="run" data-edit-id="s5-k" data-edit-kind="text"><span>심야 배송 결정 요청</span><span>멈추는 순서</span></p>
+<h2 data-edit-id="s5-t" data-edit-kind="heading">한 번에 끊지 않고 두 달에 걸쳐 내려간다</h2><svg style="left:64px;top:196px" width="1152" height="262" viewBox="0 0 1152 262" role="img" aria-label="하루 심야 배송 건수가 150건에서 2월 1일 130건, 2월 15일 60건, 3월 2일 0건으로 줄어드는 계단 그림" data-edit-id="s5-g" data-edit-kind="figure">
+<path d="M0 236V26H496.2461538461539V54H744.3692307692309V152H1010.2153846153847V236Z" fill="#1a1817"/><path d="M0 236H1152" stroke="#1a1817" stroke-width="3"/><rect x="1010.2153846153847" y="226" width="141.78461538461534" height="10" fill="#9c1650"/>
+<text x="22" y="84" class="h" fill="#fff">150건</text><text x="514.2461538461539" y="112" class="h" fill="#fff">130건</text><text x="762.3692307692309" y="208" class="h" fill="#fff">60건</text><text x="1022.2153846153847" y="206" class="h p">0건</text>
+<path d="M125.56153846153848 236v22" stroke="#1a1817" stroke-width="3"/><path d="M497.7461538461539 236v22" stroke="#1a1817" stroke-width="3"/><path d="M745.8692307692309 236v22" stroke="#1a1817" stroke-width="3"/><path d="M1011.7153846153847 236v22" stroke="#1a1817" stroke-width="3"/><text x="1152" y="20" text-anchor="end">높이는 하루 심야 배송 건수</text></svg>
+<div class="when" style="left:188.06153846153848px;width:330px" data-edit-id="s5-p1" data-edit-kind="text"><time>1월 11일</time><p>거래처 96곳에 알린다<br><small>영업</small></p></div><div class="when" style="left:560.2461538461539px;width:226px" data-edit-id="s5-p2" data-edit-kind="text"><time>2월 1일</time><p>새 심야 접수를 닫는다<br><small>고객 지원</small></p></div><div class="when" style="left:808.3692307692309px" data-edit-id="s5-p3" data-edit-kind="text"><time>2월 15일</time><p>북쪽 세 구역을 새벽으로<br><small>배차</small></p></div><div class="when" style="left:1074.2153846153847px;width:170px" data-edit-id="s5-p4" data-edit-kind="text"><time style="color:var(--p)">3월 2일</time><p>모두 새벽으로<br><small>배차</small></p></div>
+<p class="stop" data-edit-id="s5-s" data-edit-kind="text">미루는 기준: 새벽으로 옮긴 거래처 가운데 열 곳 넘게 불만을 내면 다음 구역을 2주 늦춘다.</p></section>
+
+<section class="scene" aria-label="6장 · 오늘 정할 것" data-edit-id="s6" data-edit-kind="section"><p class="run" data-edit-id="s6-k" data-edit-kind="text"><span>심야 배송 결정 요청</span><span>오늘 정할 것</span></p>
+<h2 data-edit-id="s6-t" data-edit-kind="heading">세 줄에 표시해 주시면 내일부터 움직인다</h2>
+<ol class="vote" data-edit-id="s6-l" data-edit-kind="list"><li><div><h3>3월 2일에 심야 배송을 끝낸다</h3><p>1월 11일에 거래처 안내를 시작해 두 달 동안 옮긴다.</p></div><span>승인</span><span>보류</span><span>반려</span></li><li><div><h3>전환 비용 3,000만 원을 쓴다</h3><p>열쇠 보관함 16곳 560만 원, 기사 재배치와 교육 2,440만 원.</p></div><span>승인</span><span>보류</span><span>반려</span></li><li><div><h3>곤란한 아홉 곳은 영업본부장이 만난다</h3><p>1월 22일까지 대신 쓸 배송편을 정하고 결과를 보고한다.</p></div><span>승인</span><span>보류</span><span>반려</span></li></ol>
+<p class="src" data-edit-id="s6-s" data-edit-kind="text">견본 · 가상 자료</p></section>
+  <div class="hud" aria-hidden="true"></div>
+</main>
+<script>
+/* 넘기기: 방향키·스페이스·클릭(왼쪽 1/3은 뒤로)·주소 끝 #번호. 인쇄하면 한 장에 한 쪽씩 나온다. */
+(function () {
+  var root = document.documentElement, deck = document.querySelector(".deck"), hud = document.querySelector(".hud");
+  var scenes = [].slice.call(document.querySelectorAll(".scene")), cur = -1;
+  if (!deck || !scenes.length) return;
+  root.classList.add("is-deck");
+  function fit() { deck.style.transform = "scale(" + Math.min(innerWidth / 1280, innerHeight / 720) + ")"; }
+  function step(d) { var n = cur + d; while (scenes[n] && scenes[n].hasAttribute("data-hidden")) n += d; if (scenes[n]) go(n); }
+  function go(n, quiet) {
+    n = Math.max(0, Math.min(scenes.length - 1, n));
+    if (n === cur) return;
+    if (scenes[cur]) scenes[cur].classList.remove("is-active");
+    scenes[n].classList.add("is-active");
+    cur = n;
+    root.setAttribute("data-slide", n + 1);
+    if (hud) { hud.textContent = n + 1 + " / " + scenes.length; hud.classList.remove("show"); void hud.offsetWidth; hud.classList.add("show"); }
+    if (!quiet) history.replaceState(null, "", "#" + (n + 1));
+  }
+  function fromHash() { var h = parseInt(location.hash.slice(1), 10); go(h > 0 ? h - 1 : 0, true); }
+  addEventListener("keydown", function (e) {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (["ArrowRight", "ArrowDown", "PageDown", " ", "Enter"].indexOf(e.key) > -1) { e.preventDefault(); step(1); }
+    else if (["ArrowLeft", "ArrowUp", "PageUp", "Backspace"].indexOf(e.key) > -1) { e.preventDefault(); step(-1); }
+    else if (e.key === "Home") go(0);
+    else if (e.key === "End") go(scenes.length - 1);
+  });
+  deck.addEventListener("click", function (e) {
+    var r = deck.getBoundingClientRect();
+    step(e.clientX < r.left + r.width / 3 ? -1 : 1);
+  });
+  addEventListener("hashchange", fromHash);
+  addEventListener("resize", fit);
+  fit(); fromHash();
+})();
+</script>
+</body>
+</html>

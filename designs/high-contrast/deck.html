@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="ko" data-editable-document="v1">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>엘리베이터 공사 넉 달, 이렇게 다닙니다 · 슬라이드 덱 (가상 자료)</title>
+<style>
+:root{--ink:#16181d;--paper:#ffffff;--accent:#e5322d;
+  --sans:-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%}
+h1,h2,h3,blockquote{text-wrap:balance}p,li,dd,td{text-wrap:pretty}
+body{background:#1b1c1f;color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;word-break:keep-all;overflow-wrap:break-word}
+/* 스크립트가 없으면 장을 위아래로 쌓는다 */
+.deck{display:grid;gap:24px;justify-content:center;padding:24px 0}
+.scene{position:relative;width:1280px;height:720px;overflow:hidden;background:var(--paper)}
+.hud,.notes{display:none}
+/* 발표 모드 */
+.is-deck,.is-deck body{height:100%;overflow:hidden}
+.is-deck .deck{display:block;position:absolute;left:50%;top:50%;width:1280px;height:720px;margin:-360px 0 0 -640px;padding:0;transform-origin:center}
+.is-deck .scene{position:absolute;inset:0;visibility:hidden}
+.is-deck .scene.is-active{visibility:visible}
+.is-deck .scene.is-active{animation:slide-in .28s ease-out both}
+@keyframes slide-in{from{opacity:0}}
+.is-deck .hud{display:block;position:absolute;right:18px;bottom:14px;z-index:20;padding:6px 11px;border-radius:99px;background:rgba(0,0,0,.66);color:#fff;font:600 15px/1 var(--sans);font-variant-numeric:tabular-nums;pointer-events:none;opacity:0}
+.is-deck .hud.show{animation:hud 2.2s ease both}
+@keyframes hud{0%,70%{opacity:1}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:0s!important;animation-delay:0s!important;transition-duration:0s!important}}
+@media print{@page{size:1280px 720px;margin:0}body{background:none}.is-deck,.is-deck body{height:auto;overflow:visible}
+  .deck,.is-deck .deck{display:block;position:static;margin:0;padding:0;height:auto;transform:none!important}
+  .scene,.is-deck .scene{position:relative;visibility:visible;break-after:page;print-color-adjust:exact;-webkit-print-color-adjust:exact}.hud,.is-deck .hud{display:none}}
+
+.scene{color:#000;background:#fff;font-family:"Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-weight:700}
+.scene svg{position:absolute;display:block;overflow:visible;font-family:inherit}
+.scene .a{position:absolute}
+.scene h1,.scene h2{position:absolute;font-weight:800;letter-spacing:-.04em;line-height:1.16}
+.scene p{position:absolute;font-size:30px;line-height:1.42;letter-spacing:-.02em}
+.blk{background:#000;color:#fff}.yel{background:#ffd500}
+.y{color:#ffd500}
+.s6 .q,.s6 .r{position:absolute;display:flex;align-items:center}
+.s6 .q{left:64px;width:430px;border:7px solid #000;border-radius:18px;padding:0 26px;font-size:32px;line-height:1.3;font-weight:800;letter-spacing:-.03em}
+.s6 .r{left:560px;width:656px;background:#000;color:#fff;border-radius:18px;padding:0 32px;gap:28px;font-size:28px;line-height:1.38;letter-spacing:-.02em}
+.s6 .r b{flex:none;width:166px;font-size:46px;font-weight:800;letter-spacing:-.05em;color:#ffd500}
+.s6 .q::after{content:"";position:absolute;right:-31px;top:50%;margin-top:-20px;border:20px solid transparent;border-left:26px solid #000;border-right:0}
+.s6 .r::before{content:"";position:absolute;left:-24px;top:50%;margin-top:-20px;border:20px solid transparent;border-right:26px solid #000;border-left:0}
+.s7 dl{position:absolute;left:868px;top:241px;width:348px}.s7 dl div{border-top:7px solid #000;padding:16px 0 25px}.s7 dt{font-size:28px}.s7 dd{font-size:42px;font-weight:800;letter-spacing:-.04em;line-height:1.2}
+.deck svg{fill:#000000}
+/* data-diagram으로 그리는 인포그래픽의 색과 모양. 쓰는 법: guide/diagrams.md */
+.deck{--fig-main:currentColor;--fig-point:#ffd500;--fig-look:line;--fig-corner:0;--fig-line:4}
+</style>
+</head>
+<body>
+<main class="deck" aria-roledescription="발표" data-edit-id="deck" data-edit-kind="page">
+  <section class="scene blk" aria-label="1장 · 표지" data-edit-id="s1" data-edit-kind="section">
+<svg style="left:0;top:0" width="1280" height="720" role="img" aria-label="문이 닫힌 노란 엘리베이터 앞에 줄무늬 막음판이 서 있고, 위쪽 표시판에 동그라미·네모·세모가 켜져 있다" data-edit-id="s1-g" data-edit-kind="figure">
+<defs><pattern id="h1" width="60" height="60" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="60" height="60" fill="#000"/><rect width="30" height="60" fill="#ffd500"/></pattern></defs>
+<rect x="848" y="0" width="432" height="720" fill="#fff"/><rect x="900" y="176" width="328" height="544" fill="#000"/><rect x="916" y="192" width="144" height="528" fill="#ffd500"/><rect x="1068" y="192" width="144" height="528" fill="#ffd500"/>
+<rect x="900" y="48" width="328" height="96" fill="#000"/><circle cx="972" cy="96" r="26" fill="#ffd500"/><rect x="1040.1" y="72.1" width="47.8" height="47.8" fill="#ffd500"/><path d="M1156 68.8L1185.7 120.7H1126.3Z" fill="#ffd500"/>
+<rect x="872" y="430" width="408" height="92" fill="url(#h1)" stroke="#fff" stroke-width="8"/><rect x="872" y="566" width="408" height="92" fill="url(#h1)" stroke="#fff" stroke-width="8"/><rect x="922" y="414" width="26" height="306" fill="#000" stroke="#fff" stroke-width="8"/><rect x="1180" y="414" width="26" height="306" fill="#000" stroke="#fff" stroke-width="8"/></svg>
+<p style="left:64px;top:56px;font-size:32px" data-edit-id="s1-k" data-edit-kind="text">버들내역 주민 설명회</p>
+<h1 style="left:64px;top:172px;width:740px;font-size:94px" data-edit-id="s1-t" data-edit-kind="heading">엘리베이터<br>공사 넉 달,<br>이렇게<br>다닙니다</h1>
+<p class="y" style="left:64px;top:634px;font-size:36px" data-edit-id="s1-d" data-edit-kind="text">2027년 3월 2일 ~ 6월 30일</p><p style="left:676px;top:640px;font-size:28px" data-edit-id="s1-v" data-edit-kind="text">가상 자료</p></section>
+
+<section class="scene" aria-label="2장 · 언제 어디가 막히나" data-edit-id="s2" data-edit-kind="section">
+<h2 style="left:64px;top:48px;width:1152px;font-size:66px" data-edit-id="s2-t" data-edit-kind="heading">한 번에 한 대만 막습니다</h2>
+<p style="left:64px;top:262px;width:280px;font-size:36px;font-weight:800;line-height:1.24" data-edit-id="s2-a" data-edit-kind="text">바깥 엘리베이터</p><p style="left:64px;top:312px;width:280px;font-size:29px" data-edit-id="s2-a2" data-edit-kind="text">땅 위 ↔<br>표 찍는 곳</p>
+<p style="left:64px;top:474px;width:280px;font-size:36px;font-weight:800;line-height:1.24" data-edit-id="s2-b" data-edit-kind="text">안쪽 엘리베이터</p><p style="left:64px;top:524px;width:280px;font-size:29px" data-edit-id="s2-b2" data-edit-kind="text">표 찍는 곳 ↔<br>승강장</p>
+<svg style="left:0;top:0" width="1280" height="720" role="img" aria-label="3월과 4월에는 바깥 엘리베이터가 막히고 안쪽은 열린다. 5월과 6월에는 바깥이 열리고 안쪽이 막힌다" data-edit-id="s2-g" data-edit-kind="table">
+<defs><pattern id="h2" width="36" height="36" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="36" height="36" fill="#000"/><rect width="18" height="36" fill="#ffd500"/></pattern></defs>
+<text x="366" y="204" font-size="40" font-weight="800">3월 · 4월</text><text x="796" y="204" font-size="40" font-weight="800">5월 · 6월</text><path d="M64 226H786M796 226H1216" stroke="#000" stroke-width="8"/>
+<rect x="366" y="246" width="420" height="196" fill="#000"/><rect x="366" y="246" width="420" height="30" fill="url(#h2)"/><rect x="366" y="412" width="420" height="30" fill="url(#h2)"/><path d="M408 312L472 376M472 312L408 376" stroke="#ffd500" stroke-width="16" fill="none"/><text x="502" y="342" font-size="54" font-weight="800" fill="#ffd500">막힘</text><text x="504" y="384" font-size="29" font-weight="700" fill="#fff">3월 2일~4월 30일</text><rect x="800" y="250" width="412" height="188" fill="#fff" stroke="#000" stroke-width="8"/><circle cx="870" cy="344" r="34" fill="none" stroke="#000" stroke-width="16"/><text x="932" y="342" font-size="54" font-weight="800">열림</text><text x="934" y="384" font-size="29" font-weight="700">5월 1일부터</text><rect x="370" y="462" width="412" height="188" fill="#fff" stroke="#000" stroke-width="8"/><circle cx="440" cy="556" r="34" fill="none" stroke="#000" stroke-width="16"/><text x="502" y="554" font-size="54" font-weight="800">열림</text><text x="504" y="596" font-size="29" font-weight="700">4월 30일까지</text><rect x="796" y="458" width="420" height="196" fill="#000"/><rect x="796" y="458" width="420" height="30" fill="url(#h2)"/><rect x="796" y="624" width="420" height="30" fill="url(#h2)"/><path d="M838 524L902 588M902 524L838 588" stroke="#ffd500" stroke-width="16" fill="none"/><text x="932" y="554" font-size="54" font-weight="800" fill="#ffd500">막힘</text><text x="934" y="596" font-size="29" font-weight="700" fill="#fff">5월 1일~6월 30일</text></svg></section>
+
+<section class="scene yel" aria-label="3장 · 대신 가는 길 세 가지" data-edit-id="s3" data-edit-kind="section">
+<h2 style="left:64px;top:48px;width:1152px;font-size:62px" data-edit-id="s3-t" data-edit-kind="heading">바닥의 모양만 따라가면 됩니다</h2>
+<svg style="left:0;top:0" width="1280" height="720" role="img" aria-label="막힌 엘리베이터에서 세 길이 갈라진다. 동그라미 길은 3번 출구 경사로 6분, 네모 길은 4번 출구 에스컬레이터 3분, 세모 길은 버스로 솔밭역 12분" data-edit-id="s3-g" data-edit-kind="figure">
+<circle cx="270" cy="356.4" r="14" /><circle cx="300" cy="322.9" r="14" /><circle cx="330.1" cy="289.4" r="14" /><circle cx="360.1" cy="255.9" r="14" /><circle cx="396.3" cy="236" r="14" /><circle cx="441.3" cy="236" r="14" /><circle cx="486.3" cy="236" r="14" /><rect x="257.1" y="395.1" width="25.8" height="25.8" /><rect x="302.1" y="395.1" width="25.8" height="25.8" /><rect x="347.1" y="395.1" width="25.8" height="25.8" /><rect x="392.1" y="395.1" width="25.8" height="25.8" /><rect x="437.1" y="395.1" width="25.8" height="25.8" /><rect x="482.1" y="395.1" width="25.8" height="25.8" /><path d="M270 444.5L285.4 471.4H254.6Z" /><path d="M300 478L315.4 504.9H284.6Z" /><path d="M330.1 511.5L345.5 538.4H314.7Z" /><path d="M360.1 545L375.5 571.9H344.7Z" /><path d="M396.3 564.9L411.7 591.8H380.9Z" /><path d="M441.3 564.9L456.7 591.8H425.9Z" /><path d="M486.3 564.9L501.7 591.8H470.9Z" /><rect x="64" y="300" width="176" height="216" fill="#000"/><path d="M152 316V424" stroke="#ffd500" stroke-width="6"/><rect x="84" y="316" width="136" height="108" fill="none" stroke="#ffd500" stroke-width="6"/><path d="M124 342L180 398M180 342L124 398" stroke="#fff" stroke-width="16" fill="none"/><text x="152" y="462" font-size="29" font-weight="800" fill="#fff" text-anchor="middle">막힌</text><text x="152" y="498" font-size="29" font-weight="800" fill="#fff" text-anchor="middle">엘리베이터</text>
+<rect x="528" y="162" width="688" height="148" fill="#fff" stroke="#000" stroke-width="7"/><rect x="528" y="162" width="116" height="148" fill="#000"/><circle cx="586" cy="236" r="32" fill="#ffd500"/><rect x="528" y="334" width="688" height="148" fill="#fff" stroke="#000" stroke-width="7"/><rect x="528" y="334" width="116" height="148" fill="#000"/><rect x="556.6" y="378.6" width="58.9" height="58.9" fill="#ffd500"/><rect x="528" y="506" width="688" height="148" fill="#fff" stroke="#000" stroke-width="7"/><rect x="528" y="506" width="116" height="148" fill="#000"/><path d="M586 545.4L621.2 606.9H550.8Z" fill="#ffd500"/></svg>
+<p style="left:668px;top:184px;font-size:38px;font-weight:800" data-edit-id="s3-n0" data-edit-kind="text">3번 출구 경사로</p><p style="left:668px;top:244px;font-size:28px" data-edit-id="s3-w0" data-edit-kind="text">동그라미 길 · 계단 없음 · 3월~4월</p><p style="left:1076px;top:186px;width:116px;font-size:78px;line-height:1.2;font-weight:800;text-align:right" data-edit-id="s3-m0" data-edit-kind="text">6<span style="font-size:32px">분</span></p><p style="left:668px;top:356px;font-size:38px;font-weight:800" data-edit-id="s3-n1" data-edit-kind="text">4번 출구 에스컬레이터</p><p style="left:668px;top:416px;font-size:28px" data-edit-id="s3-w1" data-edit-kind="text">네모 길 · 걸어서 다니는 분</p><p style="left:1076px;top:358px;width:116px;font-size:78px;line-height:1.2;font-weight:800;text-align:right" data-edit-id="s3-m1" data-edit-kind="text">3<span style="font-size:32px">분</span></p><p style="left:668px;top:528px;font-size:38px;font-weight:800" data-edit-id="s3-n2" data-edit-kind="text">무료 버스로 솔밭역</p><p style="left:668px;top:588px;font-size:28px" data-edit-id="s3-w2" data-edit-kind="text">세모 길 · 계단 없음 · 5월~6월</p><p style="left:1076px;top:530px;width:116px;font-size:78px;line-height:1.2;font-weight:800;text-align:right" data-edit-id="s3-m2" data-edit-kind="text">12<span style="font-size:32px">분</span></p></section>
+
+<section class="scene" aria-label="4장 · 휠체어와 유아차 길" data-edit-id="s4" data-edit-kind="section">
+<h2 style="left:64px;top:48px;width:1152px;font-size:58px" data-edit-id="s4-t" data-edit-kind="heading">휠체어와 유아차 길에는 계단이 없습니다</h2>
+<i class="a" style="left:640px;top:156px;width:640px;height:564px;background:#000"></i>
+<svg style="left:0;top:0" width="1280" height="720" role="img" aria-label="왼쪽: 3월과 4월에는 경사로로 내려가 안쪽 엘리베이터를 탄다. 오른쪽: 5월과 6월에는 바닥이 낮은 버스에 판을 놓고 오른다" data-edit-id="s4-g" data-edit-kind="figure">
+<circle cx="92" cy="210" r="27" /><path d="M726 180.7L757.9 236.4H694.1Z" fill="#ffd500"/>
+<path d="M64 350H186L422 446H600V462H416L182 366H64Z" fill="#000"/><g transform="translate(134 347) scale(0.82)" fill="none" stroke="#000" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"><path d="M-30 -52H38A34 34 0 0 1 4 -24A34 34 0 0 1 -30 -52Z" fill="#000"/><path d="M4 -58V-92A34 34 0 0 1 38 -58Z" fill="#000"/><path d="M-30 -52L-52 -84H-66M-12 -26L-22 -14M20 -26L30 -14"/><circle cx="-24" cy="-10" r="9"/><circle cx="32" cy="-10" r="9"/></g><g transform="translate(302 390) rotate(22.1) scale(1.02)" fill="none" stroke="#000" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"><circle cx="-6" cy="-104" r="13" fill="#000" stroke="none"/><path d="M-6 -82L-2 -44H28L42 -12H54"/><path d="M-5 -68L24 -62"/><path d="M-19 -57A31 31 0 1 0 24 -17" stroke-width="8"/></g><text x="384" y="550" font-size="28" font-weight="700" text-anchor="end">승강장</text><rect x="462" y="342" width="104" height="104" fill="#ffd500" stroke="#000" stroke-width="8"/><path d="M514 342V446" stroke="#000" stroke-width="6"/><path d="M514 470V512M496 494L514 515L532 494" fill="none" stroke="#000" stroke-width="10"/><path d="M400 540H600" stroke="#000" stroke-width="14"/>
+<path d="M690 300Q690 270 720 270H1190Q1216 270 1216 296V500H690Z" fill="#ffd500"/><path d="M714 296H834V392H714ZM852 296H972V392H852ZM1108 296H1192V392H1108Z" fill="#000"/><rect x="990" y="292" width="100" height="196" fill="#000"/><path d="M690 416H980M1100 416H1216" stroke="#000" stroke-width="7"/><circle cx="776" cy="504" r="34" fill="#000" stroke="#fff" stroke-width="10"/><circle cx="1160" cy="504" r="34" fill="#000" stroke="#fff" stroke-width="10"/><path d="M640 544H1280" stroke="#fff" stroke-width="7"/><path d="M996 488H1088L1104 540H980Z" fill="#fff"/><g transform="translate(1036 486) rotate(0) scale(0.98)" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"><circle cx="-6" cy="-104" r="13" fill="#fff" stroke="none"/><path d="M-6 -82L-2 -44H28L42 -12H54"/><path d="M-5 -68L24 -62"/><path d="M-19 -57A31 31 0 1 0 24 -17" stroke-width="8"/></g></svg>
+<p style="left:134px;top:180px;font-size:46px;line-height:1.3;font-weight:800" data-edit-id="s4-a" data-edit-kind="text">3월 · 4월</p><p style="left:770px;top:180px;font-size:46px;line-height:1.3;font-weight:800;color:#ffd500" data-edit-id="s4-b" data-edit-kind="text">5월 · 6월</p>
+<p style="left:64px;top:596px;width:540px;font-size:29px" data-edit-id="s4-a2" data-edit-kind="text">3번 출구 경사로(폭 1.5m)로 내려가<br>안쪽 엘리베이터를 탑니다.</p><p style="left:696px;top:596px;width:540px;font-size:29px;color:#fff" data-edit-id="s4-b2" data-edit-kind="text">2번 출구 앞 버스가 10분마다 떠납니다.<br>솔밭역에서 엘리베이터를 탑니다.</p></section>
+
+<section class="scene blk" aria-label="5장 · 도와주는 시간과 연락" data-edit-id="s5" data-edit-kind="section">
+<svg style="left:0;top:0" width="1280" height="720" role="img" aria-label="도움이라고 적힌 커다란 노란 단추. 아래에 같은 말이 점자로 있다" data-edit-id="s5-g" data-edit-kind="figure">
+<circle cx="296" cy="338" r="236" fill="none" stroke="#fff" stroke-width="10"/><circle cx="296" cy="338" r="208" fill="#ffd500"/><text x="296" y="364" text-anchor="middle" font-size="136" font-weight="800" letter-spacing="-6">도움</text><circle cx="218" cy="438" r="7" fill="#000"/><circle cx="236" cy="420" r="7" fill="#000"/><circle cx="264" cy="420" r="7" fill="#000"/><circle cx="264" cy="456" r="7" fill="#000"/><circle cx="282" cy="456" r="7" fill="#000"/><circle cx="310" cy="420" r="7" fill="#000"/><circle cx="310" cy="456" r="7" fill="#000"/><circle cx="328" cy="420" r="7" fill="#000"/><circle cx="356" cy="438" r="7" fill="#000"/><circle cx="374" cy="456" r="7" fill="#000"/>
+<defs><pattern id="h5" width="24" height="24" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="24" height="24" fill="#000"/><rect width="6" height="24" fill="#fff"/></pattern></defs></svg>
+<h2 style="left:620px;top:66px;width:620px;font-size:62px" data-edit-id="s5-t" data-edit-kind="heading">노란 단추를 누르면<br>3분 안에 갑니다</h2>
+<p style="left:620px;top:246px;width:600px;font-size:31px" data-edit-id="s5-a" data-edit-kind="text"><span class="y">단추 일곱 개</span><br>출구 네 곳, 표 찍는 곳, 승강장 양 끝</p>
+<p style="left:620px;top:360px;width:600px;font-size:31px" data-edit-id="s5-b" data-edit-kind="text"><span class="y">말하기 어려우면 두 번</span><br>직원이 글판을 들고 갑니다</p>
+<p style="left:620px;top:474px;width:600px;font-size:31px" data-edit-id="s5-c" data-edit-kind="text"><span class="y">전화와 문자 번호</span><br>나눠 드린 안내문 뒷면에 있습니다</p>
+<svg style="left:64px;top:606px" width="1152" height="90" role="img" aria-label="직원이 있는 시간은 오전 5시 30분부터 밤 12시까지" data-edit-id="s5-h" data-edit-kind="figure"><rect x="3" y="3" width="264" height="38" fill="url(#h5)" stroke="#fff" stroke-width="6"/><rect x="264" y="0" width="888" height="44" fill="#ffd500"/><text x="0" y="82" font-size="28" font-weight="700" fill="#fff">직원 없음</text><text x="264" y="82" font-size="28" font-weight="700" fill="#ffd500">직원 있음 · 오전 5시 30분부터</text><text x="1152" y="82" text-anchor="end" font-size="28" font-weight="700" fill="#ffd500">밤 12시까지</text></svg></section>
+
+<section class="scene s6" aria-label="6장 · 자주 묻는 것" data-edit-id="s6" data-edit-kind="section">
+<h2 style="left:64px;top:48px;width:1152px;font-size:62px" data-edit-id="s6-t" data-edit-kind="heading">가장 많이 물어보신 세 가지</h2>
+<div class="q" style="top:168px;height:150px" data-edit-id="s6-q0" data-edit-kind="text"><span>버스는 돈을 내나요?</span></div><div class="r" style="top:168px;height:150px" data-edit-id="s6-r0" data-edit-kind="text"><b>무료</b><span>교통카드도 찍지 않습니다.<br>그냥 타시면 됩니다.</span></div><div class="q" style="top:342px;height:150px" data-edit-id="s6-q1" data-edit-kind="text"><span>밤에 공사 소리가<br>나나요?</span></div><div class="r" style="top:342px;height:150px" data-edit-id="s6-r1" data-edit-kind="text"><b>낮에만</b><span>큰 소리가 나는 일은 오전 9시부터 오후 6시까지만 합니다.</span></div><div class="q" style="top:516px;height:150px" data-edit-id="s6-q2" data-edit-kind="text"><span>안내견도 함께<br>갈 수 있나요?</span></div><div class="r" style="top:516px;height:150px" data-edit-id="s6-r2" data-edit-kind="text"><b>네</b><span>경사로와 버스, 솔밭역까지<br>모두 함께 갑니다.</span></div></section>
+
+<section class="scene yel s7" aria-label="7장 · 공사가 끝나면" data-edit-id="s7" data-edit-kind="section">
+<h2 style="left:64px;top:48px;width:1152px;font-size:62px" data-edit-id="s7-t" data-edit-kind="heading">7월 1일부터 휠체어 두 대가 함께 탑니다</h2>
+<svg style="left:0;top:0" width="1280" height="720" role="img" aria-label="같은 축척으로 그린 두 엘리베이터. 지금 것에는 휠체어 한 대, 새것에는 두 대가 나란히 들어간다" data-edit-id="s7-g" data-edit-kind="figure">
+<rect x="64" y="244.40000000000003" width="206.4" height="395.6" fill="#fff" stroke="#000" stroke-width="10"/><g transform="translate(153.2 630) rotate(0) scale(1.72)" fill="none" stroke="#000" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"><circle cx="-6" cy="-104" r="13" fill="#000" stroke="none"/><path d="M-6 -82L-2 -44H28L42 -12H54"/><path d="M-5 -68L24 -62"/><path d="M-19 -57A31 31 0 1 0 24 -17" stroke-width="8"/></g><rect x="372" y="244.40000000000003" width="395.6" height="395.6" fill="#fff" stroke="#000" stroke-width="10"/><g transform="translate(456.9 630) rotate(0) scale(1.72)" fill="none" stroke="#000" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"><circle cx="-6" cy="-104" r="13" fill="#000" stroke="none"/><path d="M-6 -82L-2 -44H28L42 -12H54"/><path d="M-5 -68L24 -62"/><path d="M-19 -57A31 31 0 1 0 24 -17" stroke-width="8"/></g><g transform="translate(654.7 630) rotate(0) scale(1.72)" fill="none" stroke="#000" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"><circle cx="-6" cy="-104" r="13" fill="#000" stroke="none"/><path d="M-6 -82L-2 -44H28L42 -12H54"/><path d="M-5 -68L24 -62"/><path d="M-19 -57A31 31 0 1 0 24 -17" stroke-width="8"/></g><path d="M296 446H346M326 426L350 446L326 466" fill="none" stroke="#000" stroke-width="10"/><text x="64" y="222" font-size="32" font-weight="800">지금</text><text x="372" y="222" font-size="32" font-weight="800">7월 1일부터</text></svg>
+<dl data-edit-id="s7-l" data-edit-kind="list"><div><dt>문 너비</dt><dd>80cm → 110cm</dd></div><div><dt>한 번에 타는 사람</dt><dd>11명 → 20명</dd></div><div><dt>안쪽 너비</dt><dd>120cm → 230cm</dd></div></dl>
+<p style="left:64px;top:664px;font-size:28px" data-edit-id="s7-s" data-edit-kind="text">견본 · 가상 자료</p></section>
+  <div class="hud" aria-hidden="true"></div>
+</main>
+<script>
+/* 넘기기: 방향키·스페이스·클릭(왼쪽 1/3은 뒤로)·주소 끝 #번호. 인쇄하면 한 장에 한 쪽씩 나온다. */
+(function () {
+  var root = document.documentElement, deck = document.querySelector(".deck"), hud = document.querySelector(".hud");
+  var scenes = [].slice.call(document.querySelectorAll(".scene")), cur = -1;
+  if (!deck || !scenes.length) return;
+  root.classList.add("is-deck");
+  function fit() { deck.style.transform = "scale(" + Math.min(innerWidth / 1280, innerHeight / 720) + ")"; }
+  function step(d) { var n = cur + d; while (scenes[n] && scenes[n].hasAttribute("data-hidden")) n += d; if (scenes[n]) go(n); }
+  function go(n, quiet) {
+    n = Math.max(0, Math.min(scenes.length - 1, n));
+    if (n === cur) return;
+    if (scenes[cur]) scenes[cur].classList.remove("is-active");
+    scenes[n].classList.add("is-active");
+    cur = n;
+    root.setAttribute("data-slide", n + 1);
+    if (hud) { hud.textContent = n + 1 + " / " + scenes.length; hud.classList.remove("show"); void hud.offsetWidth; hud.classList.add("show"); }
+    if (!quiet) history.replaceState(null, "", "#" + (n + 1));
+  }
+  function fromHash() { var h = parseInt(location.hash.slice(1), 10); go(h > 0 ? h - 1 : 0, true); }
+  addEventListener("keydown", function (e) {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (["ArrowRight", "ArrowDown", "PageDown", " ", "Enter"].indexOf(e.key) > -1) { e.preventDefault(); step(1); }
+    else if (["ArrowLeft", "ArrowUp", "PageUp", "Backspace"].indexOf(e.key) > -1) { e.preventDefault(); step(-1); }
+    else if (e.key === "Home") go(0);
+    else if (e.key === "End") go(scenes.length - 1);
+  });
+  deck.addEventListener("click", function (e) {
+    var r = deck.getBoundingClientRect();
+    step(e.clientX < r.left + r.width / 3 ? -1 : 1);
+  });
+  addEventListener("hashchange", fromHash);
+  addEventListener("resize", fit);
+  fit(); fromHash();
+})();
+</script>
+</body>
+</html>

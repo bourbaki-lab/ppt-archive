@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="ko" data-editable-document="v1">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>등불 아래 옛이야기 · 그림자극 발표 견본</title>
+<style>
+:root{--bg:#0c0704;--stage:#24150b;--wood:#2e1b0e;--wood-lt:#4a2c16;--ink:#170f09;--paper:#f7e8c8;
+  --lamp:#ffb24c;--ember:#d9692a;--muted:#e9b56f;--accent:#ff9f3a;--cut:#fbe7bd;
+  --serif:"AppleMyungjo","Apple Myungjo","Nanum Myeongjo","Batang",serif;
+  --sans:-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;--mono:Menlo,"SF Mono",monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%}
+body{background:var(--bg);font-family:var(--sans);color:var(--ink);-webkit-font-smoothing:antialiased;word-break:keep-all}
+/* 기본(스크립트 없음): 장면을 위아래로 쌓고, 모든 장면의 최종 상태를 보여 준다 */
+.deck{display:grid;gap:24px;justify-content:center;padding:24px 0}
+.scene{position:relative;width:1280px;height:720px;overflow:hidden;background:var(--stage)}
+.hud,.notes{display:none}
+/* 발표 모드(스크립트가 html에 .is-deck을 붙인다) */
+.is-deck,.is-deck body{height:100%;overflow:hidden}
+.is-deck .deck{display:block;position:absolute;left:50%;top:50%;width:1280px;height:720px;margin:-360px 0 0 -640px;padding:0;transform-origin:center}
+.is-deck .scene{position:absolute;inset:0;visibility:hidden}
+.is-deck .scene.is-active,.is-deck .scene.is-leaving{visibility:visible}
+.is-deck .hud{display:flex;position:absolute;left:0;right:0;bottom:0;height:34px;align-items:center;gap:16px;padding:0 44px;font:600 12px/1 var(--mono);color:var(--muted);z-index:10;pointer-events:none}
+.hud .bar{flex:1;height:3px;background:rgba(255,190,110,.16)}
+.hud .bar i{display:block;height:100%;background:var(--accent);transform-origin:left;transform:scaleX(0);transition:transform .5s ease}
+
+/* 무대: 나무 틀 안의 창호지 막. 등불은 막 뒤 아래쪽에 있다 */
+.scene{background:linear-gradient(90deg,rgba(0,0,0,.25),transparent 12%,transparent 88%,rgba(0,0,0,.25)),
+  repeating-linear-gradient(90deg,rgba(255,200,140,.03) 0 3px,transparent 3px 11px),linear-gradient(var(--wood-lt),var(--wood) 30%,#1d1008)}
+.scr{position:absolute;left:40px;top:30px;width:1200px;height:640px;overflow:hidden;
+  background:radial-gradient(circle at 50% 50%,rgba(140,80,30,.07) 0 1px,transparent 1.6px) 0 0/7px 9px,
+    repeating-linear-gradient(96deg,rgba(130,72,22,.05) 0 1px,transparent 1px 13px),
+    repeating-linear-gradient(8deg,rgba(130,72,22,.035) 0 1px,transparent 1px 17px),
+    radial-gradient(ellipse 68% 82% at 50% 66%,#fff7e2 0%,#fce6b9 28%,#f1c482 55%,#cf8a48 80%,#8c4c20 100%);
+  box-shadow:0 0 0 6px #120a05,0 0 0 9px #5a361b,0 12px 30px rgba(0,0,0,.6)}
+.scr::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 50% 58% at 50% 68%,rgba(255,251,236,.6),rgba(255,236,190,0) 72%);pointer-events:none}
+.scr::after{content:"";position:absolute;inset:0;background:#2a1406;opacity:0;pointer-events:none;z-index:5}
+
+/* 그림자 인형: 막 위의 먹색 실루엣, 막대(rod) 그림자가 아래로 내려간다 */
+.pp{position:absolute;left:var(--x);top:var(--y);width:var(--w,auto)}
+.pp>svg{display:block;width:100%;height:auto;overflow:visible}
+.sh{fill:var(--ink);filter:blur(.6px)}
+.rod::after{content:"";position:absolute;left:var(--rx,50%);top:var(--ry,70%);width:3px;height:var(--rod,420px);background:var(--ink);filter:blur(.8px);transform:rotate(var(--ra,6deg));transform-origin:top;opacity:.92}
+.flame{fill:#fffbe8}
+.moon{border-radius:50%;background:radial-gradient(circle at 42% 40%,#fffdf6,#fff4d6 62%,#ffe6b0);box-shadow:0 0 40px 12px rgba(255,246,220,.75)}
+.st{color:var(--ink);filter:blur(.35px)}
+.t-tag{font:700 22px/1.3 var(--sans);letter-spacing:.01em;opacity:.82}
+.t-hero{font:400 104px/1.08 var(--serif);letter-spacing:-.02em;-webkit-text-stroke:2.4px var(--ink)}
+.t-h{font:400 56px/1.2 var(--serif);letter-spacing:-.02em;-webkit-text-stroke:1.6px var(--ink)}
+.t-b{font:600 26px/1.55 var(--sans)}
+.t-num{font:800 64px/1 var(--sans);letter-spacing:-.03em}
+.cap{font:700 25px/1.3 var(--sans);text-align:center}
+.cap b{display:block;font:400 22px/1 var(--serif);margin-bottom:8px;-webkit-text-stroke:.6px var(--ink)}
+.light{color:var(--cut);filter:none}
+
+/* ── 움직임 ──
+   들어올 때: 인형이 옆에서 미끄러져 오며 등불 가까이의 크고 흐린 그림자에서 막에 붙은 또렷한 그림자로 맞춰진다(focusIn)
+   머무는 동안: 불빛이 일렁이고(flicker, 1초에 1번 안팎의 작은 밝기 변화) 그림자 가장자리가 흔들린다(waver)
+   나갈 때: 인형이 반대쪽으로 빠지며 다시 커지고 흐려진다(focusOut) */
+.is-deck .scene.is-active{z-index:1}
+.is-deck .scene.is-active .pp{animation:focusIn 1.2s cubic-bezier(.2,.65,.25,1) both;animation-delay:calc(.06s + var(--i,0)*150ms)}
+.is-deck .scene.is-active .scr::before{animation:flicker 3.6s ease-in-out infinite}
+.is-deck .scene.is-active .scr::after{animation:lampUp 1s ease-out both}
+.is-deck .scene.is-active .sh{animation:waver 3.6s ease-in-out infinite;animation-delay:calc(1.2s + var(--i,0)*150ms)}
+.is-deck .scene.is-active .bob{animation:bob 1.2s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+.is-deck .scene.is-active .wing{animation:flap .9s ease-in-out infinite;transform-box:fill-box;transform-origin:85% 95%}
+.is-deck .scene.is-active .sway{animation:sway 3.2s ease-in-out infinite;transform-origin:50% -300px}
+.is-deck .scene.is-active .snip{animation:snip 1.4s ease-in-out infinite;transform-box:fill-box;transform-origin:14% 50%}
+.is-deck .scene.is-active .pull{animation:pullBack 1.6s cubic-bezier(.3,.6,.3,1) both,breathe 4s ease-in-out infinite;animation-delay:.5s,2.2s}
+.is-deck .scene.is-leaving{background:none;z-index:3}
+.is-deck .scene.is-leaving .scr{background:none;box-shadow:none}
+.is-deck .scene.is-leaving .scr::before{display:none}
+.is-deck .scene.is-leaving .pp{animation:focusOut .55s cubic-bezier(.5,0,.8,.5) both;animation-delay:calc(var(--i,0)*20ms)}
+@keyframes focusIn{0%{opacity:0;transform:translate(var(--from,-220px),var(--fromy,0px)) scale(1.5);filter:blur(18px)}22%{opacity:.5}}
+@keyframes focusOut{to{opacity:0;transform:translateX(var(--to,220px)) scale(1.45);filter:blur(16px)}}
+@keyframes flicker{0%,100%{opacity:1}14%{opacity:.86}27%{opacity:.97}41%{opacity:.9}58%{opacity:1}72%{opacity:.88}86%{opacity:.96}}
+@keyframes lampUp{from{opacity:.38}}
+@keyframes waver{0%,100%{filter:blur(.6px);transform:none}14%{filter:blur(1.5px);transform:translate(1.5px,0) scale(1.012)}41%{filter:blur(1.1px);transform:translate(-1px,0) scale(1.006)}72%{filter:blur(1.6px);transform:translate(1px,0) scale(1.014)}}
+@keyframes bob{0%,100%{transform:none}25%{transform:translateY(-3px) rotate(-1.6deg)}75%{transform:translateY(-1px) rotate(1.4deg)}}
+@keyframes flap{0%,100%{transform:none}50%{transform:rotate(-24deg) scaleY(.8)}}
+@keyframes sway{0%,100%{transform:none}30%{transform:rotate(1.2deg)}70%{transform:rotate(-1.2deg)}}
+@keyframes snip{0%,100%{transform:none}50%{transform:rotate(-9deg)}}
+@keyframes pullBack{from{transform:scale(.42);filter:blur(0)}}
+@keyframes breathe{0%,100%{transform:none}50%{transform:scale(.93);filter:blur(4px)}}
+@keyframes fade{to{opacity:0}}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:0s!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:0s!important}
+  .is-deck .scene.is-leaving{visibility:hidden}
+}
+.is-paused *,.is-paused *::before,.is-paused *::after{animation-play-state:paused!important}
+/* data-diagram으로 그리는 인포그래픽의 색과 모양. 쓰는 법: guide/diagrams.md */
+.deck{--fig-main:#170f09;--fig-point:#d9692a;--fig-look:solid;--fig-corner:0;--fig-line:2}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <g id="tiger"><path fill-rule="evenodd" d="M58,64C90,52 150,50 198,56C208,50 214,44 220,40L222,28L231,39C235,37 239,37 243,39L252,30L253,44C264,48 276,54 284,61L288,70C282,77 271,80 262,82C258,88 250,92 243,95C240,106 241,122 244,138L254,147L233,148C229,131 226,117 222,109C218,118 215,130 214,140L222,148L201,148C200,133 200,119 198,111C170,115 140,115 118,112C120,124 119,136 118,142L126,148L104,148C101,136 97,124 91,113C87,123 84,134 82,140L88,148L67,148C67,132 64,112 59,97C55,89 53,81 52,75C40,75 26,67 20,51C16,41 18,31 24,23C30,32 28,42 32,52C38,62 48,65 58,64ZM112,58L120,58L114,82ZM142,55L150,55L143,84ZM172,55L180,56L172,86ZM198,61L205,63L196,88ZM254.5,58a3.5,3.5 0 1,0 7,0a3.5,3.5 0 1,0 -7,0ZM88,66L95,66L89,86Z"/></g>
+    <g id="child"><path fill-rule="evenodd" d="M62,18a19,19 0 1,1 -0.1,0ZM46,26C38,20 40,8 50,8C54,8 56,12 54,16ZM50,58C56,55 68,55 74,58C80,64 84,74 86,84L106,74L109,81L88,95C90,118 95,148 102,176L84,176L78,214L66,214L66,176L54,176L48,214L36,214L40,176L22,176C30,148 36,120 40,96C36,84 40,66 50,58ZM104,78L144,34L147,37L108,82ZM144,36L145,52L143,52ZM132,52L156,52L154,58L134,58ZM134,58C128,66 128,86 134,94L154,94C160,86 160,66 154,58ZM136,94L152,94L150,100L138,100ZM144,100L146,112L142,112ZM140,64L141,90L139,90ZM149,64L150,90L148,90Z"/></g>
+    <g id="magpie"><path d="M6,112L92,82C100,70 120,62 146,62C160,50 178,48 190,58L208,62L192,68C186,82 168,92 146,94C124,98 104,96 90,92L10,124Z"/><path d="M168,80L176,80L178,96L170,94Z"/><path fill-rule="evenodd" d="M206,64a30,30 0 1,0 60,0a30,30 0 1,0 -60,0ZM222,56a24,24 0 1,0 48,0a24,24 0 1,0 -48,0Z"/></g>
+    <path id="wingp" d="M150,66C140,40 116,16 84,2L98,22L82,24L104,36L90,42L116,50L106,57L132,62Z"/>
+    <g id="well"><path d="M20,20L100,2L180,20L172,24L100,10L28,24ZM34,22L42,22L42,96L34,96ZM158,22L166,22L166,96L158,96ZM34,30L166,30L166,36L34,36ZM99,36L101,36L101,62L99,62ZM90,62L110,62L108,78L92,78Z"/><path fill-rule="evenodd" d="M14,92L186,92L182,104L178,148L22,148L18,104ZM30,112L70,112L70,116L30,116ZM90,112L140,112L140,116L90,116ZM50,130L100,130L100,134L50,134ZM120,130L166,130L166,134L120,134Z"/></g>
+    <g id="turtle"><path fill-rule="evenodd" d="M20,84C22,46 100,30 132,76L136,84ZM44,72L64,54L86,54L104,72ZM130,70C140,58 160,58 168,68C170,78 158,82 136,80ZM153.5,67a2.5,2.5 0 1,0 5,0a2.5,2.5 0 1,0 -5,0ZM34,82L50,82L46,100L34,100ZM104,82L120,82L124,100L110,100ZM10,86L22,78L24,88Z"/></g>
+    <g id="granny"><path fill-rule="evenodd" d="M60,26a14,14 0 1,1 -0.1,0ZM46,22a8,8 0 1,1 -0.1,0ZM52,54C36,58 24,76 28,96C26,124 20,160 16,204L92,204C86,176 80,148 78,120L96,110L100,116L80,130C84,120 82,108 80,100C88,90 90,76 86,66L72,66C70,60 62,54 52,54ZM98,112L100,204L104,204L102,112ZM72,72L110,24L112,26L76,76Z"/><path d="M110,22C120,30 112,46 100,50C94,52 96,60 104,62L103,64C92,60 92,50 100,46C110,42 116,32 108,25Z"/></g>
+    <g id="merchant"><path fill-rule="evenodd" d="M104,50a15,15 0 1,1 -0.1,0ZM88,58L120,58L120,63L88,63ZM96,80C84,84 80,98 80,114C76,134 74,152 76,162L66,224L79,224L90,168L100,168L114,224L127,224L112,162C114,142 114,124 112,110L130,128L135,124L116,100C114,88 108,80 96,80Z"/><path fill-rule="evenodd" d="M20,40C10,40 4,56 8,74C10,92 22,104 40,108L86,108C94,96 96,72 88,58C82,46 70,40 58,42C48,30 30,30 20,40ZM24,60L76,60L76,64L24,64ZM28,84L80,84L80,88L28,88Z"/><path d="M40,108L48,108L36,170L30,170ZM74,108L82,108L84,170L78,170Z"/></g>
+    <g id="pine"><path d="M104,300C110,256 98,214 112,176C122,146 142,128 136,96L146,94C154,130 134,150 128,176C118,212 126,256 124,300Z"/><path d="M118,180C96,174 70,172 50,176L52,170C74,166 98,168 120,174ZM132,136C150,124 172,120 192,124L190,130C170,128 152,132 136,142Z"/><path d="M14,182C8,170 24,160 40,164C46,152 70,150 82,158C94,150 112,154 114,166C124,168 124,182 112,184C80,190 40,192 14,182Z"/><path d="M140,130C134,118 150,108 166,112C174,100 196,100 206,110C220,108 228,120 220,128C200,134 160,136 140,130Z"/><path d="M90,96C82,84 100,74 116,78C124,64 148,64 158,76C172,74 180,88 170,94C150,100 110,102 90,96Z"/></g>
+    <g id="hills"><path d="M0,170L0,120C60,100 110,60 170,50C230,40 260,90 320,96C380,100 420,40 500,30C570,22 620,80 700,90C760,96 800,60 860,56C930,52 980,100 1040,104C1100,108 1150,80 1200,74L1200,170Z" opacity=".42"/><path d="M0,170L0,140C80,130 140,110 220,112C300,114 330,140 420,138C520,136 560,104 660,108C760,112 800,144 900,142C1000,140 1060,120 1200,118L1200,170Z"/></g>
+    <g id="roof"><path d="M6,40C28,48 50,46 64,36L88,18C100,12 120,12 132,18L156,36C170,46 192,48 214,40C204,54 188,60 174,60L46,60C32,60 16,54 6,40ZM80,12L140,12L144,18L76,18ZM50,60L170,60L170,110L50,110Z"/><path d="M96,74L124,74L124,96L96,96Z" fill="#f3cf8f" opacity=".75"/></g>
+    <g id="lantern"><path fill-rule="evenodd" d="M39,-360L41,-360L41,40L39,40ZM22,40L58,40L62,52L18,52ZM16,52L64,52C76,72 76,118 64,138L16,138C4,118 4,72 16,52ZM18,138L62,138L58,150L22,150ZM36,150L44,150L46,170L52,200L40,192L28,200L34,170ZM28,60L30,130L26,130ZM52,60L54,130L50,130ZM39,58L41,132L39,132Z"/></g>
+    <g id="rabbit"><path fill-rule="evenodd" d="M60,60C40,58 26,72 26,90C26,106 40,116 60,116L96,116C108,116 112,106 104,98C112,90 112,78 104,72C100,62 90,56 78,58C80,42 76,18 70,6C64,14 64,40 68,56C62,40 54,22 46,14C42,26 50,48 60,60ZM85,76a3,3 0 1,0 6,0a3,3 0 1,0 -6,0Z"/></g>
+    <g id="sc-a"><path fill-rule="evenodd" d="M30,40a22,22 0 1,1 -0.1,0ZM30,52a10,10 0 1,0 0.1,0ZM48,52L210,36L212,42L62,66Z"/></g>
+    <g id="sc-b"><path fill-rule="evenodd" d="M30,80a22,22 0 1,1 -0.1,0ZM30,92a10,10 0 1,0 0.1,0ZM48,86L210,74L208,80L62,76ZM72,66L78,70L72,74Z"/></g>
+  </defs>
+</svg>
+<main class="deck" aria-roledescription="발표" data-edit-id="deck" data-edit-kind="page">
+
+  <section class="scene" aria-label="1장 · 등불 아래 옛이야기" data-edit-id="s1" data-edit-kind="section">
+    <div class="scr">
+      <div class="pp moon" style="--x:930px;--y:70px;--w:130px;height:130px;--i:0;--from:0px" aria-hidden="true"></div>
+      <div class="pp" style="--x:0px;--y:470px;--w:1200px;--i:0;--from:0px" aria-hidden="true"><svg class="sh" viewBox="0 0 1200 170"><use href="#hills"/></svg></div>
+      <div class="pp" style="--x:20px;--y:318px;--w:240px;--i:1;--from:-160px" aria-hidden="true"><svg class="sh" viewBox="0 0 240 300"><use href="#pine"/></svg></div>
+      <div class="st pp" style="--x:300px;--y:66px;--i:1;--from:-80px" data-edit-id="s1-head" data-edit-kind="group">
+        <p class="t-tag" data-edit-id="s1-tag" data-edit-kind="text">가상 자료 · 지어낸 이야기로 꾸민 전시</p>
+        <h1 class="t-hero" style="margin-top:18px" data-edit-id="s1-title" data-edit-kind="heading">등불 아래<br>옛이야기</h1>
+        <p class="t-b" style="margin-top:20px" data-edit-id="s1-sub" data-edit-kind="text">솔내마을 그림자극 전시 소개 · 1월 한 달</p>
+      </div>
+      <div class="pp rod" style="--x:236px;--y:400px;--w:144px;--i:2;--rx:62%;--ry:42%;--ra:-8deg" role="img" aria-label="등불을 든 아이 그림자" data-edit-id="s1-child" data-edit-kind="image"><svg class="sh" viewBox="0 0 160 230"><g class="bob"><use href="#child"/></g></svg></div>
+      <div class="pp rod" style="--x:700px;--y:398px;--w:340px;--i:3;--rx:58%;--ry:40%;--ra:10deg" role="img" aria-label="걸어가는 호랑이 그림자" data-edit-id="s1-tiger" data-edit-kind="image"><svg class="sh" viewBox="0 0 300 170"><g class="bob"><use href="#tiger"/></g></svg></div>
+    </div>
+  </section>
+
+  <section class="scene" aria-label="2장 · 다섯 이야기, 다섯 방" data-edit-id="s2" data-edit-kind="section">
+    <div class="scr">
+      <h2 class="st pp t-h" style="--x:70px;--y:56px;--i:0;--from:-80px" data-edit-id="s2-title" data-edit-kind="heading">옛이야기 다섯 편, 방마다 한 편씩</h2>
+      <div class="pp rod" style="--x:20px;--y:258px;--w:220px;--i:1;--rx:40%;--ry:70%;--ra:-4deg;--rod:160px" role="img" aria-label="달을 문 까치" data-edit-id="s2-p1" data-edit-kind="image"><svg class="sh" viewBox="0 0 280 130"><use href="#magpie"/><use class="wing" href="#wingp"/></svg></div>
+      <div class="pp" style="--x:262px;--y:332px;--w:150px;--i:2" aria-hidden="true"><svg class="sh" viewBox="0 0 200 150"><use href="#well"/></svg></div>
+      <div class="pp rod" style="--x:378px;--y:396px;--w:96px;--i:2;--ra:-10deg;--rod:60px" role="img" aria-label="우물가의 거북" data-edit-id="s2-p2" data-edit-kind="image"><svg class="sh" viewBox="0 0 190 110"><g class="bob"><use href="#turtle"/></g></svg></div>
+      <div class="pp rod" style="--x:490px;--y:332px;--w:230px;--i:3;--rx:60%;--ry:44%;--rod:100px" role="img" aria-label="호랑이" data-edit-id="s2-p3" data-edit-kind="image"><svg class="sh" viewBox="0 0 300 170"><g class="bob"><use href="#tiger"/></g></svg></div>
+      <div class="pp rod" style="--x:784px;--y:268px;--w:126px;--i:4;--rx:46%;--ry:40%;--ra:-6deg;--rod:140px" role="img" aria-label="바늘을 든 할머니" data-edit-id="s2-p4" data-edit-kind="image"><svg class="sh" viewBox="0 0 130 210"><use href="#granny"/></svg></div>
+      <div class="pp rod" style="--x:990px;--y:248px;--w:150px;--i:5;--rx:60%;--ry:44%;--ra:-4deg;--rod:150px" role="img" aria-label="짐을 진 소금 장수" data-edit-id="s2-p5" data-edit-kind="image"><svg class="sh" viewBox="0 0 170 230"><g class="bob"><use href="#merchant"/></g></svg></div>
+      <div class="pp" style="--x:0px;--y:470px;--w:1200px;--i:1;--from:0px" aria-hidden="true"><svg class="sh" viewBox="0 0 1200 16"><rect width="1200" height="16"/></svg></div>
+      <p class="st pp cap" style="--x:40px;--y:508px;--w:200px;--i:1" data-edit-id="s2-c1" data-edit-kind="caption"><b>첫째 방</b>달을 훔친 까치</p>
+      <p class="st pp cap" style="--x:260px;--y:508px;--w:220px;--i:2" data-edit-id="s2-c2" data-edit-kind="caption"><b>둘째 방</b>우물 속 거북</p>
+      <p class="st pp cap" style="--x:500px;--y:508px;--w:220px;--i:3" data-edit-id="s2-c3" data-edit-kind="caption"><b>셋째 방</b>길 잃은 호랑이</p>
+      <p class="st pp cap" style="--x:740px;--y:508px;--w:220px;--i:4" data-edit-id="s2-c4" data-edit-kind="caption"><b>넷째 방</b>바늘 할머니</p>
+      <p class="st pp cap" style="--x:960px;--y:508px;--w:220px;--i:5" data-edit-id="s2-c5" data-edit-kind="caption"><b>다섯째 방</b>소금 장수</p>
+    </div>
+  </section>
+
+  <section class="scene" aria-label="3장 · 첫째 방, 달을 훔친 까치" data-edit-id="s3" data-edit-kind="section">
+    <div class="scr">
+      <div class="pp" style="--x:0px;--y:520px;--w:1200px;--i:0;--from:0px" aria-hidden="true"><svg class="sh" viewBox="0 0 1200 120"><use href="#roof" transform="translate(0,28) scale(.8)"/><use href="#roof" transform="translate(150,0) scale(1.05)"/><use href="#roof" transform="translate(380,40) scale(.7)"/><use href="#roof" transform="translate(560,12) scale(.95)"/><use href="#roof" transform="translate(800,30) scale(.8)"/><use href="#roof" transform="translate(960,4) scale(1.02)"/><rect y="116" width="1200" height="4"/></svg></div>
+      <div class="st pp" style="--x:70px;--y:64px;--w:520px;--i:0;--from:-80px" data-edit-id="s3-head" data-edit-kind="group">
+        <p class="t-tag" data-edit-id="s3-tag" data-edit-kind="text">첫째 방 · 지어낸 옛이야기</p>
+        <h2 class="t-h" style="margin-top:12px" data-edit-id="s3-title" data-edit-kind="heading">달을 훔친 까치</h2>
+        <p class="t-b" style="margin-top:26px" data-edit-id="s3-body" data-edit-kind="text">까치가 달을 물고 날아가자 마을의 밤이 캄캄해졌다. 아이들은 등불을 하나씩 들고 달을 찾아 고개를 넘는다.</p>
+      </div>
+      <div class="pp rod" style="--x:590px;--y:70px;--w:560px;--i:1;--from:-320px;--rx:42%;--ry:64%;--ra:-14deg;--rod:600px" role="img" aria-label="날개를 퍼덕이며 달을 물고 나는 까치 그림자" data-edit-id="s3-magpie" data-edit-kind="image"><svg class="sh" viewBox="0 0 280 130"><use href="#magpie"/><use class="wing" href="#wingp"/></svg></div>
+      <div class="pp rod" style="--x:640px;--y:388px;--w:96px;--i:2;--rx:62%;--ry:42%;--ra:-6deg" role="img" aria-label="등불을 든 아이" data-edit-id="s3-child" data-edit-kind="image"><svg class="sh" viewBox="0 0 160 230"><g class="bob"><use href="#child"/></g></svg></div>
+      <div class="pp rod" style="--x:500px;--y:400px;--w:88px;--i:3;--rx:62%;--ry:42%;--ra:4deg" aria-hidden="true"><svg class="sh" viewBox="0 0 160 230"><g class="bob"><use href="#child"/></g></svg></div>
+    </div>
+  </section>
+
+  <section class="scene" aria-label="4장 · 그림자가 커지는 원리" data-edit-id="s4" data-edit-kind="section">
+    <div class="scr">
+      <h2 class="st pp t-h" style="--x:70px;--y:56px;--i:0;--from:-80px;font-size:50px" data-edit-id="s4-title" data-edit-kind="heading">인형을 등불 쪽으로 당기면<br>그림자가 커지고 흐려진다</h2>
+      <div class="pp rod" style="--x:110px;--y:300px;--w:170px;--i:1;--rx:44%;--ry:84%;--ra:0deg" role="img" aria-label="막에 붙인 토끼 인형의 작고 또렷한 그림자" data-edit-id="s4-small" data-edit-kind="image"><svg class="sh" viewBox="0 0 140 120"><use href="#rabbit"/></svg></div>
+      <p class="st pp t-b" style="--x:310px;--y:350px;--w:260px;--i:2" data-edit-id="s4-small-cap" data-edit-kind="caption">막에 붙이면<br><b>작고 또렷하다</b></p>
+      <div class="pp" style="--x:640px;--y:150px;--w:360px;--i:2;--from:-120px" role="img" aria-label="등불 가까이 당긴 같은 인형의 크고 흐린 그림자" data-edit-id="s4-big" data-edit-kind="image"><div class="pull" style="transform-origin:30% 90%;filter:blur(6px)"><svg class="sh" viewBox="0 0 140 120" style="display:block;width:100%;height:auto;opacity:.86"><use href="#rabbit"/></svg></div></div>
+      <p class="st pp t-b" style="--x:640px;--y:474px;--w:360px;--i:3;text-align:center" data-edit-id="s4-big-cap" data-edit-kind="caption">등불 가까이 당기면<br><b>크고 흐리다</b></p>
+      <p class="st pp t-tag" style="--x:860px;--y:84px;--w:290px;--i:3;text-align:right;font-size:22px" data-edit-id="s4-note" data-edit-kind="text">불빛이 작은 점에 가까울수록 가장자리가 또렷하고, 넓게 퍼질수록 흐려진다</p>
+    </div>
+  </section>
+
+  <section class="scene" aria-label="5장 · 하루 세 번 공연" data-edit-id="s5" data-edit-kind="section">
+    <div class="scr">
+      <div class="pp" style="--x:150px;--y:92px;--w:108px;--i:0;--from:0px;--fromy:-280px" aria-hidden="true"><svg class="sh sway" viewBox="0 0 80 210"><use href="#lantern"/></svg></div>
+      <div class="pp" style="--x:530px;--y:132px;--w:108px;--i:1;--from:0px;--fromy:-280px" aria-hidden="true"><svg class="sh sway" viewBox="0 0 80 210"><use href="#lantern"/></svg></div>
+      <div class="pp" style="--x:870px;--y:72px;--w:108px;--i:2;--from:0px;--fromy:-280px" aria-hidden="true"><svg class="sh sway" viewBox="0 0 80 210"><use href="#lantern"/></svg></div>
+      <div class="st pp" style="--x:276px;--y:176px;--i:1;--from:-60px" data-edit-id="s5-t1" data-edit-kind="metric"><p class="t-num">11:00</p><p class="t-b">첫째·둘째 방</p></div>
+      <div class="st pp" style="--x:656px;--y:216px;--i:2;--from:-60px" data-edit-id="s5-t2" data-edit-kind="metric"><p class="t-num">14:00</p><p class="t-b">셋째 방</p></div>
+      <div class="st pp" style="--x:996px;--y:156px;--i:3;--from:-60px" data-edit-id="s5-t3" data-edit-kind="metric"><p class="t-num">17:00</p><p class="t-b">넷째·다섯째 방</p></div>
+      <div class="st pp" style="--x:70px;--y:448px;--i:4;--from:-80px" data-edit-id="s5-head" data-edit-kind="group">
+        <h2 class="t-h" data-edit-id="s5-title" data-edit-kind="heading">하루 세 번, 20분씩 막이 오른다</h2>
+        <p class="t-b" style="margin-top:14px" data-edit-id="s5-note" data-edit-kind="text">막 앞 자리는 회마다 30석 · 가상 일정</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="scene" aria-label="6장 · 막 뒤에 직접 서 보기" data-edit-id="s6" data-edit-kind="section">
+    <div class="scr">
+      <div class="st pp" style="--x:70px;--y:60px;--w:600px;--i:0;--from:-80px" data-edit-id="s6-head" data-edit-kind="group">
+        <p class="t-tag" data-edit-id="s6-tag" data-edit-kind="text">체험 · 하루 두 번 · 한 번에 12명 · 40분(가상)</p>
+        <h2 class="t-h" style="margin-top:12px" data-edit-id="s6-title" data-edit-kind="heading">막 뒤에 직접 서 본다</h2>
+      </div>
+      <ol class="st pp t-b" style="--x:74px;--y:270px;--w:560px;--i:1;--from:-80px;list-style:none;font-size:28px;line-height:2" data-edit-id="s6-steps" data-edit-kind="list">
+        <li>1 &nbsp;두꺼운 종이에 동물을 그린다</li>
+        <li>2 &nbsp;가위로 오려 막대를 붙인다</li>
+        <li>3 &nbsp;등불 앞에서 멀리, 가까이 움직여 본다</li>
+      </ol>
+      <div class="pp" style="--x:700px;--y:110px;--w:330px;--i:2;--from:200px" role="img" aria-label="종이를 자르는 가위 그림자" data-edit-id="s6-scissors" data-edit-kind="image"><svg class="sh" viewBox="0 0 220 120" style="transform:rotate(-16deg)"><use href="#sc-b"/><use class="snip" href="#sc-a"/></svg></div>
+      <div class="pp rod" style="--x:820px;--y:300px;--w:250px;--i:3;--from:220px;--rx:48%;--ry:88%;--ra:-3deg" role="img" aria-label="막대에 붙인 종이 토끼 인형" data-edit-id="s6-rabbit" data-edit-kind="image"><svg class="sh" viewBox="0 0 140 120"><g class="bob"><use href="#rabbit"/></g></svg></div>
+    </div>
+  </section>
+
+  <section class="scene" aria-label="7장 · 마무리" data-edit-id="s7" data-edit-kind="section">
+    <div class="scr">
+      <div class="pp moon" style="--x:1000px;--y:60px;--w:110px;height:110px;--i:0;--from:0px" aria-hidden="true"></div>
+      <div class="pp" style="--x:0px;--y:470px;--w:1200px;--i:0;--from:0px" aria-hidden="true"><svg class="sh" viewBox="0 0 1200 170"><use href="#hills"/></svg></div>
+      <div class="pp" style="--x:1000px;--y:330px;--w:200px;--i:1;--from:160px" aria-hidden="true"><svg class="sh" viewBox="0 0 240 300" style="transform:scaleX(-1)"><use href="#pine"/></svg></div>
+      <div class="st pp" style="--x:80px;--y:70px;--i:1;--from:-80px" data-edit-id="s7-head" data-edit-kind="group">
+        <p class="t-tag" data-edit-id="s7-tag" data-edit-kind="text">솔내마을 회관 2층 · 관람 무료</p>
+        <h2 class="t-hero" style="font-size:84px;margin-top:16px" data-edit-id="s7-title" data-edit-kind="heading">1월 3일부터 31일까지<br>등불을 켠다</h2>
+        <p class="t-b" style="margin-top:18px" data-edit-id="s7-sub" data-edit-kind="text">월요일은 쉰다 · 전시 일정과 장소는 모두 가상이다</p>
+      </div>
+      <div class="pp rod" style="--x:560px;--y:420px;--w:300px;--i:2;--from:-260px;--rx:58%;--ry:40%;--ra:10deg" role="img" aria-label="고개를 넘어가는 호랑이" data-edit-id="s7-tiger" data-edit-kind="image"><svg class="sh" viewBox="0 0 300 170"><g class="bob"><use href="#tiger"/></g></svg></div>
+      <p class="st pp light" style="--x:0px;--y:604px;--w:1200px;--i:3;--from:0px;text-align:center;font:600 18px/1 var(--sans)" data-edit-id="s7-foot" data-edit-kind="footer">견본 · 가상 자료</p>
+    </div>
+  </section>
+
+  <div class="hud" aria-hidden="true"><span data-counter>1 / 7</span><span class="bar"><i data-progress></i></span><span>← → 넘기기 · P 멈춤</span></div>
+</main>
+<script>
+/* 발표 런타임: 화면 맞춤, 장면 넘기기(키보드·클릭·#번호), 움직임 다시 재생. 스크립트가 없으면 장면이 위아래로 쌓여 그대로 읽힌다. */
+(function () {
+  var root = document.documentElement, deck = document.querySelector(".deck");
+  var scenes = [].slice.call(document.querySelectorAll(".scene"));
+  if (!deck || !scenes.length) return;
+  root.classList.add("is-deck");
+  var cur = -1, counter = document.querySelector("[data-counter]"), bar = document.querySelector("[data-progress]");
+  function fit() { deck.style.transform = "scale(" + Math.min(innerWidth / 1280, innerHeight / 720) + ")"; }
+  function step(d) { var n = cur + d; while (scenes[n] && scenes[n].hasAttribute("data-hidden")) n += d; if (scenes[n]) go(n); }
+  function go(n, quiet) {
+    n = Math.max(0, Math.min(scenes.length - 1, n));
+    if (n === cur) return;
+    var prev = scenes[cur];
+    if (prev) {
+      prev.classList.remove("is-active");
+      prev.classList.add("is-leaving");
+      setTimeout(function () { prev.classList.remove("is-leaving"); }, 700);
+    }
+    var next = scenes[n];
+    void next.offsetWidth;
+    next.classList.add("is-active");
+    cur = n;
+    if (counter) counter.textContent = n + 1 + " / " + scenes.length;
+    if (bar) bar.style.transform = "scaleX(" + (n + 1) / scenes.length + ")";
+    if (!quiet) history.replaceState(null, "", "#" + (n + 1));
+  }
+  addEventListener("keydown", function (e) {
+    if (["ArrowRight", "ArrowDown", "PageDown", " ", "Enter"].indexOf(e.key) > -1) { e.preventDefault(); step(1); }
+    else if (["ArrowLeft", "ArrowUp", "PageUp", "Backspace"].indexOf(e.key) > -1) { e.preventDefault(); step(-1); }
+    else if (e.key === "Home") go(0);
+    else if (e.key === "End") go(scenes.length - 1);
+    else if (e.key === "p" || e.key === "P") root.classList.toggle("is-paused");
+  });
+  deck.addEventListener("click", function (e) {
+    if (e.target.closest("a,button,input,label")) return;
+    var r = deck.getBoundingClientRect();
+    step(e.clientX < r.left + r.width / 3 ? -1 : 1);
+  });
+  addEventListener("resize", fit);
+  addEventListener("hashchange", function () { var h = parseInt(location.hash.slice(1), 10); if (h > 0) go(h - 1, true); });
+  fit();
+  var start = parseInt(location.hash.slice(1), 10);
+  go(start > 0 ? start - 1 : 0, true);
+})();
+</script>
+</body>
+</html>

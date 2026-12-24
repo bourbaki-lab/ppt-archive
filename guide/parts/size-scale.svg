@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="560" viewBox="0 0 560 280" role="img" aria-label="같은 바닥선에 세운 용지">
+<rect x="62" y="124.05" width="58.46000000000001" height="82.95" rx="0" fill="color-mix(in oklab,var(--main,#14746e) 16%,var(--paper,#fffefa))" stroke="var(--main,#14746e)"/>
+<text x="91.23" y="195" text-anchor="middle" fill="var(--ink,#172f37)" font-size="17" font-weight="700">A5</text>
+<text x="91.23" y="236" text-anchor="middle" fill="var(--ink,#172f37)" font-size="15" font-weight="500">21 cm</text>
+<rect x="217" y="89.685" width="82.95" height="117.315" rx="0" fill="color-mix(in oklab,var(--main,#14746e) 34%,var(--paper,#fffefa))" stroke="var(--main,#14746e)"/>
+<text x="258.475" y="195" text-anchor="middle" fill="var(--ink,#172f37)" font-size="17" font-weight="700">A4</text>
+<text x="258.475" y="236" text-anchor="middle" fill="var(--ink,#172f37)" font-size="15" font-weight="500">29.7 cm</text>
+<rect x="372" y="41.099999999999994" width="117.315" height="165.9" rx="0" fill="color-mix(in oklab,var(--main,#14746e) 56%,var(--paper,#fffefa))" stroke="var(--main,#14746e)"/>
+<text x="430.6575" y="195" text-anchor="middle" fill="var(--ink,#172f37)" font-size="17" font-weight="700">A3</text>
+<text x="430.6575" y="236" text-anchor="middle" fill="var(--ink,#172f37)" font-size="15" font-weight="500">42 cm</text>
+<line x1="28" y1="207" x2="529" y2="207" stroke="var(--ink,#172f37)" stroke-width="1"/>
+</svg>

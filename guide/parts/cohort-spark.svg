@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="560" viewBox="0 0 560 280" role="img" aria-label="세 지점의 월별 미니 추세">
+<text x="23" y="38" text-anchor="start" fill="var(--muted,#455d65)" font-size="14" font-weight="500">지점</text>
+<text x="162" y="38" text-anchor="start" fill="var(--muted,#455d65)" font-size="14" font-weight="500">1월 → 4월</text>
+<text x="433" y="38" text-anchor="start" fill="var(--muted,#455d65)" font-size="14" font-weight="500">4월 대출</text>
+<line x1="16" y1="109" x2="540" y2="109" stroke="var(--line,#a3b5b5)" stroke-width="1"/>
+<text x="23" y="88" text-anchor="start" fill="var(--ink,#172f37)" font-size="17" font-weight="500">중앙관</text>
+<polyline points="168,91.8 230,88.2 292,77.4 354,70.2" fill="none" stroke="var(--main,#14746e)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="354" cy="70.2" r="4" fill="var(--main,#14746e)"/>
+<text x="465" y="88" text-anchor="middle" fill="var(--main,#14746e)" font-size="18" font-weight="700">14권</text>
+<line x1="16" y1="171" x2="540" y2="171" stroke="var(--line,#a3b5b5)" stroke-width="1"/>
+<text x="23" y="150" text-anchor="start" fill="var(--ink,#172f37)" font-size="17" font-weight="500">진달래관</text>
+<polyline points="168,132.2 230,143 292,146.6 354,153.8" fill="none" stroke="var(--point,#aa4829)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="354" cy="153.8" r="4" fill="var(--point,#aa4829)"/>
+<text x="465" y="150" text-anchor="middle" fill="var(--point,#aa4829)" font-size="18" font-weight="700">8권</text>
+<line x1="16" y1="233" x2="540" y2="233" stroke="var(--line,#a3b5b5)" stroke-width="1"/>
+<text x="23" y="212" text-anchor="start" fill="var(--ink,#172f37)" font-size="17" font-weight="500">별관</text>
+<polyline points="168,215.8 230,197.8 292,212.2 354,201.4" fill="none" stroke="var(--third,#386388)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="354" cy="201.4" r="4" fill="var(--third,#386388)"/>
+<text x="465" y="212" text-anchor="middle" fill="var(--third,#386388)" font-size="18" font-weight="700">12권</text>
+</svg>

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="560" viewBox="0 0 560 280" role="img" aria-label="같은 크기로 보는 여섯 구역">
+<polygon points="144.97,102.5 106,125 67.03,102.5 67.03,57.5 106,35 144.97,57.5" fill="color-mix(in oklab,var(--main,#14746e) 42%,var(--paper,#fffefa))" stroke="var(--paper,#fffefa)" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="106" y="77" text-anchor="middle" fill="var(--ink,#172f37)" font-size="13" font-weight="500">서림</text>
+<text x="106" y="97" text-anchor="middle" fill="var(--ink,#172f37)" font-size="16" font-weight="700">16명</text>
+<polygon points="224.97,102.5 186,125 147.03,102.5 147.03,57.5 186,35 224.97,57.5" fill="var(--main,#14746e)" stroke="var(--paper,#fffefa)" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="186" y="77" text-anchor="middle" fill="var(--paper,#fffefa)" font-size="13" font-weight="500">북문</text>
+<text x="186" y="97" text-anchor="middle" fill="var(--paper,#fffefa)" font-size="16" font-weight="700">36명</text>
+<polygon points="304.97,102.5 266,125 227.03,102.5 227.03,57.5 266,35 304.97,57.5" fill="color-mix(in oklab,var(--ink,#172f37) 11%,var(--paper,#fffefa))" stroke="var(--paper,#fffefa)" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="266" y="77" text-anchor="middle" fill="var(--ink,#172f37)" font-size="13" font-weight="500">동산</text>
+<text x="266" y="97" text-anchor="middle" fill="var(--ink,#172f37)" font-size="16" font-weight="700">9명</text>
+<polygon points="184.97,171.5 146,194 107.03,171.5 107.03,126.5 146,104 184.97,126.5" fill="color-mix(in oklab,var(--main,#14746e) 42%,var(--paper,#fffefa))" stroke="var(--paper,#fffefa)" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="146" y="146" text-anchor="middle" fill="var(--ink,#172f37)" font-size="13" font-weight="500">강변</text>
+<text x="146" y="166" text-anchor="middle" fill="var(--ink,#172f37)" font-size="16" font-weight="700">25명</text>
+<polygon points="264.97,171.5 226,194 187.03,171.5 187.03,126.5 226,104 264.97,126.5" fill="var(--main,#14746e)" stroke="var(--paper,#fffefa)" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="226" y="146" text-anchor="middle" fill="var(--paper,#fffefa)" font-size="13" font-weight="500">중앙</text>
+<text x="226" y="166" text-anchor="middle" fill="var(--paper,#fffefa)" font-size="16" font-weight="700">49명</text>
+<polygon points="344.97,171.5 306,194 267.03,171.5 267.03,126.5 306,104 344.97,126.5" fill="color-mix(in oklab,var(--ink,#172f37) 11%,var(--paper,#fffefa))" stroke="var(--paper,#fffefa)" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="306" y="146" text-anchor="middle" fill="var(--ink,#172f37)" font-size="13" font-weight="500">들녘</text>
+<text x="306" y="166" text-anchor="middle" fill="var(--ink,#172f37)" font-size="16" font-weight="700">4명</text>
+<rect x="370" y="65" width="22" height="22" rx="0" fill="var(--main,#14746e)"/>
+<text x="401" y="82" text-anchor="start" fill="var(--ink,#172f37)" font-size="14" font-weight="500">30명 이상</text>
+<rect x="370" y="109" width="22" height="22" rx="0" fill="color-mix(in oklab,var(--main,#14746e) 42%,var(--paper,#fffefa))"/>
+<text x="401" y="126" text-anchor="start" fill="var(--ink,#172f37)" font-size="14" font-weight="500">15~29명</text>
+<rect x="370" y="153" width="22" height="22" rx="0" fill="color-mix(in oklab,var(--ink,#172f37) 11%,var(--paper,#fffefa))"/>
+<text x="401" y="170" text-anchor="start" fill="var(--ink,#172f37)" font-size="14" font-weight="500">14명 이하</text>
+<text x="61" y="231" text-anchor="start" fill="var(--muted,#455d65)" font-size="14" font-weight="500">한 칸 = 한 구역 · 위치는 지리적 근사</text>
+</svg>

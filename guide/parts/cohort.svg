@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="560" viewBox="0 0 560 280" role="img" aria-label="가입 집단별 다음 주 재방문">
+<text x="188" y="36" text-anchor="middle" fill="var(--ink,#172f37)" font-size="15" font-weight="500">가입 주</text>
+<text x="309" y="36" text-anchor="middle" fill="var(--ink,#172f37)" font-size="15" font-weight="500">+1주</text>
+<text x="430" y="36" text-anchor="middle" fill="var(--ink,#172f37)" font-size="15" font-weight="500">+2주</text>
+<text x="21" y="82" text-anchor="start" fill="var(--ink,#172f37)" font-size="16" font-weight="500">1주 가입</text>
+<rect x="130" y="50" width="113" height="50" rx="0" fill="var(--main,#14746e)"/>
+<text x="186" y="82" text-anchor="middle" fill="var(--paper,#fffefa)" font-size="18" font-weight="700">100%</text>
+<rect x="251" y="50" width="113" height="50" rx="0" fill="color-mix(in oklab,var(--main,#14746e) 40%,var(--paper,#fffefa))"/>
+<text x="307" y="82" text-anchor="middle" fill="var(--ink,#172f37)" font-size="18" font-weight="700">70%</text>
+<rect x="372" y="50" width="113" height="50" rx="0" fill="color-mix(in oklab,var(--main,#14746e) 40%,var(--paper,#fffefa))"/>
+<text x="428" y="82" text-anchor="middle" fill="var(--ink,#172f37)" font-size="18" font-weight="700">60%</text>
+<text x="21" y="142" text-anchor="start" fill="var(--ink,#172f37)" font-size="16" font-weight="500">2주 가입</text>
+<rect x="130" y="110" width="113" height="50" rx="0" fill="var(--main,#14746e)"/>
+<text x="186" y="142" text-anchor="middle" fill="var(--paper,#fffefa)" font-size="18" font-weight="700">100%</text>
+<rect x="251" y="110" width="113" height="50" rx="0" fill="color-mix(in oklab,var(--main,#14746e) 40%,var(--paper,#fffefa))"/>
+<text x="307" y="142" text-anchor="middle" fill="var(--ink,#172f37)" font-size="18" font-weight="700">60%</text>
+<rect x="372" y="110" width="113" height="50" rx="0" fill="color-mix(in oklab,var(--ink,#172f37) 6%,var(--paper,#fffefa))"/>
+<text x="428" y="142" text-anchor="middle" fill="var(--ink,#172f37)" font-size="18" font-weight="700">—</text>
+<text x="21" y="202" text-anchor="start" fill="var(--ink,#172f37)" font-size="16" font-weight="500">3주 가입</text>
+<rect x="130" y="170" width="113" height="50" rx="0" fill="var(--main,#14746e)"/>
+<text x="186" y="202" text-anchor="middle" fill="var(--paper,#fffefa)" font-size="18" font-weight="700">100%</text>
+<rect x="251" y="170" width="113" height="50" rx="0" fill="color-mix(in oklab,var(--ink,#172f37) 6%,var(--paper,#fffefa))"/>
+<text x="307" y="202" text-anchor="middle" fill="var(--ink,#172f37)" font-size="18" font-weight="700">—</text>
+<rect x="372" y="170" width="113" height="50" rx="0" fill="color-mix(in oklab,var(--ink,#172f37) 6%,var(--paper,#fffefa))"/>
+<text x="428" y="202" text-anchor="middle" fill="var(--ink,#172f37)" font-size="18" font-weight="700">—</text>
+<text x="130" y="253" text-anchor="start" fill="var(--muted,#455d65)" font-size="13" font-weight="500">—  관측 전</text>
+</svg>

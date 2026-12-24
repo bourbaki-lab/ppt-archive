@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="560" viewBox="0 0 560 280" role="img" aria-label="예약과 재방문이 모두 많은 구역">
+<polygon points="39,55 101,31 165,52 146,114 87,124 47,102" fill="color-mix(in oklab,var(--main,#14746e) 50%,var(--paper,#fffefa))" stroke="var(--paper,#fffefa)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="165,52 215,33 257,59 250,109 200,124 146,114" fill="var(--third,#386388)" stroke="var(--paper,#fffefa)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="257,59 293,47 329,77 315,123 276,139 250,109" fill="color-mix(in oklab,var(--fourth,#c08a3e) 70%,var(--paper,#fffefa))" stroke="var(--paper,#fffefa)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="47,102 87,124 146,114 157,170 115,196 69,185 52,158" fill="color-mix(in oklab,var(--ink,#172f37) 11%,var(--paper,#fffefa))" stroke="var(--paper,#fffefa)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="146,114 200,124 250,109 243,171 209,193 157,170" fill="var(--third,#386388)" stroke="var(--paper,#fffefa)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="250,109 276,139 315,123 312,165 259,194 243,171" fill="color-mix(in oklab,var(--ink,#172f37) 11%,var(--paper,#fffefa))" stroke="var(--paper,#fffefa)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="99" y="89" text-anchor="middle" fill="var(--ink,#172f37)" font-size="14" font-weight="700">서림</text>
+<text x="196" y="84" text-anchor="middle" fill="var(--paper,#fffefa)" font-size="14" font-weight="700">북문</text>
+<text x="287" y="97" text-anchor="middle" fill="var(--ink,#172f37)" font-size="14" font-weight="700">동산</text>
+<text x="97" y="162" text-anchor="middle" fill="var(--ink,#172f37)" font-size="14" font-weight="700">강변</text>
+<text x="193" y="157" text-anchor="middle" fill="var(--paper,#fffefa)" font-size="14" font-weight="700">중앙</text>
+<text x="276" y="165" text-anchor="middle" fill="var(--ink,#172f37)" font-size="14" font-weight="700">들녘</text>
+<text x="415" y="49" text-anchor="middle" fill="var(--ink,#172f37)" font-size="15" font-weight="700">두 비율의 조합</text>
+<rect x="404" y="73" width="47" height="37" rx="0" fill="color-mix(in oklab,var(--main,#14746e) 50%,var(--paper,#fffefa))"/>
+<rect x="453" y="73" width="47" height="37" rx="0" fill="var(--third,#386388)"/>
+<rect x="404" y="112" width="47" height="37" rx="0" fill="color-mix(in oklab,var(--ink,#172f37) 11%,var(--paper,#fffefa))"/>
+<rect x="453" y="112" width="47" height="37" rx="0" fill="color-mix(in oklab,var(--fourth,#c08a3e) 70%,var(--paper,#fffefa))"/>
+<text x="395" y="95" text-anchor="end" fill="var(--muted,#455d65)" font-size="12" font-weight="500">≥50%</text>
+<text x="395" y="135" text-anchor="end" fill="var(--muted,#455d65)" font-size="12" font-weight="500">&lt;50%</text>
+<text x="425" y="171" text-anchor="middle" fill="var(--muted,#455d65)" font-size="12" font-weight="500">&lt;40%</text>
+<text x="473" y="171" text-anchor="middle" fill="var(--muted,#455d65)" font-size="12" font-weight="500">≥40%</text>
+<text x="455" y="192" text-anchor="middle" fill="var(--muted,#455d65)" font-size="12" font-weight="500">예약률 →</text>
+<text x="397" y="65" text-anchor="end" fill="var(--muted,#455d65)" font-size="12" font-weight="500">재방문율 ↑</text>
+<text x="39" y="244" text-anchor="start" fill="var(--muted,#455d65)" font-size="14" font-weight="500">가상 구역 · 북문과 중앙은 두 기준 모두 충족</text>
+</svg>

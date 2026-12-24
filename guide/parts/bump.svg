@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="560" viewBox="0 0 560 280" role="img" aria-label="과학이 문학을 앞선 달">
+<line x1="115" y1="42" x2="115" y2="213" stroke="color-mix(in oklab,var(--line,#a3b5b5) 55%,var(--paper,#fffefa))" stroke-width="1"/>
+<text x="115" y="240" text-anchor="middle" fill="var(--muted,#455d65)" font-size="14" font-weight="500">1월</text>
+<line x1="223" y1="42" x2="223" y2="213" stroke="color-mix(in oklab,var(--line,#a3b5b5) 55%,var(--paper,#fffefa))" stroke-width="1"/>
+<text x="223" y="240" text-anchor="middle" fill="var(--muted,#455d65)" font-size="14" font-weight="500">2월</text>
+<line x1="331" y1="42" x2="331" y2="213" stroke="color-mix(in oklab,var(--line,#a3b5b5) 55%,var(--paper,#fffefa))" stroke-width="1"/>
+<text x="331" y="240" text-anchor="middle" fill="var(--muted,#455d65)" font-size="14" font-weight="500">3월</text>
+<line x1="439" y1="42" x2="439" y2="213" stroke="color-mix(in oklab,var(--line,#a3b5b5) 55%,var(--paper,#fffefa))" stroke-width="1"/>
+<text x="439" y="240" text-anchor="middle" fill="var(--muted,#455d65)" font-size="14" font-weight="500">4월</text>
+<text x="28" y="60" text-anchor="start" fill="var(--ink,#172f37)" font-size="15" font-weight="500">1위</text>
+<text x="28" y="133" text-anchor="start" fill="var(--ink,#172f37)" font-size="15" font-weight="500">2위</text>
+<text x="28" y="206" text-anchor="start" fill="var(--ink,#172f37)" font-size="15" font-weight="500">3위</text>
+<polyline points="115,55 223,128 331,201 439,128" fill="none" stroke="var(--main,#14746e)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="115" cy="55" r="5" fill="var(--main,#14746e)"/>
+<circle cx="223" cy="128" r="5" fill="var(--main,#14746e)"/>
+<circle cx="331" cy="201" r="5" fill="var(--main,#14746e)"/>
+<circle cx="439" cy="128" r="5" fill="var(--main,#14746e)"/>
+<text x="455" y="133" text-anchor="start" fill="var(--main,#14746e)" font-size="15" font-weight="500">문학</text>
+<polyline points="115,128 223,55 331,55 439,55" fill="none" stroke="var(--point,#aa4829)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="115" cy="128" r="5" fill="var(--point,#aa4829)"/>
+<circle cx="223" cy="55" r="5" fill="var(--point,#aa4829)"/>
+<circle cx="331" cy="55" r="5" fill="var(--point,#aa4829)"/>
+<circle cx="439" cy="55" r="5" fill="var(--point,#aa4829)"/>
+<text x="455" y="60" text-anchor="start" fill="var(--point,#aa4829)" font-size="15" font-weight="500">과학</text>
+<polyline points="115,201 223,201 331,128 439,201" fill="none" stroke="var(--third,#386388)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="115" cy="201" r="5" fill="var(--third,#386388)"/>
+<circle cx="223" cy="201" r="5" fill="var(--third,#386388)"/>
+<circle cx="331" cy="128" r="5" fill="var(--third,#386388)"/>
+<circle cx="439" cy="201" r="5" fill="var(--third,#386388)"/>
+<text x="455" y="206" text-anchor="start" fill="var(--third,#386388)" font-size="15" font-weight="500">예술</text>
+</svg>

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="560" viewBox="0 0 560 280" role="img" aria-label="탁상 스탠드의 세 부분">
+<rect x="138" y="210" width="180" height="13" rx="5" fill="var(--main,#14746e)"/>
+<polyline points="201,209 244,139 206,85" fill="none" stroke="var(--ink,#172f37)" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="244" cy="139" r="11" fill="var(--main,#14746e)"/>
+<polygon points="177,73 211,58 233,88 158,113" fill="color-mix(in oklab,var(--main,#14746e) 38%,var(--paper,#fffefa))" stroke="var(--main,#14746e)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<line x1="211" y1="70" x2="338" y2="46" stroke="var(--point,#aa4829)" stroke-width="1.5"/>
+<circle cx="211" cy="70" r="3" fill="var(--point,#aa4829)"/>
+<text x="347" y="51" text-anchor="start" fill="var(--ink,#172f37)" font-size="15" font-weight="500">갓  /  빛의 방향</text>
+<line x1="248" y1="139" x2="338" y2="131" stroke="var(--point,#aa4829)" stroke-width="1.5"/>
+<circle cx="248" cy="139" r="3" fill="var(--point,#aa4829)"/>
+<text x="347" y="136" text-anchor="start" fill="var(--ink,#172f37)" font-size="15" font-weight="500">관절  /  각도 조절</text>
+<line x1="296" y1="215" x2="338" y2="213" stroke="var(--point,#aa4829)" stroke-width="1.5"/>
+<circle cx="296" cy="215" r="3" fill="var(--point,#aa4829)"/>
+<text x="347" y="218" text-anchor="start" fill="var(--ink,#172f37)" font-size="15" font-weight="500">받침  /  무게 지지</text>
+</svg>

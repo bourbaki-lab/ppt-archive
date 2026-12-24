@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="560" viewBox="0 0 560 280" role="img" aria-label="중앙에서 두 지점으로 보낸 책">
+<polygon points="39,55 101,31 165,52 146,114 87,124 47,102" fill="color-mix(in oklab,var(--ink,#172f37) 12%,var(--paper,#fffefa))" stroke="var(--paper,#fffefa)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="165,52 215,33 257,59 250,109 200,124 146,114" fill="color-mix(in oklab,var(--ink,#172f37) 12%,var(--paper,#fffefa))" stroke="var(--paper,#fffefa)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="257,59 293,47 329,77 315,123 276,139 250,109" fill="color-mix(in oklab,var(--ink,#172f37) 12%,var(--paper,#fffefa))" stroke="var(--paper,#fffefa)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="47,102 87,124 146,114 157,170 115,196 69,185 52,158" fill="color-mix(in oklab,var(--ink,#172f37) 12%,var(--paper,#fffefa))" stroke="var(--paper,#fffefa)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="146,114 200,124 250,109 243,171 209,193 157,170" fill="color-mix(in oklab,var(--ink,#172f37) 12%,var(--paper,#fffefa))" stroke="var(--paper,#fffefa)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="250,109 276,139 315,123 312,165 259,194 243,171" fill="color-mix(in oklab,var(--ink,#172f37) 12%,var(--paper,#fffefa))" stroke="var(--paper,#fffefa)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<line x1="194" y1="155" x2="102" y2="87" stroke="var(--main,#14746e)" stroke-width="6.0"/>
+<polyline points="106.06,94.97 102,87 110.81,88.54" fill="none" stroke="var(--main,#14746e)" stroke-width="6.0" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="102" cy="87" r="4" fill="var(--main,#14746e)"/>
+<line x1="194" y1="155" x2="284" y2="94" stroke="var(--point,#aa4829)" stroke-width="3.0"/>
+<polyline points="275.13,95.18 284,94 279.62,101.8" fill="none" stroke="var(--point,#aa4829)" stroke-width="3.0" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="284" cy="94" r="4" fill="var(--point,#aa4829)"/>
+<text x="83" y="68" text-anchor="middle" fill="var(--ink,#172f37)" font-size="14" font-weight="700">서림</text>
+<text x="293" y="74" text-anchor="middle" fill="var(--ink,#172f37)" font-size="14" font-weight="700">동산</text>
+<text x="194" y="181" text-anchor="middle" fill="var(--ink,#172f37)" font-size="14" font-weight="700">중앙</text>
+<text x="359" y="72" text-anchor="start" fill="var(--ink,#172f37)" font-size="18" font-weight="700">중앙에서 출발</text>
+<line x1="361" y1="116" x2="402" y2="116" stroke="var(--main,#14746e)" stroke-width="6.0"/>
+<text x="411" y="121" text-anchor="start" fill="var(--ink,#172f37)" font-size="15" font-weight="500">서림 60권</text>
+<line x1="361" y1="161" x2="402" y2="161" stroke="var(--point,#aa4829)" stroke-width="3.0"/>
+<text x="411" y="166" text-anchor="start" fill="var(--ink,#172f37)" font-size="15" font-weight="500">동산 30권</text>
+<text x="39" y="243" text-anchor="start" fill="var(--muted,#455d65)" font-size="14" font-weight="500">주간 도서 이동 · 선 너비 = 운반량</text>
+</svg>

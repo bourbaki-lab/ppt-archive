@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="560" viewBox="0 0 560 280" role="img" aria-label="10분 안에 끝난 요청은 얼마나 될까">
+<line x1="60" y1="220.0" x2="525" y2="220.0" stroke="color-mix(in oklab,var(--line,#a3b5b5) 55%,var(--paper,#fffefa))" stroke-width="1"/>
+<text x="52" y="224.0" text-anchor="end" fill="var(--muted,#455d65)" font-size="12" font-weight="500">0%</text>
+<line x1="60" y1="137.5" x2="525" y2="137.5" stroke="color-mix(in oklab,var(--line,#a3b5b5) 55%,var(--paper,#fffefa))" stroke-width="1"/>
+<text x="52" y="141.5" text-anchor="end" fill="var(--muted,#455d65)" font-size="12" font-weight="500">50%</text>
+<line x1="60" y1="55.0" x2="525" y2="55.0" stroke="color-mix(in oklab,var(--line,#a3b5b5) 55%,var(--paper,#fffefa))" stroke-width="1"/>
+<text x="52" y="59.0" text-anchor="end" fill="var(--muted,#455d65)" font-size="12" font-weight="500">100%</text>
+<line x1="60.0" y1="220" x2="60.0" y2="225" stroke="var(--line,#a3b5b5)" stroke-width="1"/>
+<text x="60.0" y="243" text-anchor="middle" fill="var(--muted,#455d65)" font-size="12" font-weight="500">4</text>
+<line x1="176.25" y1="220" x2="176.25" y2="225" stroke="var(--line,#a3b5b5)" stroke-width="1"/>
+<text x="176.25" y="243" text-anchor="middle" fill="var(--muted,#455d65)" font-size="12" font-weight="500">8</text>
+<line x1="292.5" y1="220" x2="292.5" y2="225" stroke="var(--line,#a3b5b5)" stroke-width="1"/>
+<text x="292.5" y="243" text-anchor="middle" fill="var(--muted,#455d65)" font-size="12" font-weight="500">12</text>
+<line x1="408.75" y1="220" x2="408.75" y2="225" stroke="var(--line,#a3b5b5)" stroke-width="1"/>
+<text x="408.75" y="243" text-anchor="middle" fill="var(--muted,#455d65)" font-size="12" font-weight="500">16</text>
+<line x1="525.0" y1="220" x2="525.0" y2="225" stroke="var(--line,#a3b5b5)" stroke-width="1"/>
+<text x="525.0" y="243" text-anchor="middle" fill="var(--muted,#455d65)" font-size="12" font-weight="500">20</text>
+<line x1="60" y1="220" x2="525" y2="220" stroke="var(--ink,#172f37)" stroke-width="1"/>
+<text x="24" y="27" text-anchor="start" fill="var(--muted,#455d65)" font-size="13" font-weight="500">완료 누적 비율</text>
+<text x="525" y="265" text-anchor="end" fill="var(--muted,#455d65)" font-size="12" font-weight="500">처리 시간(분)</text>
+<polyline points="60,220 118.12,220 118.12,206.25 147.19,206.25 147.19,192.5 176.25,192.5 176.25,165 205.31,165 205.31,151.25 234.38,151.25 234.38,110 292.5,110 292.5,96.25 350.62,96.25 350.62,82.5 408.75,82.5 408.75,68.75 466.88,68.75 466.88,55 525,55" fill="none" stroke="var(--main,#14746e)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+</svg>

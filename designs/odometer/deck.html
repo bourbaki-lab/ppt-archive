@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="ko" data-editable-document="v1">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>숫자 굴림 발표 · 등불나눔재단 2026 한 해 보고 (가상 자료)</title>
+<style>
+:root{--bg:#dfe5ee;--paper:#ffffff;--navy:#132257;--navy-2:#22346f;--mint:#2fd3ae;--mint-dk:#0b8a70;--ink:#132257;--muted:#56617f;--line:#dde3ec;--accent:#2fd3ae;
+  --sans:-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;--mono:Menlo,"SF Mono",monospace;
+  --num:"DIN Alternate","Bahnschrift","Roboto Mono",-apple-system,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%}
+body{background:var(--bg);font-family:var(--sans);color:var(--ink);-webkit-font-smoothing:antialiased;word-break:keep-all}
+/* 기본(스크립트 없음): 장면을 위아래로 쌓고, 숫자 릴이 멈춘 최종 상태를 보여 준다 */
+.deck{display:grid;gap:24px;justify-content:center;padding:24px 0}
+.scene{position:relative;width:1280px;height:720px;overflow:hidden;background:radial-gradient(120% 90% at 50% 0%,#ffffff 55%,#eef2f7)}
+.hud,.notes{display:none}
+.is-deck,.is-deck body{height:100%;overflow:hidden}
+.is-deck .deck{display:block;position:absolute;left:50%;top:50%;width:1280px;height:720px;margin:-360px 0 0 -640px;padding:0;transform-origin:center;perspective:1800px}
+.is-deck .scene{position:absolute;inset:0;visibility:hidden;backface-visibility:hidden;transform-origin:50% 50% -420px}
+.is-deck .scene.is-active,.is-deck .scene.is-leaving{visibility:visible}
+.is-deck .scene.is-active{z-index:2}
+.is-deck .scene.is-leaving{z-index:3}
+.is-deck .hud{display:flex;position:absolute;left:0;right:0;bottom:0;height:34px;align-items:center;gap:16px;padding:0 44px;font:600 12px/1 var(--mono);color:var(--muted);z-index:10;pointer-events:none}
+.hud .bar{flex:1;height:3px;background:rgba(19,34,87,.12)}
+.hud .bar i{display:block;height:100%;background:var(--accent);transform-origin:left;transform:scaleX(0);transition:transform .5s ease}
+
+/* 계기판 테두리와 눈금 */
+.bezel{position:absolute;inset:16px 16px 40px;border-radius:30px;border:3px solid var(--navy);box-shadow:inset 0 0 0 7px #fff,inset 0 0 0 8.5px #c9d3e2;pointer-events:none}
+.brand{position:absolute;left:64px;top:46px;font:700 15px/1 var(--mono);letter-spacing:.1em;color:var(--muted)}
+.page{position:absolute;right:64px;top:38px;display:flex;align-items:center;gap:10px;font:700 15px/1 var(--mono);color:var(--muted)}
+.scale{position:absolute;left:64px;right:64px;top:82px;height:16px;background:repeating-linear-gradient(90deg,#9aa6bf 0 2px,transparent 2px 16px) 0 100%/100% 8px no-repeat,repeating-linear-gradient(90deg,var(--navy) 0 3px,transparent 3px 96px) 0 100%/100% 16px no-repeat}
+.scale i{transform-origin:left;position:absolute;left:0;bottom:-6px;height:4px;width:var(--w);background:var(--mint);border-radius:2px}
+
+/* 숫자 릴 */
+.odo{display:inline-flex;align-items:center;gap:calc(var(--fs) * .06);padding:calc(var(--fs) * .12) calc(var(--fs) * .14);border-radius:calc(var(--fs) * .16);background:linear-gradient(#22346f,#0f1b47);box-shadow:inset 0 2px 0 rgba(255,255,255,.14),0 0 0 4px #fff,0 0 0 7px var(--navy),0 14px 28px rgba(19,34,87,.2);font-size:var(--fs);vertical-align:middle}
+.reel{position:relative;display:block;width:.64em;height:1.16em;overflow:hidden;border-radius:.07em;background:linear-gradient(#bcc6da,#fff 30%,#fff 70%,#bcc6da);font:700 1em/1.16em var(--num);color:var(--navy);text-align:center;font-variant-numeric:tabular-nums}
+.reel.mint{background:linear-gradient(#1aa688,#7ff0d6 30%,#7ff0d6 70%,#1aa688);color:#06352b}
+.reel i{font-style:normal;color:transparent}
+.reel::after{content:"0\A 1\A 2\A 3\A 4\A 5\A 6\A 7\A 8\A 9\A 0\A 1\A 2\A 3\A 4\A 5\A 6\A 7\A 8\A 9\A 0\A 1\A 2\A 3\A 4\A 5\A 6\A 7\A 8\A 9\A 0";position:absolute;left:0;right:0;top:0;white-space:pre;transform:translateY(calc((var(--c) * 10 + var(--d)) * -1.16em))}
+.reel::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(rgba(10,22,70,.28),transparent 26%,transparent 74%,rgba(10,22,70,.28)),linear-gradient(transparent calc(50% - .5px),rgba(10,22,70,.08) 50%,transparent calc(50% + .5px))}
+.sep{font:700 .62em/1 var(--num);color:#e8efff;align-self:flex-end;margin:0 -.02em .08em}
+.unit{font:800 52px/1 var(--sans);color:var(--navy);margin-left:18px;vertical-align:middle}
+
+.abs{position:absolute}
+.kick{font:700 22px/1 var(--sans);color:var(--mint-dk)}
+.h{font:800 48px/1.2 var(--sans);letter-spacing:-.03em;color:var(--navy)}
+.lead{font:500 26px/1.5 var(--sans);color:var(--muted)}
+.txt{font:500 24px/1.5 var(--sans);color:var(--ink)}
+.chip{display:inline-block;padding:6px 14px;border-radius:999px;background:#e3faf4;color:var(--mint-dk);font:800 22px/1.2 var(--sans)}
+.card{position:absolute;background:#fff;border:2px solid var(--line);border-radius:22px;box-shadow:0 10px 24px rgba(19,34,87,.07)}
+.row{display:flex;align-items:center;gap:22px;height:96px;border-bottom:1px solid var(--line)}
+.row b{width:190px;font:700 24px/1.3 var(--sans);color:var(--ink)}
+.meter{flex:1;height:18px;border-radius:9px;background:#eef2f7;overflow:hidden}
+.meter i{display:block;height:100%;width:var(--w);background:linear-gradient(90deg,var(--navy-2),var(--mint));border-radius:9px;transform-origin:left}
+.dial{position:absolute}
+.dial .needle{transform-box:view-box;transform-origin:200px 200px;transform:rotate(var(--a))}
+
+/* ── 움직임 ── 장면은 계기판 드럼처럼 위로 굴러 넘어가고, 숫자는 자리마다 세로 릴이 굴러 멈춘다 */
+.is-deck .scene.is-active{animation:drumIn .72s cubic-bezier(.25,.75,.3,1) both}
+.is-deck .scene.is-active .reel::after{animation:roll calc(.9s + var(--k) * .1s) calc(var(--o,.7s) + var(--k) * .05s) cubic-bezier(.3,.6,.25,1) both}
+.is-deck .scene.is-active .rise{animation:rise .6s calc(.45s + var(--dl,0s)) cubic-bezier(.2,.8,.2,1) both}
+.is-deck .scene.is-active .meter i{animation:grow 1.2s calc(1s + var(--dl,0s)) cubic-bezier(.3,.7,.2,1) both}
+.is-deck .scene.is-active .needle{animation:sweep 1.6s .8s cubic-bezier(.3,.7,.2,1) both}
+.is-deck .scene.is-active .scale i{animation:grow .8s .5s ease-out both}
+.is-deck .scene.is-active .arc{animation:arc 1.4s 1s cubic-bezier(.3,.7,.2,1) both}
+@keyframes arc{from{stroke-dasharray:0 999}}
+@keyframes drumIn{from{transform:rotateX(-80deg);opacity:.2}}
+@keyframes roll{from{transform:translateY(0)}}
+@keyframes rise{from{opacity:0;transform:translateY(24px)}}
+@keyframes grow{from{transform:scaleX(0)}}
+@keyframes sweep{from{transform:rotate(-120deg)}}
+.is-deck .scene.is-leaving{animation:drumOut .6s cubic-bezier(.55,0,.75,.45) both}
+@keyframes drumOut{to{transform:rotateX(80deg);opacity:0}}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:0s!important;animation-delay:0s!important;transition-duration:0s!important}
+}
+.is-paused *,.is-paused *::before,.is-paused *::after{animation-play-state:paused!important}
+/* data-diagram으로 그리는 인포그래픽의 색과 모양. 쓰는 법: guide/diagrams.md */
+.deck{--fig-main:#132257;--fig-point:#0b8a70;--fig-look:soft;--fig-corner:10;--fig-line:2}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="gm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22346f"/><stop offset="1" stop-color="#2fd3ae"/></linearGradient></defs></svg>
+<main class="deck" aria-roledescription="발표" data-edit-id="deck" data-edit-kind="page">
+  <section class="scene" aria-label="1장 · 표지" data-edit-id="s1" data-edit-kind="section">
+    <div class="bezel" aria-hidden="true"></div>
+    <p class="brand" aria-hidden="true">등불나눔재단 · 2026 연간 보고 · 가상 자료</p>
+    <div class="page" aria-hidden="true">장면 <span class="odo" style="--fs:26px;--o:0.55s"><span class="reel" style="--d:0;--k:0;--c:1"><i>0</i></span><span class="reel" style="--d:1;--k:1;--c:2"><i>1</i></span></span> / 07</div>
+    <div class="scale" aria-hidden="true"><i style="--w:14.3%"></i></div>
+    <p class="abs kick rise" style="left:96px;top:160px" data-edit-id="s1-kick" data-edit-kind="text">가상 자료 · 등불나눔재단(가상) 한 해 보고</p>
+    <h1 class="abs h rise" style="left:96px;top:204px;font-size:76px;line-height:1.12;--dl:.1s" data-edit-id="s1-title" data-edit-kind="heading">2026년,<br>숫자로 돌아본<br>한 해</h1>
+    <p class="abs lead rise" style="left:96px;top:478px;width:540px;--dl:.2s" data-edit-id="s1-lead" data-edit-kind="text">모인 돈, 쓴 시간, 함께한 가정을 계기판의 숫자처럼 한 자리씩 굴려 읽는다.</p>
+    <svg class="dial" style="left:676px;top:122px;width:520px;height:520px" viewBox="0 0 400 400" role="img" aria-label="한 해 계기판: 바늘이 1월에서 12월까지 돈다" data-edit-id="s1-dial" data-edit-kind="figure">
+      <circle cx="200" cy="200" r="190" fill="#fff" stroke="#132257" stroke-width="8"/><circle cx="200" cy="200" r="178" fill="none" stroke="#c9d3e2" stroke-width="2"/>
+      <path d="M367.4 170.5A170 170 0 0 1 347.2 285.0" fill="none" stroke="#2fd3ae" stroke-width="10"/>
+      <g stroke="#132257"><path d="M70.1 275.0L52.8 285.0" stroke-width="4"/><path d="M56.8 266.8L45.9 271.8" stroke-width="2"/><path d="M51.5 254.0L40.3 258.1" stroke-width="2"/><path d="M47.4 240.9L35.8 244.0" stroke-width="2"/><path d="M52.3 226.0L32.6 229.5" stroke-width="4"/><path d="M42.6 213.8L30.6 214.8" stroke-width="2"/><path d="M42.0 200.0L30.0 200.0" stroke-width="2"/><path d="M42.6 186.2L30.6 185.2" stroke-width="2"/><path d="M52.3 174.0L32.6 170.5" stroke-width="4"/><path d="M47.4 159.1L35.8 156.0" stroke-width="2"/><path d="M51.5 146.0L40.3 141.9" stroke-width="2"/><path d="M56.8 133.2L45.9 128.2" stroke-width="2"/><path d="M70.1 125.0L52.8 115.0" stroke-width="4"/><path d="M70.6 109.4L60.7 102.5" stroke-width="2"/><path d="M79.0 98.4L69.8 90.7" stroke-width="2"/><path d="M88.3 88.3L79.8 79.8" stroke-width="2"/><path d="M103.6 85.1L90.7 69.8" stroke-width="4"/><path d="M109.4 70.6L102.5 60.7" stroke-width="2"/><path d="M121.0 63.2L115.0 52.8" stroke-width="2"/><path d="M133.2 56.8L128.2 45.9" stroke-width="2"/><path d="M148.7 59.0L141.9 40.3" stroke-width="4"/><path d="M159.1 47.4L156.0 35.8" stroke-width="2"/><path d="M172.6 44.4L170.5 32.6" stroke-width="2"/><path d="M186.2 42.6L185.2 30.6" stroke-width="2"/><path d="M200.0 50.0L200.0 30.0" stroke-width="4"/><path d="M213.8 42.6L214.8 30.6" stroke-width="2"/><path d="M227.4 44.4L229.5 32.6" stroke-width="2"/><path d="M240.9 47.4L244.0 35.8" stroke-width="2"/><path d="M251.3 59.0L258.1 40.3" stroke-width="4"/><path d="M266.8 56.8L271.8 45.9" stroke-width="2"/><path d="M279.0 63.2L285.0 52.8" stroke-width="2"/><path d="M290.6 70.6L297.5 60.7" stroke-width="2"/><path d="M296.4 85.1L309.3 69.8" stroke-width="4"/><path d="M311.7 88.3L320.2 79.8" stroke-width="2"/><path d="M321.0 98.4L330.2 90.7" stroke-width="2"/><path d="M329.4 109.4L339.3 102.5" stroke-width="2"/><path d="M329.9 125.0L347.2 115.0" stroke-width="4"/><path d="M343.2 133.2L354.1 128.2" stroke-width="2"/><path d="M348.5 146.0L359.7 141.9" stroke-width="2"/><path d="M352.6 159.1L364.2 156.0" stroke-width="2"/><path d="M347.7 174.0L367.4 170.5" stroke-width="4"/><path d="M357.4 186.2L369.4 185.2" stroke-width="2"/><path d="M358.0 200.0L370.0 200.0" stroke-width="2"/><path d="M357.4 213.8L369.4 214.8" stroke-width="2"/><path d="M347.7 226.0L367.4 229.5" stroke-width="4"/><path d="M352.6 240.9L364.2 244.0" stroke-width="2"/><path d="M348.5 254.0L359.7 258.1" stroke-width="2"/><path d="M343.2 266.8L354.1 271.8" stroke-width="2"/><path d="M329.9 275.0L347.2 285.0" stroke-width="4"/></g><g font-family="DIN Alternate,Bahnschrift,sans-serif" font-weight="700" font-size="22" fill="#132257" text-anchor="middle"><text x="75.9" y="228.9">1</text><text x="75.9" y="185.1">2</text><text x="90.9" y="144.0">3</text><text x="119.0" y="110.5">4</text><text x="156.9" y="88.6">5</text><text x="200.0" y="81.0">6</text><text x="243.1" y="88.6">7</text><text x="281.0" y="110.5">8</text><text x="309.1" y="144.0">9</text><text x="324.1" y="185.1">10</text><text x="324.1" y="228.9">11</text><text x="309.1" y="270.0">12</text></g>
+      <text x="200" y="120" text-anchor="middle" font-size="15" font-weight="700" fill="#56617f" letter-spacing="2">월</text>
+      <g class="needle" style="--a:120deg"><path d="M200 200L194 192L200 44L206 192Z" fill="#2fd3ae"/><circle cx="200" cy="200" r="16" fill="#132257"/><circle cx="200" cy="200" r="6" fill="#2fd3ae"/></g>
+    </svg>
+    <div class="abs" style="left:822px;top:448px"><span class="odo" style="--fs:52px" role="img" aria-label="2026년" data-edit-id="s1-year" data-edit-kind="metric"><span class="reel" style="--d:2;--k:0;--c:1"><i>2</i></span><span class="reel" style="--d:0;--k:1;--c:1"><i>0</i></span><span class="reel" style="--d:2;--k:2;--c:1"><i>2</i></span><span class="reel mint" style="--d:6;--k:3;--c:2"><i>6</i></span></span></div>
+  </section>
+  <section class="scene" aria-label="2장 · 모인 기부금" data-edit-id="s2" data-edit-kind="section">
+    <div class="bezel" aria-hidden="true"></div>
+    <p class="brand" aria-hidden="true">등불나눔재단 · 2026 연간 보고 · 가상 자료</p>
+    <div class="page" aria-hidden="true">장면 <span class="odo" style="--fs:26px;--o:0.55s"><span class="reel" style="--d:0;--k:0;--c:1"><i>0</i></span><span class="reel" style="--d:2;--k:1;--c:2"><i>2</i></span></span> / 07</div>
+    <div class="scale" aria-hidden="true"><i style="--w:28.6%"></i></div>
+    <p class="abs kick rise" style="left:96px;top:148px" data-edit-id="s2-kick" data-edit-kind="text">모인 기부금 · 2026</p>
+    <h2 class="abs h rise" style="left:96px;top:186px;--dl:.08s" data-edit-id="s2-title" data-edit-kind="heading">한 해 동안 2억 8천만 원이 모였다</h2>
+    <div class="abs" style="left:100px;top:300px"><span class="odo" style="--fs:104px" role="img" aria-label="283,460,000원" data-edit-id="s2-total" data-edit-kind="metric"><span class="reel" style="--d:2;--k:0;--c:1"><i>2</i></span><span class="reel" style="--d:8;--k:1;--c:1"><i>8</i></span><span class="reel" style="--d:3;--k:2;--c:1"><i>3</i></span><span class="sep">,</span><span class="reel" style="--d:4;--k:3;--c:1"><i>4</i></span><span class="reel" style="--d:6;--k:4;--c:1"><i>6</i></span><span class="reel" style="--d:0;--k:5;--c:1"><i>0</i></span><span class="sep">,</span><span class="reel" style="--d:0;--k:6;--c:1"><i>0</i></span><span class="reel" style="--d:0;--k:7;--c:1"><i>0</i></span><span class="reel mint" style="--d:0;--k:8;--c:2"><i>0</i></span></span><span class="unit">원</span></div>
+    <div class="abs rise" style="left:96px;top:520px;display:flex;gap:16px;align-items:center;--dl:.5s" data-edit-id="s2-facts" data-edit-kind="group">
+      <span class="txt">보낸 사람</span><span class="odo" style="--fs:34px;--o:1.4s" role="img" aria-label="1,906명" data-edit-id="s2-donors" data-edit-kind="metric"><span class="reel" style="--d:1;--k:0;--c:1"><i>1</i></span><span class="sep">,</span><span class="reel" style="--d:9;--k:1;--c:1"><i>9</i></span><span class="reel" style="--d:0;--k:2;--c:1"><i>0</i></span><span class="reel" style="--d:6;--k:3;--c:2"><i>6</i></span></span><span class="txt">명</span>
+      <span class="chip" style="margin-left:26px">지난해보다 18% 많다</span><span class="chip">정기 후원이 71%</span>
+    </div>
+  </section>
+  <section class="scene" aria-label="3장 · 봉사 시간" data-edit-id="s3" data-edit-kind="section">
+    <div class="bezel" aria-hidden="true"></div>
+    <p class="brand" aria-hidden="true">등불나눔재단 · 2026 연간 보고 · 가상 자료</p>
+    <div class="page" aria-hidden="true">장면 <span class="odo" style="--fs:26px;--o:0.55s"><span class="reel" style="--d:0;--k:0;--c:1"><i>0</i></span><span class="reel" style="--d:3;--k:1;--c:2"><i>3</i></span></span> / 07</div>
+    <div class="scale" aria-hidden="true"><i style="--w:42.9%"></i></div>
+    <p class="abs kick rise" style="left:96px;top:148px" data-edit-id="s3-kick" data-edit-kind="text">자원봉사 시간</p>
+    <h2 class="abs h rise" style="left:96px;top:186px;--dl:.08s" data-edit-id="s3-title" data-edit-kind="heading">316명이 1만 2천 시간을 냈다</h2>
+    <div class="abs" style="left:100px;top:310px"><span class="odo" style="--fs:132px" role="img" aria-label="12,480시간" data-edit-id="s3-hours" data-edit-kind="metric"><span class="reel" style="--d:1;--k:0;--c:1"><i>1</i></span><span class="reel" style="--d:2;--k:1;--c:1"><i>2</i></span><span class="sep">,</span><span class="reel" style="--d:4;--k:2;--c:1"><i>4</i></span><span class="reel" style="--d:8;--k:3;--c:1"><i>8</i></span><span class="reel mint" style="--d:0;--k:4;--c:2"><i>0</i></span></span><span class="unit">시간</span></div>
+    <div class="card rise" style="left:880px;top:300px;width:300px;height:250px;padding:30px;--dl:.6s" data-edit-id="s3-card" data-edit-kind="card">
+      <p class="kick" style="color:var(--muted)">한 사람이 평균</p>
+      <p style="margin-top:22px"><span class="odo" style="--fs:56px;--o:1.3s" role="img" aria-label="39.5시간" data-edit-id="s3-avg" data-edit-kind="metric"><span class="reel" style="--d:3;--k:0;--c:1"><i>3</i></span><span class="reel" style="--d:9;--k:1;--c:1"><i>9</i></span><span class="sep">.</span><span class="reel" style="--d:5;--k:2;--c:2"><i>5</i></span></span><span class="unit" style="font-size:30px;margin-left:10px">시간</span></p>
+      <p class="txt" style="margin-top:20px;color:var(--muted)">한 달에 세 시간쯤</p>
+    </div>
+  </section>
+  <section class="scene" aria-label="4장 · 함께한 가정" data-edit-id="s4" data-edit-kind="section">
+    <div class="bezel" aria-hidden="true"></div>
+    <p class="brand" aria-hidden="true">등불나눔재단 · 2026 연간 보고 · 가상 자료</p>
+    <div class="page" aria-hidden="true">장면 <span class="odo" style="--fs:26px;--o:0.55s"><span class="reel" style="--d:0;--k:0;--c:1"><i>0</i></span><span class="reel" style="--d:4;--k:1;--c:2"><i>4</i></span></span> / 07</div>
+    <div class="scale" aria-hidden="true"><i style="--w:57.1%"></i></div>
+    <p class="abs kick rise" style="left:96px;top:148px" data-edit-id="s4-kick" data-edit-kind="text">함께한 가정</p>
+    <h2 class="abs h rise" style="left:96px;top:186px;--dl:.08s" data-edit-id="s4-title" data-edit-kind="heading">세 가지 지원으로<br>1,264가정을 만났다</h2>
+    <div class="abs" style="left:100px;top:372px"><span class="odo" style="--fs:120px" role="img" aria-label="1,264가정" data-edit-id="s4-total" data-edit-kind="metric"><span class="reel" style="--d:1;--k:0;--c:1"><i>1</i></span><span class="sep">,</span><span class="reel" style="--d:2;--k:1;--c:1"><i>2</i></span><span class="reel" style="--d:6;--k:2;--c:1"><i>6</i></span><span class="reel mint" style="--d:4;--k:3;--c:2"><i>4</i></span></span></div>
+    <div class="abs rise" style="left:96px;top:556px;--dl:.4s"><span class="unit" style="margin:0">가정</span><span class="txt" style="margin-left:16px;color:var(--muted)">한 가정이 두 지원을 받아도 한 번만 셌다</span></div>
+    <div class="card" style="left:640px;top:330px;width:560px;padding:6px 28px" data-edit-id="s4-list" data-edit-kind="list">
+      <div class="row"><b>겨울 난방비</b><span class="odo" style="--fs:40px;--o:1.1s" role="img" aria-label="512가정" data-edit-id="s4-p0" data-edit-kind="metric"><span class="reel" style="--d:5;--k:0;--c:1"><i>5</i></span><span class="reel" style="--d:1;--k:1;--c:1"><i>1</i></span><span class="reel" style="--d:2;--k:2;--c:2"><i>2</i></span></span><span class="meter"><i style="--w:100%;--dl:0s"></i></span></div>
+      <div class="row"><b>아이 책 꾸러미</b><span class="odo" style="--fs:40px;--o:1.35s" role="img" aria-label="438가정" data-edit-id="s4-p1" data-edit-kind="metric"><span class="reel" style="--d:4;--k:0;--c:1"><i>4</i></span><span class="reel" style="--d:3;--k:1;--c:1"><i>3</i></span><span class="reel" style="--d:8;--k:2;--c:2"><i>8</i></span></span><span class="meter"><i style="--w:85.5%;--dl:0.2s"></i></span></div>
+      <div class="row" style="border:0"><b>반찬 나눔</b><span class="odo" style="--fs:40px;--o:1.6s" role="img" aria-label="314가정" data-edit-id="s4-p2" data-edit-kind="metric"><span class="reel" style="--d:3;--k:0;--c:1"><i>3</i></span><span class="reel" style="--d:1;--k:1;--c:1"><i>1</i></span><span class="reel" style="--d:4;--k:2;--c:2"><i>4</i></span></span><span class="meter"><i style="--w:61.3%;--dl:0.4s"></i></span></div>
+    </div>
+  </section>
+  <section class="scene" aria-label="5장 · 돈이 쓰인 곳" data-edit-id="s5" data-edit-kind="section">
+    <div class="bezel" aria-hidden="true"></div>
+    <p class="brand" aria-hidden="true">등불나눔재단 · 2026 연간 보고 · 가상 자료</p>
+    <div class="page" aria-hidden="true">장면 <span class="odo" style="--fs:26px;--o:0.55s"><span class="reel" style="--d:0;--k:0;--c:1"><i>0</i></span><span class="reel" style="--d:5;--k:1;--c:2"><i>5</i></span></span> / 07</div>
+    <div class="scale" aria-hidden="true"><i style="--w:71.4%"></i></div>
+    <p class="abs kick rise" style="left:96px;top:148px" data-edit-id="s5-kick" data-edit-kind="text">돈이 쓰인 곳</p>
+    <h2 class="abs h rise" style="left:96px;top:186px;--dl:.08s" data-edit-id="s5-title" data-edit-kind="heading">100원을 받으면 87원은 사업에 쓴다</h2>
+    <div class="abs" style="left:100px;top:300px"><span class="odo" style="--fs:210px" role="img" aria-label="87원" data-edit-id="s5-main" data-edit-kind="metric"><span class="reel" style="--d:8;--k:0;--c:1"><i>8</i></span><span class="reel mint" style="--d:7;--k:1;--c:2"><i>7</i></span></span><span class="unit" style="font-size:72px">원</span></div>
+    <div class="card" style="left:600px;top:304px;width:600px;height:300px;padding:34px 34px" data-edit-id="s5-split" data-edit-kind="chart">
+      <div style="display:flex;height:44px;border-radius:12px;overflow:hidden" role="img" aria-label="100원 가운데 사업비 87원, 운영비 9원, 모금비 4원">
+        <span class="rise" style="width:87%;background:linear-gradient(90deg,#22346f,#2fd3ae);--dl:.8s"></span><span class="rise" style="width:9%;background:#8f9bb8;--dl:1s"></span><span class="rise" style="width:4%;background:#d4dae6;--dl:1.1s"></span>
+      </div>
+      <div style="margin-top:30px;display:grid;gap:14px">
+        <p class="txt" style="display:flex;align-items:center;gap:16px"><span class="odo" style="--fs:30px;--o:1.2s" role="img" aria-label="87원" data-edit-id="s5-a" data-edit-kind="metric"><span class="reel" style="--d:8;--k:0;--c:1"><i>8</i></span><span class="reel" style="--d:7;--k:1;--c:2"><i>7</i></span></span>사업비 · 난방비·책·반찬</p>
+        <p class="txt" style="display:flex;align-items:center;gap:16px"><span class="odo" style="--fs:30px;--o:1.35s" role="img" aria-label="9원" data-edit-id="s5-b" data-edit-kind="metric"><span class="reel" style="--d:0;--k:0;--c:1"><i>0</i></span><span class="reel" style="--d:9;--k:1;--c:2"><i>9</i></span></span>운영비 · 사무실과 상근자 두 명</p>
+        <p class="txt" style="display:flex;align-items:center;gap:16px"><span class="odo" style="--fs:30px;--o:1.5s" role="img" aria-label="4원" data-edit-id="s5-c" data-edit-kind="metric"><span class="reel" style="--d:0;--k:0;--c:1"><i>0</i></span><span class="reel" style="--d:4;--k:1;--c:2"><i>4</i></span></span>모금비 · 소식지와 행사</p>
+      </div>
+    </div>
+  </section>
+  <section class="scene" aria-label="6장 · 지난해와 비교" data-edit-id="s6" data-edit-kind="section">
+    <div class="bezel" aria-hidden="true"></div>
+    <p class="brand" aria-hidden="true">등불나눔재단 · 2026 연간 보고 · 가상 자료</p>
+    <div class="page" aria-hidden="true">장면 <span class="odo" style="--fs:26px;--o:0.55s"><span class="reel" style="--d:0;--k:0;--c:1"><i>0</i></span><span class="reel" style="--d:6;--k:1;--c:2"><i>6</i></span></span> / 07</div>
+    <div class="scale" aria-hidden="true"><i style="--w:85.7%"></i></div>
+    <p class="abs kick rise" style="left:96px;top:148px" data-edit-id="s6-kick" data-edit-kind="text">지난해와 비교</p>
+    <h2 class="abs h rise" style="left:96px;top:186px;--dl:.08s" data-edit-id="s6-title" data-edit-kind="heading">세 숫자가 모두 늘었다</h2>
+    <div class="card" style="left:64px;top:250px;width:352px;height:368px" data-edit-id="s6-money" data-edit-kind="card">
+      <p class="abs kick" style="left:32px;top:32px">기부금</p>
+      <svg class="abs" style="left:52px;top:64px;width:260px;height:260px" viewBox="0 0 200 200" aria-hidden="true"><g transform="rotate(135 100 100)"><circle cx="100" cy="100" r="86" fill="none" stroke="#eef2f7" stroke-width="16" stroke-dasharray="405.3 540.4" stroke-linecap="round"/><circle class="arc" cx="100" cy="100" r="86" fill="none" stroke="url(#gm)" stroke-width="16" stroke-dasharray="243.2 540.4" stroke-linecap="round" style="--len:243.2"/></g></svg>
+      <div class="abs" style="left:0;right:0;top:160px;text-align:center"><span class="odo" style="--fs:56px;--o:0.9s" role="img" aria-label="18% 늘었다" data-edit-id="s6-money-n" data-edit-kind="metric"><span class="reel" style="--d:1;--k:0;--c:1"><i>1</i></span><span class="reel" style="--d:8;--k:1;--c:2"><i>8</i></span></span><span class="unit" style="font-size:34px;margin-left:8px">%</span></div>
+      <p class="abs txt" style="left:0;right:0;top:308px;text-align:center;color:var(--muted)">2억 4천만 원 → 2억 8천만 원</p>
+    </div>
+    <div class="card" style="left:464px;top:250px;width:352px;height:368px" data-edit-id="s6-hours" data-edit-kind="card">
+      <p class="abs kick" style="left:32px;top:32px">봉사 시간</p>
+      <svg class="abs" style="left:52px;top:64px;width:260px;height:260px" viewBox="0 0 200 200" aria-hidden="true"><g transform="rotate(135 100 100)"><circle cx="100" cy="100" r="86" fill="none" stroke="#eef2f7" stroke-width="16" stroke-dasharray="405.3 540.4" stroke-linecap="round"/><circle class="arc" cx="100" cy="100" r="86" fill="none" stroke="url(#gm)" stroke-width="16" stroke-dasharray="148.6 540.4" stroke-linecap="round" style="--len:148.6"/></g></svg>
+      <div class="abs" style="left:0;right:0;top:160px;text-align:center"><span class="odo" style="--fs:56px;--o:1.2s" role="img" aria-label="11% 늘었다" data-edit-id="s6-hours-n" data-edit-kind="metric"><span class="reel" style="--d:1;--k:0;--c:1"><i>1</i></span><span class="reel" style="--d:1;--k:1;--c:2"><i>1</i></span></span><span class="unit" style="font-size:34px;margin-left:8px">%</span></div>
+      <p class="abs txt" style="left:0;right:0;top:308px;text-align:center;color:var(--muted)">11,240시간 → 12,480시간</p>
+    </div>
+    <div class="card" style="left:864px;top:250px;width:352px;height:368px" data-edit-id="s6-homes" data-edit-kind="card">
+      <p class="abs kick" style="left:32px;top:32px">함께한 가정</p>
+      <svg class="abs" style="left:52px;top:64px;width:260px;height:260px" viewBox="0 0 200 200" aria-hidden="true"><g transform="rotate(135 100 100)"><circle cx="100" cy="100" r="86" fill="none" stroke="#eef2f7" stroke-width="16" stroke-dasharray="405.3 540.4" stroke-linecap="round"/><circle class="arc" cx="100" cy="100" r="86" fill="none" stroke="url(#gm)" stroke-width="16" stroke-dasharray="310.7 540.4" stroke-linecap="round" style="--len:310.7"/></g></svg>
+      <div class="abs" style="left:0;right:0;top:160px;text-align:center"><span class="odo" style="--fs:56px;--o:1.5s" role="img" aria-label="23% 늘었다" data-edit-id="s6-homes-n" data-edit-kind="metric"><span class="reel" style="--d:2;--k:0;--c:1"><i>2</i></span><span class="reel" style="--d:3;--k:1;--c:2"><i>3</i></span></span><span class="unit" style="font-size:34px;margin-left:8px">%</span></div>
+      <p class="abs txt" style="left:0;right:0;top:308px;text-align:center;color:var(--muted)">1,031가정 → 1,264가정</p>
+    </div>
+  </section>
+  <section class="scene" aria-label="7장 · 마무리" data-edit-id="s7" data-edit-kind="section">
+    <div class="bezel" aria-hidden="true"></div>
+    <p class="brand" aria-hidden="true">등불나눔재단 · 2026 연간 보고 · 가상 자료</p>
+    <div class="page" aria-hidden="true">장면 <span class="odo" style="--fs:26px;--o:0.55s"><span class="reel" style="--d:0;--k:0;--c:1"><i>0</i></span><span class="reel" style="--d:7;--k:1;--c:2"><i>7</i></span></span> / 07</div>
+    <div class="scale" aria-hidden="true"><i style="--w:100.0%"></i></div>
+    <p class="abs kick rise" style="left:96px;top:148px" data-edit-id="s7-kick" data-edit-kind="text">2027년 목표</p>
+    <h2 class="abs h rise" style="left:96px;top:186px;font-size:64px;--dl:.08s" data-edit-id="s7-title" data-edit-kind="heading">내년에는 1,500가정까지</h2>
+    <div class="abs" style="left:100px;top:310px"><span class="odo" style="--fs:120px" role="img" aria-label="1,500가정" data-edit-id="s7-goal" data-edit-kind="metric"><span class="reel" style="--d:1;--k:0;--c:1"><i>1</i></span><span class="sep">,</span><span class="reel" style="--d:5;--k:1;--c:1"><i>5</i></span><span class="reel" style="--d:0;--k:2;--c:1"><i>0</i></span><span class="reel mint" style="--d:0;--k:3;--c:2"><i>0</i></span></span><span class="unit">가정</span></div>
+    <div class="card rise" style="left:700px;top:306px;width:480px;height:176px;padding:28px 30px;--dl:.4s" data-edit-id="s7-gap" data-edit-kind="card"><p class="kick" style="color:var(--muted)">목표까지 남은 가정</p><p style="margin-top:18px;display:flex;align-items:center;gap:14px"><span class="odo" style="--fs:44px;--o:1.4s" role="img" aria-label="236가정" data-edit-id="s7-left" data-edit-kind="metric"><span class="reel" style="--d:2;--k:0;--c:1"><i>2</i></span><span class="reel" style="--d:3;--k:1;--c:1"><i>3</i></span><span class="reel" style="--d:6;--k:2;--c:2"><i>6</i></span></span><span class="txt">올해 1,264가정에서 더한다</span></p><span class="meter" style="display:block;margin-top:22px;height:14px"><i style="--w:84%;--dl:.4s"></i></span></div>
+    <p class="abs lead rise" style="left:96px;top:500px;width:1000px;--dl:.5s" data-edit-id="s7-thanks" data-edit-kind="text">함께해 준 후원자 1,906명과 봉사자 316명에게 고맙다.<br>숫자 하나하나가 누군가의 겨울 한 달이었다.</p>
+    <p class="abs" style="left:96px;top:618px;font:600 17px/1 var(--sans);color:var(--muted)" data-edit-id="s7-credit" data-edit-kind="footer">견본 · 가상 자료</p>
+  </section>
+  <div class="hud" aria-hidden="true"><span data-counter>1 / 7</span><span class="bar"><i data-progress></i></span><span>← → 넘기기 · P 멈춤 · 숫자가 굴러 멈춘다</span></div>
+</main>
+<script>
+/* 발표 런타임: 화면 맞춤, 장면 넘기기(키보드·클릭·#번호), 움직임 다시 재생. 스크립트가 없으면 장면이 위아래로 쌓여 그대로 읽힌다. */
+(function () {
+  var root = document.documentElement, deck = document.querySelector(".deck");
+  var scenes = [].slice.call(document.querySelectorAll(".scene"));
+  if (!deck || !scenes.length) return;
+  root.classList.add("is-deck");
+  var cur = -1, counter = document.querySelector("[data-counter]"), bar = document.querySelector("[data-progress]");
+  function fit() { deck.style.transform = "scale(" + Math.min(innerWidth / 1280, innerHeight / 720) + ")"; }
+  function step(d) { var n = cur + d; while (scenes[n] && scenes[n].hasAttribute("data-hidden")) n += d; if (scenes[n]) go(n); }
+  function go(n, quiet) {
+    n = Math.max(0, Math.min(scenes.length - 1, n));
+    if (n === cur) return;
+    var prev = scenes[cur];
+    if (prev) {
+      prev.classList.remove("is-active");
+      prev.classList.add("is-leaving");
+      setTimeout(function () { prev.classList.remove("is-leaving"); }, 700);
+    }
+    var next = scenes[n];
+    void next.offsetWidth;
+    next.classList.add("is-active");
+    cur = n;
+    if (counter) counter.textContent = n + 1 + " / " + scenes.length;
+    if (bar) bar.style.transform = "scaleX(" + (n + 1) / scenes.length + ")";
+    if (!quiet) history.replaceState(null, "", "#" + (n + 1));
+  }
+  addEventListener("keydown", function (e) {
+    if (["ArrowRight", "ArrowDown", "PageDown", " ", "Enter"].indexOf(e.key) > -1) { e.preventDefault(); step(1); }
+    else if (["ArrowLeft", "ArrowUp", "PageUp", "Backspace"].indexOf(e.key) > -1) { e.preventDefault(); step(-1); }
+    else if (e.key === "Home") go(0);
+    else if (e.key === "End") go(scenes.length - 1);
+    else if (e.key === "p" || e.key === "P") root.classList.toggle("is-paused");
+  });
+  deck.addEventListener("click", function (e) {
+    if (e.target.closest("a,button,input,label")) return;
+    var r = deck.getBoundingClientRect();
+    step(e.clientX < r.left + r.width / 3 ? -1 : 1);
+  });
+  addEventListener("resize", fit);
+  addEventListener("hashchange", function () { var h = parseInt(location.hash.slice(1), 10); if (h > 0) go(h - 1, true); });
+  fit();
+  var start = parseInt(location.hash.slice(1), 10);
+  go(start > 0 ? start - 1 : 0, true);
+})();
+</script>
+</body>
+</html>

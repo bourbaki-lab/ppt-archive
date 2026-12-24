@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="ko" data-editable-document="v1">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>물결팀 3분기 회고 · 포스트잇 벽 발표 견본</title>
+<style>
+:root{--bg:#24180f;--stage:#b98b5c;--cork:#b98b5c;--wood:#6b4428;--wood-dk:#43291a;
+  --ink:#24201b;--marker:#1d2546;--red:#d8344a;--muted:#f2e1c4;--accent:#ff8fb4;
+  --yel:#ffe56e;--pnk:#ffa3c4;--sky:#a3d8f4;--kraft:#d8b684;--card:#fbf8ef;
+  --sh:0 1px 1px rgba(45,22,6,.28),6px 13px 13px -8px rgba(45,22,6,.6);
+  --sans:-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;--mono:Menlo,"SF Mono",monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%}
+body{background:var(--bg);font-family:var(--sans);color:var(--ink);-webkit-font-smoothing:antialiased;word-break:keep-all}
+/* 기본(스크립트 없음): 장면을 위아래로 쌓고, 모든 장면의 최종 상태를 보여 준다 */
+.deck{display:grid;gap:24px;justify-content:center;padding:24px 0}
+.scene{position:relative;width:1280px;height:720px;overflow:hidden;background:var(--stage)}
+.hud,.notes{display:none}
+/* 발표 모드(스크립트가 html에 .is-deck을 붙인다) */
+.is-deck,.is-deck body{height:100%;overflow:hidden}
+.is-deck .deck{display:block;position:absolute;left:50%;top:50%;width:1280px;height:720px;margin:-360px 0 0 -640px;padding:0;transform-origin:center}
+.is-deck .scene{position:absolute;inset:0;visibility:hidden}
+.is-deck .scene.is-active,.is-deck .scene.is-leaving{visibility:visible}
+.is-deck .hud{display:flex;position:absolute;left:0;right:0;bottom:0;height:34px;align-items:center;gap:16px;padding:0 28px;font:600 12px/1 var(--mono);color:var(--muted);z-index:10;pointer-events:none}
+.hud .bar{flex:1;height:3px;background:rgba(255,255,255,.16)}
+.hud .bar i{display:block;height:100%;background:var(--accent);transform-origin:left;transform:scaleX(0);transition:transform .5s ease}
+
+/* 코르크 판 — 장면마다 같은 판이라 전환 때 판은 그대로 있고 메모만 바뀐다 */
+.scene{background:
+  radial-gradient(circle at 30% 40%,rgba(74,40,14,.26) 0 1px,transparent 1.7px) 0 0/11px 7px,
+  radial-gradient(circle at 60% 70%,rgba(255,228,184,.3) 0 1px,transparent 1.8px) 3px 5px/7px 13px,
+  radial-gradient(circle at 40% 60%,rgba(98,56,24,.4) 0 1.8px,transparent 2.6px) 5px 2px/17px 23px,
+  radial-gradient(circle at 50% 50%,rgba(255,236,200,.22) 0 2.4px,transparent 3px) 11px 8px/29px 37px,
+  radial-gradient(circle at 50% 50%,rgba(70,36,12,.3) 0 3px,transparent 4px) 19px 13px/53px 41px,
+  radial-gradient(ellipse 380px 260px at 22% 30%,rgba(255,222,170,.16),transparent),
+  radial-gradient(ellipse 420px 300px at 78% 72%,rgba(80,40,10,.14),transparent),
+  radial-gradient(ellipse at 50% 42%,transparent 50%,rgba(62,30,8,.38)),
+  var(--cork);
+  box-shadow:inset 0 0 0 14px var(--wood),inset 0 0 0 16px var(--wood-dk),inset 0 10px 22px 16px rgba(30,12,2,.32)}
+.scene::after{content:"";position:absolute;left:0;right:0;bottom:0;height:34px;background:linear-gradient(#7a4e2e,var(--wood-dk));box-shadow:0 -4px 8px rgba(20,8,0,.35)}
+
+/* 메모지 — 위쪽 접착면을 축으로 붙고, 오른쪽 아래 모서리가 살짝 들려 있다 */
+.n,.lab,.card{position:absolute;left:var(--x);top:var(--y);width:var(--w,220px);height:var(--h,200px);transform:rotate(var(--r,0deg));transform-origin:50% 0}
+.n{padding:24px 22px;background:linear-gradient(176deg,rgba(0,0,0,.06),transparent 20%),var(--c);
+  border-radius:2px 2px 18px 2px/2px 2px 10px 2px;box-shadow:var(--sh);color:var(--marker);font:700 27px/1.3 var(--sans);letter-spacing:-.02em}
+.n::after{content:"";position:absolute;right:0;bottom:0;width:64px;height:44px;border-radius:0 0 18px 0/0 0 10px 0;
+  background:linear-gradient(152deg,transparent 46%,rgba(255,255,255,.6) 82%,rgba(70,40,10,.14));transform-origin:100% 100%}
+.y{--c:var(--yel)}.p{--c:var(--pnk)}.b{--c:var(--sky)}
+.n small{display:block;margin-top:14px;font:600 22px/1.3 var(--sans);color:rgba(29,37,70,.84)}
+.n.big{font-size:38px}
+.n.blank{padding:0}
+/* 크라프트 이름표와 흰 색인 카드 — 압정으로 꽂는다 */
+.lab{width:auto;height:auto;padding:16px 30px 14px;background:linear-gradient(180deg,rgba(255,255,255,.18),transparent),var(--kraft);
+  box-shadow:var(--sh);font:800 46px/1.15 var(--sans);letter-spacing:-.035em;color:#2a1c10;transform-origin:50% 10%}
+.lab.s{padding:10px 20px 9px 46px;font-size:26px;letter-spacing:-.02em}
+.lab.s .pin{left:4px;top:calc(50% - 21px)}
+.lab em{font-style:normal;color:#b3122f}
+.card{padding:34px 40px;background:repeating-linear-gradient(transparent 0 47px,rgba(70,120,200,.22) 47px 48px) 0 86px/100% calc(100% - 86px) no-repeat,
+  linear-gradient(var(--card),var(--card));box-shadow:var(--sh);transform-origin:50% 8%}
+.card::before{content:"";position:absolute;left:0;right:0;top:84px;height:2px;background:rgba(216,52,74,.45)}
+.pin{position:absolute;width:40px;height:40px;left:calc(50% - 20px);top:-14px;color:var(--red);overflow:visible}
+.pin.l{left:26px}.pin.r{left:auto;right:26px}.pin.g{color:#2f8f6a}.pin.v{color:#4a5bd6}
+.dots{position:absolute;left:22px;bottom:18px;display:flex;gap:6px}
+.dots i{width:24px;height:24px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff8a8a,#d22f45 60%);box-shadow:0 1px 1px rgba(0,0,0,.3)}
+.mark{position:absolute;font:800 44px/1 var(--sans);color:#8c0023;letter-spacing:-.03em;transform:rotate(-4deg)}
+.mark.k{color:var(--marker)}
+
+/* 장면별 글 */
+.cover-tag{font:700 20px/1 var(--sans);color:var(--red)}
+.cover-title{margin-top:26px;font:800 86px/1.02 var(--sans);letter-spacing:-.05em;color:#1c1a17}
+.cover-sub{margin-top:30px;font:600 26px/1.4 var(--sans);color:#4b463e}
+.card h3{font:800 34px/1.25 var(--sans);letter-spacing:-.03em;color:#1c1a17}
+.num{font:800 60px/1 var(--sans);color:var(--red);letter-spacing:-.04em}
+.foot{position:absolute;left:50%;bottom:52px;transform:translateX(-50%);padding:8px 18px;background:rgba(251,248,239,.9);font:600 18px/1 var(--sans);color:#3e3a33;box-shadow:0 2px 4px rgba(0,0,0,.25)}
+
+/* ── 움직임: 날아와 붙고(slap) → 흔들리다 멈추고 → 모서리가 들린다(curl). 나갈 때는 떨어져 나간다(drop) ── */
+.is-deck .scene.is-active{z-index:1}
+.is-deck .scene.is-active .n,.is-deck .scene.is-active .lab,.is-deck .scene.is-active .card{
+  animation:slap .74s cubic-bezier(.2,.75,.3,1) both;animation-delay:calc(.05s + var(--i,0)*95ms)}
+.is-deck .scene.is-active .n::after{animation:curl .5s ease-out both;animation-delay:calc(.62s + var(--i,0)*95ms)}
+.is-deck .scene.is-active .n.fl::after{animation:curl .5s ease-out both,flut 3.2s ease-in-out infinite;animation-delay:calc(.62s + var(--i,0)*95ms),calc(1.4s + var(--i,0)*95ms)}
+.is-deck .scene.is-active .pin{animation:pinin .36s cubic-bezier(.3,1.7,.5,1) both;animation-delay:calc(.56s + var(--i,0)*95ms)}
+.is-deck .scene.is-active .dots i,.is-deck .scene.is-active .mark{animation:pop .4s cubic-bezier(.3,1.8,.5,1) both;animation-delay:calc(.84s + var(--i,0)*95ms + var(--k,0)*70ms)}
+.dots i:nth-child(2){--k:1}.dots i:nth-child(3){--k:2}.dots i:nth-child(4){--k:3}.dots i:nth-child(5){--k:4}.dots i:nth-child(6){--k:5}.dots i:nth-child(7){--k:6}
+.is-deck .scene.is-leaving{background:none;box-shadow:none;z-index:3}
+.is-deck .scene.is-leaving .n,.is-deck .scene.is-leaving .lab,.is-deck .scene.is-leaving .card{
+  animation:drop .5s cubic-bezier(.55,0,.85,.4) both;animation-delay:calc(var(--i,0)*18ms)}
+.is-deck .scene.is-leaving .mark,.is-deck .scene.is-leaving .foot{animation:fade .25s both}
+@keyframes slap{
+  0%{opacity:0;transform:translate(var(--fx,-70px),var(--fy,-150px)) rotate(calc(var(--r,0deg) - 16deg)) scale(1.5);box-shadow:0 46px 44px -12px rgba(45,22,6,.4)}
+  50%{opacity:1;transform:rotate(calc(var(--r,0deg) + 3deg)) scale(.97,1.02)}
+  68%{transform:rotate(calc(var(--r,0deg) - 2deg)) scale(1.01)}
+  84%{transform:rotate(calc(var(--r,0deg) + .8deg))}
+  100%{transform:rotate(var(--r,0deg))}}
+@keyframes curl{from{transform:scale(.15);opacity:0}}
+@keyframes flut{0%,100%{transform:none}45%{transform:scale(1.35,1.6)}}
+@keyframes pinin{from{transform:translateY(-36px) scale(1.7);opacity:0}}
+@keyframes pop{from{transform:scale(0)}}
+@keyframes drop{
+  0%{transform:rotate(var(--r,0deg))}
+  24%{transform:translateY(-8px) rotate(calc(var(--r,0deg) + var(--sw,8deg)))}
+  100%{transform:translate(var(--dx,40px),800px) rotate(calc(var(--r,0deg) + var(--sw,8deg)*5))}}
+@keyframes fade{to{opacity:0}}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:0s!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:0s!important}
+  .is-deck .scene.is-leaving{visibility:hidden}
+}
+.is-paused *,.is-paused *::before,.is-paused *::after{animation-play-state:paused!important}
+/* data-diagram으로 그리는 인포그래픽의 색과 모양. 쓰는 법: guide/diagrams.md */
+.deck{--fig-main:#1d2546;--fig-point:#d8344a;--fig-look:solid;--fig-corner:2;--fig-line:2}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <radialGradient id="pinShade" cx="35%" cy="30%" r="70%"><stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></radialGradient>
+    <symbol id="pin" viewBox="0 0 40 40"><ellipse cx="24" cy="31" rx="10" ry="4.5" fill="#000" opacity=".28"/><circle cx="20" cy="19" r="12.5" fill="currentColor"/><circle cx="20" cy="19" r="12.5" fill="url(#pinShade)"/><circle cx="15.5" cy="14.5" r="3.4" fill="#fff" opacity=".75"/></symbol>
+  </defs>
+</svg>
+<main class="deck" aria-roledescription="발표" data-edit-id="deck" data-edit-kind="page">
+
+  <section class="scene" aria-label="1장 · 물결팀 3분기 회고" data-edit-id="s1" data-edit-kind="section">
+    <p class="n y fl" style="--x:66px;--y:84px;--w:210px;--h:190px;--r:-6deg;--i:1;--fx:-160px;--fy:-80px" data-edit-id="s1-n1" data-edit-kind="text">리뷰 요일<br>고정!</p>
+    <p class="n p" style="--x:1002px;--y:66px;--w:214px;--h:196px;--r:5deg;--i:2;--fx:160px;--fy:-90px" data-edit-id="s1-n2" data-edit-kind="text">회의가<br>너무 길다</p>
+    <p class="n y" style="--x:84px;--y:404px;--w:214px;--h:196px;--r:4deg;--i:3;--fx:-170px;--fy:60px" data-edit-id="s1-n3" data-edit-kind="text">테스트는<br>목요일에?</p>
+    <div class="card" style="--x:318px;--y:128px;--w:640px;--h:372px;--r:-1.6deg;--i:0;--fx:0px;--fy:-220px" data-edit-id="s1-card" data-edit-kind="card">
+      <svg class="pin l" aria-hidden="true"><use href="#pin"/></svg><svg class="pin r" aria-hidden="true"><use href="#pin"/></svg>
+      <p class="cover-tag" data-edit-id="s1-tag" data-edit-kind="text">가상 자료 · 가상 팀의 회고 워크숍</p>
+      <h1 class="cover-title" data-edit-id="s1-title" data-edit-kind="heading">물결팀<br>3분기 회고</h1>
+      <p class="cover-sub" data-edit-id="s1-sub" data-edit-kind="text">12월 18일 · 9명 · 60분 · 메모 41장</p>
+    </div>
+    <p class="n b fl" style="--x:1006px;--y:388px;--w:214px;--h:196px;--r:-4deg;--i:4;--fx:170px;--fy:80px" data-edit-id="s1-n4" data-edit-kind="text">새 입사자와<br>짝 작업</p>
+    <p class="n p" style="--x:792px;--y:452px;--w:190px;--h:170px;--r:7deg;--i:5;--fx:90px;--fy:160px" data-edit-id="s1-n5" data-edit-kind="text">야근<br>0번</p>
+  </section>
+
+  <section class="scene" aria-label="2장 · 세 칸으로 나눠 붙였다" data-edit-id="s2" data-edit-kind="section">
+    <h2 class="lab" style="--x:64px;--y:52px;--r:-1.2deg;--i:0;--fy:-40px" data-edit-id="s2-title" data-edit-kind="heading"><svg class="pin" aria-hidden="true"><use href="#pin"/></svg>세 칸으로 나눠 붙였다</h2>
+    <p class="n y big" style="--x:70px;--y:168px;--w:340px;--h:128px;--r:-2deg;--i:1" data-edit-id="s2-keep" data-edit-kind="text">좋았다<small>잘돼서 계속할 것</small></p>
+    <p class="n p big" style="--x:470px;--y:176px;--w:340px;--h:128px;--r:1.5deg;--i:2" data-edit-id="s2-prob" data-edit-kind="text">아쉬웠다<small>걸렸던 것</small></p>
+    <p class="n b big" style="--x:870px;--y:166px;--w:340px;--h:128px;--r:-1deg;--i:3;--fx:80px" data-edit-id="s2-try" data-edit-kind="text">해 볼 것<small>다음 분기에 바꿀 것</small></p>
+    <div class="card" style="--x:76px;--y:356px;--w:330px;--h:262px;--r:1.5deg;--i:4;--fy:120px" data-edit-id="s2-r1" data-edit-kind="card"><svg class="pin g" aria-hidden="true"><use href="#pin"/></svg><p class="num">1</p><h3>10분 동안 각자<br>조용히 쓴다</h3></div>
+    <div class="card" style="--x:476px;--y:348px;--w:330px;--h:262px;--r:-1deg;--i:5;--fy:120px" data-edit-id="s2-r2" data-edit-kind="card"><svg class="pin g" aria-hidden="true"><use href="#pin"/></svg><p class="num">2</p><h3>비슷한 메모끼리<br>모아 이름을 붙인다</h3></div>
+    <div class="card" style="--x:876px;--y:356px;--w:330px;--h:262px;--r:2deg;--i:6;--fy:120px;--fx:60px" data-edit-id="s2-r3" data-edit-kind="card"><svg class="pin g" aria-hidden="true"><use href="#pin"/></svg><p class="num">3</p><h3>점 스티커를<br>3개씩 붙여<br>고른다</h3></div>
+  </section>
+
+  <section class="scene" aria-label="3장 · 좋았던 것 1위" data-edit-id="s3" data-edit-kind="section">
+    <h2 class="lab" style="--x:64px;--y:52px;--r:-1deg;--i:0;--fy:-40px" data-edit-id="s3-title" data-edit-kind="heading"><svg class="pin" aria-hidden="true"><use href="#pin"/></svg>좋았던 것 1위는 <em>리뷰 요일 고정</em></h2>
+    <p class="n y fl" style="--x:78px;--y:182px;--w:400px;--h:360px;--r:-2.5deg;--i:1;font-size:40px;padding:34px 34px" data-edit-id="s3-win" data-edit-kind="text">디자인 리뷰를<br>매주 화요일<br>오후 2시로<br>고정했다<span class="dots" style="left:34px;bottom:30px"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></p>
+    <p class="mark" style="left:372px;top:500px;--i:1" data-edit-id="s3-mark" data-edit-kind="text">7표</p>
+    <p class="n y" style="--x:556px;--y:172px;--w:300px;--h:200px;--r:2deg;--i:2" data-edit-id="s3-n2" data-edit-kind="text">배포 전날<br>야근 0번<span class="dots"><i></i><i></i><i></i><i></i></span></p>
+    <p class="n y" style="--x:900px;--y:184px;--w:300px;--h:200px;--r:-2deg;--i:3;--fx:90px" data-edit-id="s3-n3" data-edit-kind="text">새 입사자와<br>짝 작업<span class="dots"><i></i><i></i><i></i></span></p>
+    <p class="n y" style="--x:560px;--y:420px;--w:300px;--h:200px;--r:-1.5deg;--i:4;--fy:120px" data-edit-id="s3-n4" data-edit-kind="text">회의록을<br>문서 하나에<span class="dots"><i></i><i></i></span></p>
+    <p class="n y" style="--x:904px;--y:428px;--w:300px;--h:200px;--r:3deg;--i:5;--fx:90px;--fy:120px" data-edit-id="s3-n5" data-edit-kind="text">고객 인터뷰를<br>직접 들었다<span class="dots"><i></i></span></p>
+  </section>
+
+  <section class="scene" aria-label="4장 · 아쉬운 것은 세 묶음" data-edit-id="s4" data-edit-kind="section">
+    <h2 class="lab" style="--x:64px;--y:52px;--r:-1deg;--i:0;--fy:-40px" data-edit-id="s4-title" data-edit-kind="heading"><svg class="pin" aria-hidden="true"><use href="#pin"/></svg>아쉬운 메모 12장이 세 묶음으로 모였다</h2>
+    <h3 class="lab s" style="--x:92px;--y:184px;--r:-2deg;--i:1" data-edit-id="s4-g1" data-edit-kind="heading"><svg class="pin v" aria-hidden="true"><use href="#pin"/></svg>회의가 길다 · <em>5장</em></h3>
+    <p class="n p blank" style="--x:98px;--y:304px;--w:320px;--h:300px;--r:-7deg;--i:2" aria-hidden="true"></p>
+    <p class="n p blank" style="--x:90px;--y:292px;--w:320px;--h:300px;--r:4deg;--i:3" aria-hidden="true"></p>
+    <p class="n p" style="--x:84px;--y:284px;--w:320px;--h:300px;--r:-1deg;--i:4;font-size:31px" data-edit-id="s4-n1" data-edit-kind="text">주간 회의가<br>90분인데<br>결론이 없다</p>
+    <h3 class="lab s" style="--x:490px;--y:178px;--r:1.5deg;--i:5" data-edit-id="s4-g2" data-edit-kind="heading"><svg class="pin v" aria-hidden="true"><use href="#pin"/></svg>요청이 흩어진다 · <em>4장</em></h3>
+    <p class="n p blank" style="--x:496px;--y:298px;--w:320px;--h:300px;--r:6deg;--i:6" aria-hidden="true"></p>
+    <p class="n p" style="--x:484px;--y:284px;--w:320px;--h:300px;--r:1deg;--i:7;font-size:31px" data-edit-id="s4-n2" data-edit-kind="text">메신저·메일·<br>말로 따로<br>요청이 온다</p>
+    <h3 class="lab s" style="--x:890px;--y:186px;--r:-1deg;--i:8" data-edit-id="s4-g3" data-edit-kind="heading"><svg class="pin v" aria-hidden="true"><use href="#pin"/></svg>테스트가 늦다 · <em>3장</em></h3>
+    <p class="n p blank" style="--x:892px;--y:302px;--w:320px;--h:300px;--r:-5deg;--i:9" aria-hidden="true"></p>
+    <p class="n p fl" style="--x:884px;--y:286px;--w:320px;--h:300px;--r:2deg;--i:10;--fx:90px;font-size:31px" data-edit-id="s4-n3" data-edit-kind="text">금요일 오후에야<br>테스트를<br>시작한다</p>
+  </section>
+
+  <section class="scene" aria-label="5장 · 점 스티커 투표 결과" data-edit-id="s5" data-edit-kind="section">
+    <h2 class="lab" style="--x:64px;--y:52px;--r:-1deg;--i:0;--fy:-40px" data-edit-id="s5-title" data-edit-kind="heading"><svg class="pin" aria-hidden="true"><use href="#pin"/></svg>점 27개 중 11개가 <em>회의 줄이기</em>로</h2>
+    <div role="img" aria-label="메모로 쌓은 막대그래프: 회의 줄이기 11표, 요청 창구 하나로 9표, 테스트 앞당기기 7표(가상 투표)" data-edit-id="s5-chart" data-edit-kind="chart">
+      <p class="n p blank" style="--x:200px;--y:530px;--w:62px;--h:62px;--r:-3deg;--i:1;--fy:-300px"></p><p class="n p blank" style="--x:268px;--y:528px;--w:62px;--h:62px;--r:2deg;--i:2;--fy:-300px"></p>
+      <p class="n p blank" style="--x:200px;--y:462px;--w:62px;--h:62px;--r:3deg;--i:3;--fy:-300px"></p><p class="n p blank" style="--x:268px;--y:460px;--w:62px;--h:62px;--r:-2deg;--i:4;--fy:-300px"></p>
+      <p class="n p blank" style="--x:202px;--y:394px;--w:62px;--h:62px;--r:-2deg;--i:5;--fy:-300px"></p><p class="n p blank" style="--x:268px;--y:392px;--w:62px;--h:62px;--r:4deg;--i:6;--fy:-300px"></p>
+      <p class="n p blank" style="--x:200px;--y:326px;--w:62px;--h:62px;--r:2deg;--i:7;--fy:-300px"></p><p class="n p blank" style="--x:268px;--y:324px;--w:62px;--h:62px;--r:-3deg;--i:8;--fy:-300px"></p>
+      <p class="n p blank" style="--x:202px;--y:258px;--w:62px;--h:62px;--r:-4deg;--i:9;--fy:-300px"></p><p class="n p blank" style="--x:268px;--y:256px;--w:62px;--h:62px;--r:2deg;--i:10;--fy:-300px"></p>
+      <p class="n p blank" style="--x:234px;--y:190px;--w:62px;--h:62px;--r:-2deg;--i:11;--fy:-300px"></p>
+      <p class="n y blank" style="--x:580px;--y:530px;--w:62px;--h:62px;--r:2deg;--i:3;--fy:-300px"></p><p class="n y blank" style="--x:648px;--y:528px;--w:62px;--h:62px;--r:-3deg;--i:4;--fy:-300px"></p>
+      <p class="n y blank" style="--x:582px;--y:462px;--w:62px;--h:62px;--r:-2deg;--i:5;--fy:-300px"></p><p class="n y blank" style="--x:648px;--y:460px;--w:62px;--h:62px;--r:3deg;--i:6;--fy:-300px"></p>
+      <p class="n y blank" style="--x:580px;--y:394px;--w:62px;--h:62px;--r:3deg;--i:7;--fy:-300px"></p><p class="n y blank" style="--x:650px;--y:392px;--w:62px;--h:62px;--r:-2deg;--i:8;--fy:-300px"></p>
+      <p class="n y blank" style="--x:582px;--y:326px;--w:62px;--h:62px;--r:-3deg;--i:9;--fy:-300px"></p><p class="n y blank" style="--x:648px;--y:324px;--w:62px;--h:62px;--r:2deg;--i:10;--fy:-300px"></p>
+      <p class="n y blank" style="--x:614px;--y:258px;--w:62px;--h:62px;--r:3deg;--i:11;--fy:-300px"></p>
+      <p class="n b blank" style="--x:960px;--y:530px;--w:62px;--h:62px;--r:-2deg;--i:5;--fy:-300px"></p><p class="n b blank" style="--x:1028px;--y:528px;--w:62px;--h:62px;--r:3deg;--i:6;--fy:-300px"></p>
+      <p class="n b blank" style="--x:962px;--y:462px;--w:62px;--h:62px;--r:3deg;--i:7;--fy:-300px"></p><p class="n b blank" style="--x:1028px;--y:460px;--w:62px;--h:62px;--r:-3deg;--i:8;--fy:-300px"></p>
+      <p class="n b blank" style="--x:960px;--y:394px;--w:62px;--h:62px;--r:-2deg;--i:9;--fy:-300px"></p><p class="n b blank" style="--x:1030px;--y:392px;--w:62px;--h:62px;--r:2deg;--i:10;--fy:-300px"></p>
+      <p class="n b blank" style="--x:994px;--y:326px;--w:62px;--h:62px;--r:-3deg;--i:11;--fy:-300px"></p>
+    </div>
+    <p class="mark" style="left:350px;top:200px;--i:11" data-edit-id="s5-v1" data-edit-kind="metric">11표</p>
+    <p class="mark k" style="left:732px;top:266px;--i:11" data-edit-id="s5-v2" data-edit-kind="metric">9표</p>
+    <p class="mark k" style="left:1112px;top:334px;--i:11" data-edit-id="s5-v3" data-edit-kind="metric">7표</p>
+    <h3 class="lab s" style="--x:168px;--y:614px;--r:-1.5deg;--i:12;--fy:80px" data-edit-id="s5-l1" data-edit-kind="text">회의 줄이기</h3>
+    <h3 class="lab s" style="--x:536px;--y:614px;--r:1deg;--i:12;--fy:80px" data-edit-id="s5-l2" data-edit-kind="text">요청 창구 하나로</h3>
+    <h3 class="lab s" style="--x:910px;--y:614px;--r:-1deg;--i:12;--fy:80px" data-edit-id="s5-l3" data-edit-kind="text">테스트 앞당기기</h3>
+  </section>
+
+  <section class="scene" aria-label="6장 · 다음 분기에 해 볼 것" data-edit-id="s6" data-edit-kind="section">
+    <h2 class="lab" style="--x:64px;--y:52px;--r:-1deg;--i:0;--fy:-40px" data-edit-id="s6-title" data-edit-kind="heading"><svg class="pin" aria-hidden="true"><use href="#pin"/></svg>다음 분기에 해 볼 세 가지</h2>
+    <p class="n b" style="--x:74px;--y:186px;--w:346px;--h:330px;--r:-2deg;--i:1;font-size:34px;padding:42px 30px" data-edit-id="s6-t1" data-edit-kind="text"><svg class="pin" aria-hidden="true"><use href="#pin"/></svg>회의는 25분,<br>타이머를<br>켜고 한다<small>담당 하늘 · 1월 첫 주부터</small></p>
+    <p class="n b fl" style="--x:468px;--y:178px;--w:346px;--h:330px;--r:1.5deg;--i:2;font-size:34px;padding:42px 30px" data-edit-id="s6-t2" data-edit-kind="text"><svg class="pin" aria-hidden="true"><use href="#pin"/></svg>요청은<br>게시판 한 곳에만<br>올린다<small>담당 도윤 · 1월 둘째 주부터</small></p>
+    <p class="n b" style="--x:862px;--y:188px;--w:346px;--h:330px;--r:-1deg;--i:3;font-size:34px;padding:42px 30px;--fx:80px" data-edit-id="s6-t3" data-edit-kind="text"><svg class="pin" aria-hidden="true"><use href="#pin"/></svg>목요일 오후를<br>테스트 시간으로<br>비운다<small>담당 서연 · 1월 셋째 주부터</small></p>
+    <h3 class="lab s" style="--x:410px;--y:576px;--r:.8deg;--i:4;--fy:90px" data-edit-id="s6-check" data-edit-kind="text">세 가지 모두 다음 회고 첫 10분에 확인한다</h3>
+  </section>
+
+  <section class="scene" aria-label="7장 · 마무리" data-edit-id="s7" data-edit-kind="section">
+    <p class="n p" style="--x:70px;--y:96px;--w:226px;--h:180px;--r:-6deg;--i:1;--fx:-160px" data-edit-id="s7-a" data-edit-kind="text">리뷰 피드백<br>고마워요</p>
+    <p class="n b" style="--x:94px;--y:360px;--w:226px;--h:180px;--r:4deg;--i:2;--fx:-160px;--fy:90px" data-edit-id="s7-b" data-edit-kind="text">덕분에<br>정시 퇴근</p>
+    <p class="n y fl big" style="--x:390px;--y:110px;--w:500px;--h:400px;--r:-1.5deg;--i:0;font-size:58px;padding:48px 44px" data-edit-id="s7-main" data-edit-kind="heading"><svg class="pin" aria-hidden="true"><use href="#pin"/></svg>다음 회고는<br>3월 셋째 주<small style="font-size:25px;margin-top:26px">그날 세 가지가 지켜졌는지부터 본다</small></p>
+    <p class="n b" style="--x:984px;--y:92px;--w:226px;--h:180px;--r:5deg;--i:3;--fx:160px" data-edit-id="s7-c" data-edit-kind="text">짝 작업<br>또 하고 싶다</p>
+    <p class="n p" style="--x:962px;--y:356px;--w:226px;--h:180px;--r:-4deg;--i:4;--fx:160px;--fy:90px" data-edit-id="s7-d" data-edit-kind="text">다음엔<br>간식도!</p>
+    <p class="foot" data-edit-id="s7-foot" data-edit-kind="footer">견본 · 가상 자료</p>
+  </section>
+
+  <div class="hud" aria-hidden="true"><span data-counter>1 / 7</span><span class="bar"><i data-progress></i></span><span>← → 넘기기 · P 멈춤</span></div>
+</main>
+<script>
+/* 발표 런타임: 화면 맞춤, 장면 넘기기(키보드·클릭·#번호), 움직임 다시 재생. 스크립트가 없으면 장면이 위아래로 쌓여 그대로 읽힌다. */
+(function () {
+  var root = document.documentElement, deck = document.querySelector(".deck");
+  var scenes = [].slice.call(document.querySelectorAll(".scene"));
+  if (!deck || !scenes.length) return;
+  root.classList.add("is-deck");
+  var cur = -1, counter = document.querySelector("[data-counter]"), bar = document.querySelector("[data-progress]");
+  function fit() { deck.style.transform = "scale(" + Math.min(innerWidth / 1280, innerHeight / 720) + ")"; }
+  function step(d) { var n = cur + d; while (scenes[n] && scenes[n].hasAttribute("data-hidden")) n += d; if (scenes[n]) go(n); }
+  function go(n, quiet) {
+    n = Math.max(0, Math.min(scenes.length - 1, n));
+    if (n === cur) return;
+    var prev = scenes[cur];
+    if (prev) {
+      prev.classList.remove("is-active");
+      prev.classList.add("is-leaving");
+      setTimeout(function () { prev.classList.remove("is-leaving"); }, 700);
+    }
+    var next = scenes[n];
+    void next.offsetWidth;
+    next.classList.add("is-active");
+    cur = n;
+    if (counter) counter.textContent = n + 1 + " / " + scenes.length;
+    if (bar) bar.style.transform = "scaleX(" + (n + 1) / scenes.length + ")";
+    if (!quiet) history.replaceState(null, "", "#" + (n + 1));
+  }
+  addEventListener("keydown", function (e) {
+    if (["ArrowRight", "ArrowDown", "PageDown", " ", "Enter"].indexOf(e.key) > -1) { e.preventDefault(); step(1); }
+    else if (["ArrowLeft", "ArrowUp", "PageUp", "Backspace"].indexOf(e.key) > -1) { e.preventDefault(); step(-1); }
+    else if (e.key === "Home") go(0);
+    else if (e.key === "End") go(scenes.length - 1);
+    else if (e.key === "p" || e.key === "P") root.classList.toggle("is-paused");
+  });
+  deck.addEventListener("click", function (e) {
+    if (e.target.closest("a,button,input,label")) return;
+    var r = deck.getBoundingClientRect();
+    step(e.clientX < r.left + r.width / 3 ? -1 : 1);
+  });
+  addEventListener("resize", fit);
+  addEventListener("hashchange", function () { var h = parseInt(location.hash.slice(1), 10); if (h > 0) go(h - 1, true); });
+  fit();
+  var start = parseInt(location.hash.slice(1), 10);
+  go(start > 0 ? start - 1 : 0, true);
+})();
+</script>
+</body>
+</html>

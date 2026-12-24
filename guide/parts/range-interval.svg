@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="560" viewBox="0 0 560 280" role="img" aria-label="평균 곁의 추정 범위">
+<line x1="104.0" y1="49" x2="104.0" y2="218" stroke="color-mix(in oklab,var(--line,#a3b5b5) 55%,var(--paper,#fffefa))" stroke-width="1"/>
+<text x="104.0" y="240" text-anchor="middle" fill="var(--muted,#455d65)" font-size="12" font-weight="500">30</text>
+<line x1="183.0" y1="49" x2="183.0" y2="218" stroke="color-mix(in oklab,var(--line,#a3b5b5) 55%,var(--paper,#fffefa))" stroke-width="1"/>
+<text x="183.0" y="240" text-anchor="middle" fill="var(--muted,#455d65)" font-size="12" font-weight="500">35</text>
+<line x1="262.0" y1="49" x2="262.0" y2="218" stroke="color-mix(in oklab,var(--line,#a3b5b5) 55%,var(--paper,#fffefa))" stroke-width="1"/>
+<text x="262.0" y="240" text-anchor="middle" fill="var(--muted,#455d65)" font-size="12" font-weight="500">40</text>
+<line x1="341.0" y1="49" x2="341.0" y2="218" stroke="color-mix(in oklab,var(--line,#a3b5b5) 55%,var(--paper,#fffefa))" stroke-width="1"/>
+<text x="341.0" y="240" text-anchor="middle" fill="var(--muted,#455d65)" font-size="12" font-weight="500">45</text>
+<line x1="420.0" y1="49" x2="420.0" y2="218" stroke="color-mix(in oklab,var(--line,#a3b5b5) 55%,var(--paper,#fffefa))" stroke-width="1"/>
+<text x="420.0" y="240" text-anchor="middle" fill="var(--muted,#455d65)" font-size="12" font-weight="500">50</text>
+<line x1="499.0" y1="49" x2="499.0" y2="218" stroke="color-mix(in oklab,var(--line,#a3b5b5) 55%,var(--paper,#fffefa))" stroke-width="1"/>
+<text x="499.0" y="240" text-anchor="middle" fill="var(--muted,#455d65)" font-size="12" font-weight="500">55</text>
+<text x="22" y="30" text-anchor="start" fill="var(--ink,#172f37)" font-size="14" font-weight="500">추정 평균과 95% 신뢰구간(분) · 가상 요약값</text>
+<text x="82" y="86" text-anchor="end" fill="var(--ink,#172f37)" font-size="17" font-weight="500">A</text>
+<line x1="135.6" y1="81" x2="325.20000000000005" y2="81" stroke="var(--main,#14746e)" stroke-width="3"/>
+<line x1="135.6" y1="74" x2="135.6" y2="88" stroke="var(--main,#14746e)" stroke-width="2"/>
+<line x1="325.20000000000005" y1="74" x2="325.20000000000005" y2="88" stroke="var(--main,#14746e)" stroke-width="2"/>
+<circle cx="230.4" cy="81" r="6" fill="var(--point,#aa4829)"/>
+<text x="82" y="135" text-anchor="end" fill="var(--ink,#172f37)" font-size="17" font-weight="500">B</text>
+<line x1="246.2" y1="130" x2="309.4" y2="130" stroke="var(--main,#14746e)" stroke-width="3"/>
+<line x1="246.2" y1="123" x2="246.2" y2="137" stroke="var(--main,#14746e)" stroke-width="2"/>
+<line x1="309.4" y1="123" x2="309.4" y2="137" stroke="var(--main,#14746e)" stroke-width="2"/>
+<circle cx="277.8" cy="130" r="6" fill="var(--point,#aa4829)"/>
+<text x="82" y="184" text-anchor="end" fill="var(--ink,#172f37)" font-size="17" font-weight="500">C</text>
+<line x1="293.6" y1="179" x2="451.6" y2="179" stroke="var(--main,#14746e)" stroke-width="3"/>
+<line x1="293.6" y1="172" x2="293.6" y2="186" stroke="var(--main,#14746e)" stroke-width="2"/>
+<line x1="451.6" y1="172" x2="451.6" y2="186" stroke="var(--main,#14746e)" stroke-width="2"/>
+<circle cx="372.6" cy="179" r="6" fill="var(--point,#aa4829)"/>
+</svg>

@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="ko" data-editable-document="v1">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>글꼴 하나로 말한다 (가상 자료)</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%}
+body{background:#1b1c1f;-webkit-font-smoothing:antialiased;word-break:keep-all;overflow-wrap:break-word}
+/* 스크립트가 없으면 장을 위아래로 쌓는다 */
+.deck{display:grid;gap:24px;justify-content:center;padding:24px 0}
+.scene{position:relative;width:1280px;height:720px;overflow:hidden}
+.notes,.hud{display:none}
+/* 발표 모드 */
+.is-deck,.is-deck body{height:100%;overflow:hidden}
+.is-deck .deck{display:block;position:absolute;left:50%;top:50%;width:1280px;height:720px;margin:-360px 0 0 -640px;padding:0;transform-origin:center}
+.is-deck .scene{position:absolute;inset:0;visibility:hidden}
+.is-deck .scene.is-active{visibility:visible;animation:slide-in .28s ease-out both}
+@keyframes slide-in{from{opacity:0}}
+.is-deck .hud{display:block;position:absolute;right:18px;bottom:14px;z-index:20;padding:6px 11px;border-radius:99px;background:rgba(0,0,0,.66);color:#fff;font:600 15px/1 -apple-system,"Malgun Gothic",sans-serif;font-variant-numeric:tabular-nums;pointer-events:none;opacity:0}
+.is-deck .hud.show{animation:hud 2.2s ease both}
+@keyframes hud{0%,70%{opacity:1}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:0s!important;animation-delay:0s!important;transition-duration:0s!important}}
+@media print{@page{size:1280px 720px;margin:0}body{background:none}.is-deck,.is-deck body{height:auto;overflow:visible}
+  .deck,.is-deck .deck{display:block;position:static;margin:0;padding:0;height:auto;transform:none!important}
+  .scene,.is-deck .scene{position:relative;visibility:visible;break-after:page;print-color-adjust:exact;-webkit-print-color-adjust:exact}.hud,.is-deck .hud{display:none}}
+
+/* ↓ 여기부터 이 덱의 디자인 */
+.deck{--fig-main:#14120f;--fig-point:#14120f;--fig-look:line;--fig-corner:0;--fig-line:3}
+.scene{background:#ffe14d;color:#14120f;font:500 24px/1.5 "Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+.ink{background:#14120f;color:#ffe14d;--fig-main:#ffe14d;--fig-point:#ffe14d}
+.scene>*{position:absolute}
+h1,h2{font-family:"Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-weight:900;letter-spacing:-.045em;line-height:1.15;left:56px}
+h1{font-size:100px}
+h2{font-size:52px;top:40px;width:1168px}
+.sub{left:58px;top:116px;font-size:24px}
+.big{font-weight:900;letter-spacing:-.06em;line-height:1;white-space:nowrap}
+.rule{height:3px;background:currentColor;left:56px;width:1168px}
+.src{left:56px;bottom:22px;font-size:18px}
+.page{background:#ffe14d;color:#14120f;width:520px;height:516px;top:180px}
+.ink table{border-collapse:collapse;table-layout:fixed;width:1168px}
+table{border-collapse:collapse;table-layout:fixed}
+th,td{text-align:left;padding:0 20px;height:82px;border-bottom:2px solid #14120f;font-size:26px;vertical-align:middle}
+thead th{height:58px;font-size:22px;font-weight:900;border-bottom:5px solid #14120f}
+tbody th{font-weight:900;font-size:34px}
+tr.on th,tr.on td{background:#14120f;color:#ffe14d}
+</style>
+</head>
+<body>
+<main class="deck" aria-roledescription="발표" data-edit-id="deck" data-edit-kind="page">
+<section class="scene is-active" aria-label="1장 · 표지" data-edit-id="s1" data-edit-kind="section">
+<p class="big" style="left:-34px;top:-70px;font-size:600px" data-decor data-edit-id="s1-big" data-edit-kind="text">하나</p>
+<div style="left:0;top:466px;width:1280px;height:254px;background:#14120f" aria-hidden="true"></div>
+<h1 style="top:500px;color:#ffe14d" data-edit-id="s1-h" data-edit-kind="heading">글꼴 하나로 말한다</h1>
+<p style="left:60px;top:632px;color:#ffe14d;font-size:28px" data-edit-id="s1-sub" data-edit-kind="text">회사 문서의 글꼴을 하나로 줄이자는 제안</p>
+<p style="right:56px;top:632px;color:#ffe14d;font-size:22px;border:2px solid #ffe14d;padding:2px 14px" data-edit-id="s1-tag" data-edit-kind="text">가상 자료</p>
+<aside class="notes">새 글꼴을 사자는 이야기가 아닙니다. 이미 있는 것 가운데 하나만 남기자는 이야기입니다.</aside>
+</section>
+<section class="scene" aria-label="2장 · 지금 쓰는 글꼴" data-edit-id="s2" data-edit-kind="section">
+<h2 data-edit-id="s2-h" data-edit-kind="heading">많이 쓰는 글꼴도 열에 셋뿐, 나머지는 열 갈래다</h2>
+<p class="sub" style="" data-edit-id="s2-sub" data-edit-kind="text">최근 석 달 문서 428건에서 본문 글꼴이 차지한 몫. 모두 열한 가지다</p>
+<figure style="left:56px;top:176px;width:1168px;height:492px;font-size:26px;--fig-look:soft" aria-label="열한 가지 글꼴의 몫. 가장 큰 기본 고딕이 31퍼센트다" data-edit-id="s2-t" data-edit-kind="figure" data-diagram='{"type":"treemap","format":"0\"%\"","items":[{"name":"기본 고딕","value":31,"on":true},{"name":"옛 명조","value":17},{"name":"둥근 고딕","value":13},{"name":"제목용 고딕","value":10},{"name":"손글씨체","value":8},{"name":"광고체","value":6},{"name":"옛 화면체","value":5},{"name":"얇은 영문체","value":4},{"name":"타자기체","value":3},{"name":"붓글씨","value":2},{"name":"장식체","value":1}]}'><svg viewBox="0 0 1168 492" width="1168" height="492" data-diagram-key="13ugtcq" style="display:block;stroke:none;overflow:visible"><rect x="0" y="0" width="360.08" height="492" data-node="d13ugtcq-1" style="fill:#14120f;stroke:none"/><rect x="364.08" y="0" width="346.4" height="276.8" data-node="d13ugtcq-2" style="fill:#5b5128;stroke:none"/><rect x="364.08" y="280.8" width="346.4" height="211.2" data-node="d13ugtcq-3" style="fill:#695d2c;stroke:none"/><rect x="714.48" y="0" width="249.07" height="225.08" data-node="d13ugtcq-4" style="fill:#75682f;stroke:none"/><rect x="967.55" y="0" width="200.45" height="225.08" data-node="d13ugtcq-5" style="fill:#7e7031;stroke:none"/><rect x="714.48" y="229.08" width="234.61" height="140.5" data-node="d13ugtcq-6" style="fill:#887934;stroke:none"/><rect x="714.48" y="373.58" width="234.61" height="118.42" data-node="d13ugtcq-7" style="fill:#8e7e36;stroke:none"/><rect x="953.09" y="229.08" width="119.95" height="181.45" data-node="d13ugtcq-8" style="fill:#958437;stroke:none"/><rect x="1077.04" y="229.08" width="90.96" height="181.45" data-node="d13ugtcq-9" style="fill:#9d8b39;stroke:none"/><rect x="953.09" y="414.52" width="140.61" height="77.48" data-node="d13ugtcq-10" style="fill:#a6933b;stroke:none"/><rect x="1097.7" y="414.52" width="70.3" height="77.48" data-node="d13ugtcq-11" style="fill:#b29d3e;stroke:none"/><text x="12" y="42.32" style="font:inherit;font-weight:700;font-size:34px;letter-spacing:0;fill:#ffffff">기본 고딕</text><text x="12" y="83.74" style="font:inherit;font-weight:400;font-size:29px;letter-spacing:0;fill:#ffffff">31%</text><text x="376.08" y="42.32" style="font:inherit;font-weight:700;font-size:34px;letter-spacing:0;fill:#ffe14d">옛 명조</text><text x="376.08" y="83.74" style="font:inherit;font-weight:400;font-size:29px;letter-spacing:0;fill:#ffe14d">17%</text><text x="376.08" y="323.12" style="font:inherit;font-weight:700;font-size:34px;letter-spacing:0;fill:#ffe14d">둥근 고딕</text><text x="376.08" y="364.54" style="font:inherit;font-weight:400;font-size:29px;letter-spacing:0;fill:#ffe14d">13%</text><text x="726.48" y="42.32" style="font:inherit;font-weight:700;font-size:34px;letter-spacing:0;fill:#ffffff">제목용 고딕</text><text x="726.48" y="83.74" style="font:inherit;font-weight:400;font-size:29px;letter-spacing:0;fill:#ffffff">10%</text><text x="979.55" y="42.32" style="font:inherit;font-weight:700;font-size:34px;letter-spacing:0;fill:#ffffff">손글씨체</text><text x="979.55" y="83.74" style="font:inherit;font-weight:400;font-size:29px;letter-spacing:0;fill:#ffffff">8%</text><text x="726.48" y="271.4" style="font:inherit;font-weight:700;font-size:34px;letter-spacing:0;fill:#ffffff">광고체</text><text x="726.48" y="312.82" style="font:inherit;font-weight:400;font-size:29px;letter-spacing:0;fill:#ffffff">6%</text><text x="726.48" y="415.9" style="font:inherit;font-weight:700;font-size:34px;letter-spacing:0;fill:#14120f">옛 화면체</text><text x="726.48" y="457.32" style="font:inherit;font-weight:400;font-size:29px;letter-spacing:0;fill:#14120f">5%</text><text style="font:inherit;font-weight:700;font-size:34px;letter-spacing:0;fill:#14120f"><tspan x="965.09" y="271.4">얇은</tspan><tspan x="965.09" y="314.24">영문체</tspan></text><text x="965.09" y="355.66" style="font:inherit;font-weight:400;font-size:29px;letter-spacing:0;fill:#14120f">4%</text><text x="1089.04" y="257.68" style="font:inherit;font-weight:700;font-size:20px;letter-spacing:0;fill:#14120f">타자기체</text><text x="1089.04" y="283.08" style="font:inherit;font-weight:400;font-size:18px;letter-spacing:0;fill:#14120f">3%</text><text x="965.09" y="449" style="font:inherit;font-weight:700;font-size:26px;letter-spacing:0;fill:#14120f">붓글씨</text><text x="965.09" y="480.48" style="font:inherit;font-weight:400;font-size:22px;letter-spacing:0;fill:#14120f">2%</text><text x="1109.7" y="442.14" style="font:inherit;font-weight:700;font-size:19px;letter-spacing:0;fill:#14120f">장식체</text><text x="1109.7" y="467.26" style="font:inherit;font-weight:400;font-size:18px;letter-spacing:0;fill:#14120f">1%</text></svg></figure>
+<p class="src" style="" data-edit-id="s2-src" data-edit-kind="text">2026년 9~11월 공유 폴더의 보고서, 제안서, 안내문. 한 문서는 본문 글꼴 하나로 셌다</p>
+<aside class="notes">작은 조각들은 대부분 누군가의 옛 문서를 복사해 쓰면서 따라온 것입니다.</aside>
+</section>
+<section class="scene ink" aria-label="3장 · 다섯 무게" data-edit-id="s3" data-edit-kind="section">
+<h2 data-edit-id="s3-h" data-edit-kind="heading">글꼴 하나로도 다섯 목소리가 난다</h2>
+<div class="rule" style="top:148px" aria-hidden="true"></div>
+<p style="left:56px;top:162px;font-size:64px;line-height:1.3;font-weight:100;white-space:nowrap" data-edit-id="s3-s0" data-edit-kind="text">회의는 세 시에 시작합니다</p>
+<p style="left:868px;top:166px;font-size:58px;line-height:1.3;font-weight:900;font-family:'Helvetica Neue',sans-serif" data-edit-id="s3-w0" data-edit-kind="text">100</p>
+<p style="left:1010px;top:172px;width:214px;font-size:21px;line-height:1.5" data-edit-id="s3-u0" data-edit-kind="text"><b style="font-weight:900">얇게</b><br>배경에 까는 큰 글자</p>
+<div class="rule" style="top:256px" aria-hidden="true"></div>
+<p style="left:56px;top:270px;font-size:64px;line-height:1.3;font-weight:300;white-space:nowrap" data-edit-id="s3-s1" data-edit-kind="text">회의는 세 시에 시작합니다</p>
+<p style="left:868px;top:274px;font-size:58px;line-height:1.3;font-weight:900;font-family:'Helvetica Neue',sans-serif" data-edit-id="s3-w1" data-edit-kind="text">300</p>
+<p style="left:1010px;top:280px;width:214px;font-size:21px;line-height:1.5" data-edit-id="s3-u1" data-edit-kind="text"><b style="font-weight:900">가늘게</b><br>긴 인용</p>
+<div class="rule" style="top:364px" aria-hidden="true"></div>
+<p style="left:56px;top:378px;font-size:64px;line-height:1.3;font-weight:500;white-space:nowrap" data-edit-id="s3-s2" data-edit-kind="text">회의는 세 시에 시작합니다</p>
+<p style="left:868px;top:382px;font-size:58px;line-height:1.3;font-weight:900;font-family:'Helvetica Neue',sans-serif" data-edit-id="s3-w2" data-edit-kind="text">500</p>
+<p style="left:1010px;top:388px;width:214px;font-size:21px;line-height:1.5" data-edit-id="s3-u2" data-edit-kind="text"><b style="font-weight:900">보통</b><br>본문</p>
+<div class="rule" style="top:472px" aria-hidden="true"></div>
+<p style="left:56px;top:486px;font-size:64px;line-height:1.3;font-weight:700;white-space:nowrap" data-edit-id="s3-s3" data-edit-kind="text">회의는 세 시에 시작합니다</p>
+<p style="left:868px;top:490px;font-size:58px;line-height:1.3;font-weight:900;font-family:'Helvetica Neue',sans-serif" data-edit-id="s3-w3" data-edit-kind="text">700</p>
+<p style="left:1010px;top:496px;width:214px;font-size:21px;line-height:1.5" data-edit-id="s3-u3" data-edit-kind="text"><b style="font-weight:900">굵게</b><br>소제목</p>
+<div class="rule" style="top:580px" aria-hidden="true"></div>
+<p style="left:56px;top:594px;font-size:64px;line-height:1.3;font-weight:900;white-space:nowrap" data-edit-id="s3-s4" data-edit-kind="text">회의는 세 시에 시작합니다</p>
+<p style="left:868px;top:598px;font-size:58px;line-height:1.3;font-weight:900;font-family:'Helvetica Neue',sans-serif" data-edit-id="s3-w4" data-edit-kind="text">900</p>
+<p style="left:1010px;top:604px;width:214px;font-size:21px;line-height:1.5" data-edit-id="s3-u4" data-edit-kind="text"><b style="font-weight:900">아주 굵게</b><br>제목</p>
+<aside class="notes">읽는 사람은 글꼴 이름을 모릅니다. 굵기 차이만으로도 무엇이 중요한지 알아봅니다.</aside>
+</section>
+<section class="scene" aria-label="4장 · 후보 넷" data-edit-id="s4" data-edit-kind="section">
+<h2 data-edit-id="s4-h" data-edit-kind="heading">두 잣대를 다 넘는 후보는 본문 고딕 하나다</h2>
+<figure style="left:40px;top:136px;width:880px;height:550px;font-size:24px" aria-label="본문 고딕만 굵기가 많고 작게 써도 또렷하다" data-edit-id="s4-m" data-edit-kind="figure" data-diagram='{"type":"matrix","x":["굵기가 적다","굵기가 많다"],"y":["작으면 흐리다","작아도 또렷하다"],"fields":["",{"name":"고를 곳","on":true},"",""],"points":[{"name":"본문 고딕","x":84,"y":78},{"name":"둥근 고딕","x":22,"y":70},{"name":"제목용 고딕","x":72,"y":24},{"name":"새 명조","x":34,"y":32}]}'><svg viewBox="0 0 880 550" width="880" height="550" data-diagram-key="16pk5n5" style="display:block;stroke:none;overflow:visible"><rect x="162.37" y="1.5" width="352.56" height="245.2" data-node="d16pk5n5-1" style="fill:#ffe14d;stroke:#14120f;stroke-width:3"/><rect x="525.19" y="0.75" width="354.06" height="246.7" data-node="d16pk5n5-2" style="fill:#cab243;stroke:#7f7032;stroke-width:1.5"/><rect x="162.37" y="257.7" width="352.56" height="245.2" data-node="d16pk5n5-3" style="fill:#ffe14d;stroke:#14120f;stroke-width:3"/><rect x="525.94" y="257.7" width="352.56" height="245.2" data-node="d16pk5n5-4" style="fill:#ffe14d;stroke:#14120f;stroke-width:3"/><ellipse cx="764.94" cy="110.97" rx="9" ry="9" data-node="d16pk5n5-5" style="fill:#14120f;stroke:none"/><ellipse cx="319.08" cy="151.32" rx="9" ry="9" data-node="d16pk5n5-6" style="fill:#14120f;stroke:none"/><ellipse cx="678.64" cy="383.34" rx="9" ry="9" data-node="d16pk5n5-7" style="fill:#14120f;stroke:none"/><ellipse cx="405.38" cy="342.99" rx="9" ry="9" data-node="d16pk5n5-8" style="fill:#14120f;stroke:none"/><text x="862" y="37.52" text-anchor="end" style="font:inherit;font-weight:700;font-size:24px;letter-spacing:0;fill:#14120f">고를 곳</text><text text-anchor="end" style="font:inherit;font-weight:700;font-size:24px;letter-spacing:0;fill:#4c4423"><tspan x="142.87" y="117.38">작아도</tspan><tspan x="142.87" y="147.62">또렷하다</tspan></text><text x="142.87" y="388.7" text-anchor="end" style="font:inherit;font-weight:700;font-size:24px;letter-spacing:0;fill:#4c4423">작으면 흐리다</text><text x="338.65" y="538.72" text-anchor="middle" style="font:inherit;font-weight:700;font-size:24px;letter-spacing:0;fill:#4c4423">굵기가 적다</text><text x="702.22" y="538.72" text-anchor="middle" style="font:inherit;font-weight:700;font-size:24px;letter-spacing:0;fill:#4c4423">굵기가 많다</text><text x="749.94" y="119.37" text-anchor="end" style="font:inherit;font-weight:700;font-size:24px;letter-spacing:0;fill:#14120f">본문 고딕</text><text x="334.08" y="159.72" style="font:inherit;font-weight:700;font-size:24px;letter-spacing:0;fill:#14120f">둥근 고딕</text><text x="693.64" y="391.74" style="font:inherit;font-weight:700;font-size:24px;letter-spacing:0;fill:#14120f">제목용 고딕</text><text x="420.38" y="351.39" style="font:inherit;font-weight:700;font-size:24px;letter-spacing:0;fill:#14120f">새 명조</text></svg></figure>
+<p class="big" style="left:946px;top:128px;font-size:250px" data-decor data-edit-id="s4-ga" data-edit-kind="text">가</p>
+<p style="left:964px;top:420px;width:260px" data-edit-id="s4-a" data-edit-kind="text"><b style='font-weight:900'>본문 고딕</b><br>굵기 아홉 단계<br>9pt로 뽑아도 선명함<br>모든 컴퓨터에 설치돼 있음</p>
+<p style="left:964px;top:602px;width:260px;font-size:18px" data-edit-id="s4-src" data-edit-kind="text">세 사람이 같은 문서를 뽑아 견준 결과다</p>
+<aside class="notes">둥근 고딕은 읽기 좋지만 굵기가 둘뿐이라 제목과 본문을 가르기 어려웠습니다.</aside>
+</section>
+<section class="scene" aria-label="5장 · 규칙 셋" data-edit-id="s5" data-edit-kind="section">
+<h2 data-edit-id="s5-h" data-edit-kind="heading">규칙은 굵기 둘, 크기 셋, 줄 사이 하나다</h2>
+<div class="rule" style="top:140px" aria-hidden="true"></div>
+<p style="left:56px;top:178px;font-size:34px;font-weight:900" data-edit-id="s5-k1" data-edit-kind="text">굵기</p>
+<p style="left:280px;top:148px;font-size:96px;line-height:1.3;font-weight:500" data-edit-id="s5-w1" data-edit-kind="text">보통</p>
+<p style="left:540px;top:148px;font-size:96px;line-height:1.3;font-weight:900" data-edit-id="s5-w2" data-edit-kind="text">굵게</p>
+<p style="left:880px;top:176px;width:344px" data-edit-id="s5-w3" data-edit-kind="text">본문은 500, 제목은 900.<br>기울임과 밑줄은 쓰지 않는다</p>
+<div class="rule" style="top:292px" aria-hidden="true"></div>
+<p style="left:56px;top:350px;font-size:34px;font-weight:900" data-edit-id="s5-k2" data-edit-kind="text">크기</p>
+<p style="left:280px;top:308px;font-size:80px;line-height:1.4;font-weight:900" data-edit-id="s5-z1" data-edit-kind="text">제목</p>
+<p style="left:498px;top:343px;font-size:48px;line-height:1.4;font-weight:900" data-edit-id="s5-z2" data-edit-kind="text">소제목</p>
+<p style="left:690px;top:370px;font-size:28px;line-height:1.4" data-edit-id="s5-z3" data-edit-kind="text">본문</p>
+<p style="left:880px;top:330px;width:344px" data-edit-id="s5-z4" data-edit-kind="text">24pt, 16pt, 11pt.<br>그 사이 크기는 만들지 않는다</p>
+<div class="rule" style="top:448px" aria-hidden="true"></div>
+<p style="left:56px;top:540px;font-size:34px;font-weight:900" data-edit-id="s5-k3" data-edit-kind="text">줄 사이</p>
+<p style="left:280px;top:478px;width:500px;font-size:28px;line-height:1.7" data-edit-id="s5-l1" data-edit-kind="text">회의 자료는 하루 전에 올립니다.<br>읽고 온 사람은 물음을 하나씩 가져옵니다.<br>정할 것이 없으면 회의를 열지 않습니다.<br>결정은 그날 안에 적어 둡니다.</p>
+<p style="left:880px;top:500px;width:344px" data-edit-id="s5-l2" data-edit-kind="text">어디서나 1.7배.<br>문단 사이는 한 줄을 비운다</p>
+<div class="rule" style="top:690px" aria-hidden="true"></div>
+<aside class="notes">규칙을 더 늘리면 아무도 지키지 않습니다. 셋은 외울 수 있습니다.</aside>
+</section>
+<section class="scene ink" aria-label="6장 · 바꾸기 전과 뒤" data-edit-id="s6" data-edit-kind="section">
+<h2 data-edit-id="s6-h" data-edit-kind="heading">바꾼 문서는 어디부터 읽을지 바로 보인다</h2>
+<p style="left:56px;top:130px;font-weight:900" data-edit-id="s6-l1" data-edit-kind="text">지금: 글꼴 다섯, 크기 다섯</p>
+<p style="left:704px;top:130px;font-weight:900" data-edit-id="s6-l2" data-edit-kind="text">바꾼 뒤: 글꼴 하나, 크기 셋</p>
+<div class="page" style="left:56px" aria-hidden="true"></div>
+<div class="page" style="left:704px" aria-hidden="true"></div>
+<p style="left:96px;top:212px;color:#14120f;width:440px;text-align:center;font:400 40px/1.3 'BM Jua','Apple SD Gothic Neo',sans-serif" data-edit-id="s6-a1" data-edit-kind="text">겨울철 사무실 안내</p>
+<p style="left:96px;top:284px;color:#14120f;width:440px;font:400 22px/1.5 'AppleMyungjo',serif;text-decoration:underline" data-edit-id="s6-a2" data-edit-kind="text">1. 난방 시간이 바뀝니다</p>
+<p style="left:96px;top:326px;color:#14120f;width:440px;font:400 26px/1.5 'Nanum Pen Script',cursive" data-edit-id="s6-a3" data-edit-kind="text">12월부터 아침 8시에 켜고 저녁 6시에 끕니다. 그 뒤에 남는 분은 미리 알려 주세요.</p>
+<p style="left:96px;top:430px;color:#14120f;width:440px;font:900 26px/1.4 'BM Dohyeon','Apple SD Gothic Neo',sans-serif" data-edit-id="s6-a4" data-edit-kind="text">★ 창문은 꼭 닫아 주세요!! ★</p>
+<p style="left:96px;top:496px;color:#14120f;width:440px;font:italic 400 18px/1.6 'AppleMyungjo',serif" data-edit-id="s6-a5" data-edit-kind="text">2. 개인 난방기는 쓸 수 없습니다. 전기 용량이 모자라 차단기가 내려갈 수 있습니다.</p>
+<p style="left:96px;top:596px;color:#14120f;width:440px;text-align:right;font:700 20px/1.4 'Nanum Myeongjo',serif" data-edit-id="s6-a6" data-edit-kind="text">문의: 총무 담당</p>
+<p style="left:744px;top:214px;color:#14120f;width:440px;font-size:40px;line-height:1.3;font-weight:900;letter-spacing:-.04em" data-edit-id="s6-b1" data-edit-kind="text">겨울철 사무실 안내</p>
+<div style="left:744px;top:282px;width:440px;height:5px;background:#14120f" aria-hidden="true"></div>
+<p style="left:744px;top:306px;color:#14120f;width:440px;font-size:26px;font-weight:900" data-edit-id="s6-b2" data-edit-kind="text">난방은 8시부터 6시까지</p>
+<p style="left:744px;top:350px;color:#14120f;width:440px;font-size:20px;line-height:1.7" data-edit-id="s6-b3" data-edit-kind="text">12월부터 적용합니다. 저녁 6시 뒤에 남는 분은 미리 알려 주세요. 퇴근할 때는 창문을 닫습니다.</p>
+<p style="left:744px;top:478px;color:#14120f;width:440px;font-size:26px;font-weight:900" data-edit-id="s6-b4" data-edit-kind="text">개인 난방기는 쓰지 않기</p>
+<p style="left:744px;top:522px;color:#14120f;width:440px;font-size:20px;line-height:1.7" data-edit-id="s6-b5" data-edit-kind="text">전기 용량이 모자라 차단기가 내려갈 수 있습니다.</p>
+<p style="left:744px;top:640px;color:#14120f;width:440px;font-size:20px" data-edit-id="s6-b6" data-edit-kind="text">문의: 총무 담당</p>
+<aside class="notes">내용은 그대로입니다. 순서를 조금 다듬고 글꼴, 크기, 굵기만 바꿨습니다.</aside>
+</section>
+<section class="scene" aria-label="7장 · 일정" data-edit-id="s7" data-edit-kind="section">
+<h2 data-edit-id="s7-h" data-edit-kind="heading">4월부터 새 문서는 모두 본문 고딕으로 만든다</h2>
+<table style="left:56px;top:150px;width:1168px;position:absolute" data-edit-id="s7-t" data-edit-kind="table">
+<colgroup><col style="width:190px"><col style="width:560px"><col style="width:188px"><col style="width:230px"></colgroup>
+<thead><tr><th>때</th><th>할 일</th><th>맡는 곳</th><th>끝난 모습</th></tr></thead>
+<tbody>
+<tr><th>1월</th><td>보고서·발표·안내문 서식 셋 만들기</td><td>디자인</td><td>서식 3개</td></tr>
+<tr><th>2월</th><td>두 팀이 먼저 써 보고 고칠 점 모으기</td><td>기획, 총무</td><td>문서 40건</td></tr>
+<tr><th>3월</th><td>전 직원 30분 안내, 컴퓨터 기본값 바꾸기</td><td>총무, 전산</td><td>전원 설정</td></tr>
+<tr class="on"><th>4월 1일</th><td>새 문서는 새 서식으로만 만들기</td><td>모두</td><td>글꼴 1개</td></tr>
+<tr><th>6월</th><td>남은 옛 문서 가운데 자주 쓰는 것만 옮기기</td><td>각 팀</td><td>문서 60건</td></tr>
+</tbody></table>
+<p class="src" style="left:auto;right:56px" data-edit-id="s7-src" data-edit-kind="text">견본 · 가상 자료</p>
+<aside class="notes">지난 문서를 모두 고치지는 않습니다. 다시 쓰는 것만 옮깁니다.</aside>
+</section>
+  <div class="hud" aria-hidden="true"></div>
+</main>
+<script>
+/* 넘기기: 방향키·스페이스·클릭(왼쪽 1/3은 뒤로)·주소 끝 #번호. 인쇄하면 한 장에 한 쪽씩 나온다. */
+(function () {
+  var root = document.documentElement, deck = document.querySelector(".deck"), hud = document.querySelector(".hud");
+  var scenes = [].slice.call(document.querySelectorAll(".scene")), cur = -1;
+  if (!deck || !scenes.length) return;
+  root.classList.add("is-deck");
+  function fit() { deck.style.transform = "scale(" + Math.min(innerWidth / 1280, innerHeight / 720) + ")"; }
+  function step(d) { var n = cur + d; while (scenes[n] && scenes[n].hasAttribute("data-hidden")) n += d; if (scenes[n]) go(n); }
+  function go(n, quiet) {
+    n = Math.max(0, Math.min(scenes.length - 1, n));
+    if (n === cur) return;
+    if (scenes[cur]) scenes[cur].classList.remove("is-active");
+    scenes[n].classList.add("is-active");
+    cur = n;
+    root.setAttribute("data-slide", n + 1);
+    if (hud) { hud.textContent = n + 1 + " / " + scenes.length; hud.classList.remove("show"); void hud.offsetWidth; hud.classList.add("show"); }
+    if (!quiet) history.replaceState(null, "", "#" + (n + 1));
+  }
+  function fromHash() { var h = parseInt(location.hash.slice(1), 10); go(h > 0 ? h - 1 : 0, true); }
+  addEventListener("keydown", function (e) {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (["ArrowRight", "ArrowDown", "PageDown", " ", "Enter"].indexOf(e.key) > -1) { e.preventDefault(); step(1); }
+    else if (["ArrowLeft", "ArrowUp", "PageUp", "Backspace"].indexOf(e.key) > -1) { e.preventDefault(); step(-1); }
+    else if (e.key === "Home") go(0);
+    else if (e.key === "End") go(scenes.length - 1);
+  });
+  deck.addEventListener("click", function (e) {
+    if (e.target.closest("a")) return;
+    var r = deck.getBoundingClientRect();
+    step(e.clientX < r.left + r.width / 3 ? -1 : 1);
+  });
+  addEventListener("hashchange", fromHash);
+  addEventListener("resize", fit);
+  fit(); fromHash();
+})();
+</script>
+</body>
+</html>

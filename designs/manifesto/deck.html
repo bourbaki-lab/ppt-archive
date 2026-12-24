@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="ko" data-editable-document="v1">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>버리지 않고 고친다 (가상 자료)</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%}
+body{background:#1b1c1f;-webkit-font-smoothing:antialiased;word-break:keep-all;overflow-wrap:break-word}
+/* 스크립트가 없으면 장을 위아래로 쌓는다 */
+.deck{display:grid;gap:24px;justify-content:center;padding:24px 0}
+.scene{position:relative;width:1280px;height:720px;overflow:hidden}
+.notes,.hud{display:none}
+/* 발표 모드 */
+.is-deck,.is-deck body{height:100%;overflow:hidden}
+.is-deck .deck{display:block;position:absolute;left:50%;top:50%;width:1280px;height:720px;margin:-360px 0 0 -640px;padding:0;transform-origin:center}
+.is-deck .scene{position:absolute;inset:0;visibility:hidden}
+.is-deck .scene.is-active{visibility:visible;animation:slide-in .28s ease-out both}
+@keyframes slide-in{from{opacity:0}}
+.is-deck .hud{display:block;position:absolute;right:18px;bottom:14px;z-index:20;padding:6px 11px;border-radius:99px;background:rgba(0,0,0,.66);color:#fff;font:600 15px/1 -apple-system,"Malgun Gothic",sans-serif;font-variant-numeric:tabular-nums;pointer-events:none;opacity:0}
+.is-deck .hud.show{animation:hud 2.2s ease both}
+@keyframes hud{0%,70%{opacity:1}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:0s!important;animation-delay:0s!important;transition-duration:0s!important}}
+@media print{@page{size:1280px 720px;margin:0}body{background:none}.is-deck,.is-deck body{height:auto;overflow:visible}
+  .deck,.is-deck .deck{display:block;position:static;margin:0;padding:0;height:auto;transform:none!important}
+  .scene,.is-deck .scene{position:relative;visibility:visible;break-after:page;print-color-adjust:exact;-webkit-print-color-adjust:exact}.hud,.is-deck .hud{display:none}}
+
+/* ↓ 여기부터 이 덱의 디자인 */
+.deck{--fig-main:#0b0b0a;--fig-point:#ff4a1c;--fig-look:solid;--fig-corner:0;--fig-line:6}
+.scene{font:600 26px/1.45 "Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+.k{background:#0b0b0a;color:#fffdf7}.w{background:#fffdf7;color:#0b0b0a}.r{background:#ff4a1c;color:#0b0b0a}
+h1,h2,h3{font-weight:900;letter-spacing:-.045em;line-height:1.08}
+h2{position:absolute;left:64px;top:52px;font-size:60px}
+.abs{position:absolute}svg{display:block}
+.big{font-weight:900;letter-spacing:-.05em;line-height:1}
+.src{position:absolute;left:64px;bottom:30px;font-size:18px;font-weight:600}
+.r{--fig-main:#fffdf7;--fig-point:#0b0b0a}
+table{border-collapse:collapse;table-layout:fixed}
+th,td{border-bottom:4px solid #0b0b0a;text-align:left;padding:0 18px;height:108px}
+th{font-size:24px;font-weight:700;height:52px;border-bottom-width:8px}
+td{font-size:32px;font-weight:900;letter-spacing:-.03em}
+</style>
+</head>
+<body>
+<main class="deck" aria-roledescription="발표" data-edit-id="deck" data-edit-kind="page">
+<section class="scene k is-active" aria-label="1장 · 표지" data-edit-id="s1" data-edit-kind="section">
+
+<p class="abs big" style="left:64px;top:46px" data-edit-id="s1-club" data-edit-kind="text"><span style="font-size:30px;letter-spacing:-.02em">동네 수선 모임의 약속</span></p>
+<h1 data-edit-id="s1-title" data-edit-kind="heading"><span class="abs" style="left:56px;top:104px;font-size:172px;white-space:nowrap">버리지 않고</span><span class="abs" style="left:56px;top:300px;font-size:348px;line-height:1.05;color:#ff4a1c;white-space:nowrap">고친다</span></h1>
+<svg class="abs" style="left:0px;top:0px;width:1280px;height:720px" viewBox="0 0 1280 720" aria-hidden="true">
+<path d="M92 560h.1M142 442h.1" stroke="#0b0b0a" stroke-width="22.400000000000002" stroke-linecap="round"/><path d="M92 560L142 442" stroke="#fffdf7" stroke-width="14" stroke-linecap="round"/><path d="M226 548h.1M262 432h.1" stroke="#0b0b0a" stroke-width="22.400000000000002" stroke-linecap="round"/><path d="M226 548L262 432" stroke="#fffdf7" stroke-width="14" stroke-linecap="round"/><path d="M392 566h.1M430 452h.1" stroke="#0b0b0a" stroke-width="22.400000000000002" stroke-linecap="round"/><path d="M392 566L430 452" stroke="#fffdf7" stroke-width="14" stroke-linecap="round"/><path d="M528 548h.1M584 440h.1" stroke="#0b0b0a" stroke-width="22.400000000000002" stroke-linecap="round"/><path d="M528 548L584 440" stroke="#fffdf7" stroke-width="14" stroke-linecap="round"/><path d="M700 562h.1M736 448h.1" stroke="#0b0b0a" stroke-width="22.400000000000002" stroke-linecap="round"/><path d="M700 562L736 448" stroke="#fffdf7" stroke-width="14" stroke-linecap="round"/><path d="M846 550h.1M898 446h.1" stroke="#0b0b0a" stroke-width="22.400000000000002" stroke-linecap="round"/><path d="M846 550L898 446" stroke="#fffdf7" stroke-width="14" stroke-linecap="round"/>
+<path d="M898 446C960 318 1052 372 1028 470S1066 640 1150 560 1178 392 1190 350" fill="none" stroke="#fffdf7" stroke-width="9" stroke-linecap="round"/>
+<g transform="translate(1092 648) rotate(-72)"><path d="M0 12L40 5H286a12 12 0 0 1 0 24H40Z" fill="#fffdf7"/><rect x="246" y="13" width="34" height="8" rx="4" fill="#0b0b0a"/></g></svg>
+<p class="abs" style="right:64px;top:50px;font-size:24px" data-edit-id="s1-fake" data-edit-kind="text">2026년 12월 · 가상 자료</p>
+<aside class="notes">오늘은 무엇을 고치는지보다, 왜 고치기로 했는지부터 이야기한다. 마지막 장에서 이름을 받는다.</aside>
+</section>
+<section class="scene w" aria-label="2장 · 우리가 멈춘 까닭" data-edit-id="s2" data-edit-kind="section">
+
+<h2 data-edit-id="s2-title" data-edit-kind="heading">열 명 가운데 일곱은<br>고칠 수 있는 것을 버렸다</h2>
+<p class="abs big" style="right:64px;top:40px;font-size:220px;color:#ff4a1c" data-edit-id="s2-seven" data-edit-kind="text">7</p>
+<figure class="abs" style="left:64px;top:236px;width:1152px;height:250px" style="left:64px;top:232px;width:1152px;height:250px;font-size:26px" aria-label="열 명 가운데 일곱이 지난 한 해에 고칠 수 있는 물건을 버렸고 셋만 고쳐 썼다" data-diagram='{"type":"people","row":10,"groups":[{"name":"버렸다","n":7,"on":true},{"name":"고쳐 썼다","n":3}]}' data-edit-id="s2-people" data-edit-kind="figure"><svg viewBox="0 0 1152 250" width="1152" height="250" data-diagram-key="1hb1bd4" style="display:block;stroke:none;overflow:visible"><path d="M18.9 28.15A22.5 22.5 0 1 1 63.9 28.15A22.5 22.5 0 1 1 18.9 28.15ZM23.4 56.05H59.4A23.4 23.4 0 0 1 82.8 79.45V114.55A8.1 8.1 0 0 1 66.6 114.55V176.65A8.1 8.1 0 0 1 58.5 184.75H51.3A8.1 8.1 0 0 1 43.2 176.65V130.75H39.6V176.65A8.1 8.1 0 0 1 31.5 184.75H24.3A8.1 8.1 0 0 1 16.2 176.65V114.55A8.1 8.1 0 0 1 0 114.55V79.45A23.4 23.4 0 0 1 23.4 56.05ZM137.7 28.15A22.5 22.5 0 1 1 182.7 28.15A22.5 22.5 0 1 1 137.7 28.15ZM142.2 56.05H178.2A23.4 23.4 0 0 1 201.6 79.45V114.55A8.1 8.1 0 0 1 185.4 114.55V176.65A8.1 8.1 0 0 1 177.3 184.75H170.1A8.1 8.1 0 0 1 162 176.65V130.75H158.4V176.65A8.1 8.1 0 0 1 150.3 184.75H143.1A8.1 8.1 0 0 1 135 176.65V114.55A8.1 8.1 0 0 1 118.8 114.55V79.45A23.4 23.4 0 0 1 142.2 56.05ZM256.5 28.15A22.5 22.5 0 1 1 301.5 28.15A22.5 22.5 0 1 1 256.5 28.15ZM261 56.05H297A23.4 23.4 0 0 1 320.4 79.45V114.55A8.1 8.1 0 0 1 304.2 114.55V176.65A8.1 8.1 0 0 1 296.1 184.75H288.9A8.1 8.1 0 0 1 280.8 176.65V130.75H277.2V176.65A8.1 8.1 0 0 1 269.1 184.75H261.9A8.1 8.1 0 0 1 253.8 176.65V114.55A8.1 8.1 0 0 1 237.6 114.55V79.45A23.4 23.4 0 0 1 261 56.05ZM375.3 28.15A22.5 22.5 0 1 1 420.3 28.15A22.5 22.5 0 1 1 375.3 28.15ZM379.8 56.05H415.8A23.4 23.4 0 0 1 439.2 79.45V114.55A8.1 8.1 0 0 1 423 114.55V176.65A8.1 8.1 0 0 1 414.9 184.75H407.7A8.1 8.1 0 0 1 399.6 176.65V130.75H396V176.65A8.1 8.1 0 0 1 387.9 184.75H380.7A8.1 8.1 0 0 1 372.6 176.65V114.55A8.1 8.1 0 0 1 356.4 114.55V79.45A23.4 23.4 0 0 1 379.8 56.05ZM494.1 28.15A22.5 22.5 0 1 1 539.1 28.15A22.5 22.5 0 1 1 494.1 28.15ZM498.6 56.05H534.6A23.4 23.4 0 0 1 558 79.45V114.55A8.1 8.1 0 0 1 541.8 114.55V176.65A8.1 8.1 0 0 1 533.7 184.75H526.5A8.1 8.1 0 0 1 518.4 176.65V130.75H514.8V176.65A8.1 8.1 0 0 1 506.7 184.75H499.5A8.1 8.1 0 0 1 491.4 176.65V114.55A8.1 8.1 0 0 1 475.2 114.55V79.45A23.4 23.4 0 0 1 498.6 56.05ZM612.9 28.15A22.5 22.5 0 1 1 657.9 28.15A22.5 22.5 0 1 1 612.9 28.15ZM617.4 56.05H653.4A23.4 23.4 0 0 1 676.8 79.45V114.55A8.1 8.1 0 0 1 660.6 114.55V176.65A8.1 8.1 0 0 1 652.5 184.75H645.3A8.1 8.1 0 0 1 637.2 176.65V130.75H633.6V176.65A8.1 8.1 0 0 1 625.5 184.75H618.3A8.1 8.1 0 0 1 610.2 176.65V114.55A8.1 8.1 0 0 1 594 114.55V79.45A23.4 23.4 0 0 1 617.4 56.05ZM731.7 28.15A22.5 22.5 0 1 1 776.7 28.15A22.5 22.5 0 1 1 731.7 28.15ZM736.2 56.05H772.2A23.4 23.4 0 0 1 795.6 79.45V114.55A8.1 8.1 0 0 1 779.4 114.55V176.65A8.1 8.1 0 0 1 771.3 184.75H764.1A8.1 8.1 0 0 1 756 176.65V130.75H752.4V176.65A8.1 8.1 0 0 1 744.3 184.75H737.1A8.1 8.1 0 0 1 729 176.65V114.55A8.1 8.1 0 0 1 712.8 114.55V79.45A23.4 23.4 0 0 1 736.2 56.05Z" style="fill:#ff4a1c"/><path d="M850.5 28.15A22.5 22.5 0 1 1 895.5 28.15A22.5 22.5 0 1 1 850.5 28.15ZM855 56.05H891A23.4 23.4 0 0 1 914.4 79.45V114.55A8.1 8.1 0 0 1 898.2 114.55V176.65A8.1 8.1 0 0 1 890.1 184.75H882.9A8.1 8.1 0 0 1 874.8 176.65V130.75H871.2V176.65A8.1 8.1 0 0 1 863.1 184.75H855.9A8.1 8.1 0 0 1 847.8 176.65V114.55A8.1 8.1 0 0 1 831.6 114.55V79.45A23.4 23.4 0 0 1 855 56.05ZM969.3 28.15A22.5 22.5 0 1 1 1014.3 28.15A22.5 22.5 0 1 1 969.3 28.15ZM973.8 56.05H1009.8A23.4 23.4 0 0 1 1033.2 79.45V114.55A8.1 8.1 0 0 1 1017 114.55V176.65A8.1 8.1 0 0 1 1008.9 184.75H1001.7A8.1 8.1 0 0 1 993.6 176.65V130.75H990V176.65A8.1 8.1 0 0 1 981.9 184.75H974.7A8.1 8.1 0 0 1 966.6 176.65V114.55A8.1 8.1 0 0 1 950.4 114.55V79.45A23.4 23.4 0 0 1 973.8 56.05ZM1088.1 28.15A22.5 22.5 0 1 1 1133.1 28.15A22.5 22.5 0 1 1 1088.1 28.15ZM1092.6 56.05H1128.6A23.4 23.4 0 0 1 1152 79.45V114.55A8.1 8.1 0 0 1 1135.8 114.55V176.65A8.1 8.1 0 0 1 1127.7 184.75H1120.5A8.1 8.1 0 0 1 1112.4 176.65V130.75H1108.8V176.65A8.1 8.1 0 0 1 1100.7 184.75H1093.5A8.1 8.1 0 0 1 1085.4 176.65V114.55A8.1 8.1 0 0 1 1069.2 114.55V79.45A23.4 23.4 0 0 1 1092.6 56.05Z" style="fill:#858481"/><rect x="380.63" y="206.75" width="24" height="24" data-node="d1hb1bd4-1" style="fill:#ff4a1c;stroke:none"/><rect x="575.77" y="206.75" width="24" height="24" data-node="d1hb1bd4-2" style="fill:#858481;stroke:none"/><text x="414.63" y="229.25" style="font:inherit;font-weight:700;font-size:30px;letter-spacing:0;fill:#c83f1e">버렸다 7명</text><text x="609.77" y="229.25" style="font:inherit;font-weight:700;font-size:30px;letter-spacing:0;fill:#0b0b0a">고쳐 썼다 3명</text></svg></figure>
+<p class="abs" style="left:64px;top:516px" data-edit-id="s2-lead" data-edit-kind="text">버린 56명이 꼽은 까닭</p>
+<div class="abs" style="left:64px;top:566px;width:368px;border-top:10px solid #0b0b0a"><p class="big" style="font-size:54px;padding-top:12px" data-edit-id="s2-n0" data-edit-kind="text">31명</p><p style="font-size:26px;font-weight:800" data-edit-id="s2-w0" data-edit-kind="text">맡길 데를 몰랐다</p></div><div class="abs" style="left:456px;top:566px;width:368px;border-top:10px solid #0b0b0a"><p class="big" style="font-size:54px;padding-top:12px" data-edit-id="s2-n1" data-edit-kind="text">17명</p><p style="font-size:26px;font-weight:800" data-edit-id="s2-w1" data-edit-kind="text">새것이 더 싸 보였다</p></div><div class="abs" style="left:848px;top:566px;width:368px;border-top:10px solid #0b0b0a"><p class="big" style="font-size:54px;padding-top:12px" data-edit-id="s2-n2" data-edit-kind="text">8명</p><p style="font-size:26px;font-weight:800" data-edit-id="s2-w2" data-edit-kind="text">뜯을 도구가 없었다</p></div>
+<p class="abs" style="right:64px;top:516px;font-size:18px" data-edit-id="s2-src" data-edit-kind="source">2026년 3월 동네 설문 80명, 가상 자료</p>
+<aside class="notes">설문은 시장 앞에서 사흘 동안 받았다. 가장 많이 나온 까닭이 ‘맡길 데’였기 때문에 모임부터 열었다.</aside>
+</section>
+<section class="scene r" aria-label="3장 · 약속 하나" data-edit-id="s3" data-edit-kind="section">
+
+<p class="abs big" style="left:64px;top:56px" data-edit-id="s3-no" data-edit-kind="text"><span style="font-size:40px;background:#0b0b0a;color:#fffdf7;padding:6px 18px 10px;display:inline-block">약속 하나</span></p>
+<h2 style="top:150px;font-size:112px;line-height:1.06" data-edit-id="s3-title" data-edit-kind="heading">고장은 끝이<br>아니라 <span style="color:#fffdf7">질문</span>이다</h2>
+<p class="abs" style="left:64px;top:472px;width:640px" data-edit-id="s3-body" data-edit-kind="text"><span style="font-size:32px;font-weight:800;line-height:1.5;display:block">버리기 전에 세 가지를 적는다.<br>언제 멈췄나. 무슨 소리가 났나.<br>무엇을 하던 중이었나.</span></p>
+<svg class="abs" style="left:780px;top:40px;width:440px;height:640px" viewBox="0 0 280 408" role="img" aria-label="끊어진 전선이 물음표 모양으로 휘고 플러그가 물음표의 점이 된다" data-edit-id="s3-cord" data-edit-kind="figure">
+<path d="M52 124C46 56 86 20 142 20c60 0 98 38 98 88 0 72-92 66-98 128" fill="none" stroke="#0b0b0a" stroke-width="38"/><circle cx="52" cy="124" r="19" fill="#0b0b0a"/>
+<path d="M46 116C44 58 84 14 140 14c40 0 70 16 84 40" fill="none" stroke="#fffdf7" stroke-width="7" stroke-linecap="round"/>
+<path d="M132 232l-14 34M142 234l1 40M152 232l17 32" stroke="#fffdf7" stroke-width="7" stroke-linecap="round"/>
+<path d="M106 310h72l12 18v18a20 20 0 0 1-20 20h-56a20 20 0 0 1-20-20v-18Z" fill="#0b0b0a"/><path d="M106 310h72l12 18H94Z" fill="#45403a"/><path d="M118 366h14v36h-14ZM154 366h14v36h-14Z" fill="#fffdf7"/></svg>
+<aside class="notes">‘안 돼요’만 들으면 아무도 고치지 못한다. 세 가지를 적어 오면 고장 난 자리가 대개 한 곳으로 좁혀진다.</aside>
+</section>
+<section class="scene k" aria-label="4장 · 약속 둘과 셋" data-edit-id="s4" data-edit-kind="section">
+
+<h2 style="top:44px;font-size:30px" data-edit-id="s4-no2" data-edit-kind="text"><span style="background:#ff4a1c;color:#0b0b0a;padding:4px 14px 8px;display:inline-block">약속 둘</span></h2>
+<p class="abs big" style="left:64px;top:116px;font-size:72px;line-height:1.12" data-edit-id="s4-p2" data-edit-kind="text">열 수 없으면<br>고칠 수 없다</p>
+<p class="abs" style="left:64px;top:288px" data-edit-id="s4-b2" data-edit-kind="text">나사로 열리는 물건을 먼저 고른다</p>
+<svg class="abs" style="left:580px;top:84px;width:640px;height:190px" viewBox="0 -48 400 96" role="img" aria-label="굵은 드라이버와 나사 세 개">
+<g transform="rotate(-5 200 0)"><path d="M12-26C50-36 110-20 150-24c16-2 30 4 34 12v24c-4 8-18 14-34 12C110 20 50 36 12 26-4 18-4-18 12-26Z" fill="#ff4a1c"/><path d="M30-17c34-6 78 2 112 1" fill="none" stroke="#fffdf7" stroke-width="6" stroke-linecap="round"/><path d="M184-15h22v30h-22Z" fill="#cbc4b6"/><path d="M206-8h140v16H206Z" fill="#fffdf7"/><path d="M346-8l30 5 6 3-6 3-30 5Z" fill="#cbc4b6"/></g>
+<g transform="translate(250 34) rotate(0)"><circle r="11" fill="#fffdf7"/><path d="M-6 0h12M0-6v12" stroke="#0b0b0a" stroke-width="3.5"/></g><g transform="translate(300 34) rotate(30)"><circle r="11" fill="#fffdf7"/><path d="M-6 0h12M0-6v12" stroke="#0b0b0a" stroke-width="3.5"/></g><g transform="translate(350 34) rotate(60)"><circle r="11" fill="#fffdf7"/><path d="M-6 0h12M0-6v12" stroke="#0b0b0a" stroke-width="3.5"/></g></svg>
+<div class="abs w" style="left:0;top:360px;width:1280px;height:360px">
+<p class="abs" style="left:64px;top:44px;font-size:30px;font-weight:900" data-edit-id="s4-no3" data-edit-kind="text"><span style="background:#0b0b0a;color:#fffdf7;padding:4px 14px 8px;display:inline-block">약속 셋</span></p>
+<p class="abs big" style="left:64px;top:116px;font-size:72px;line-height:1.12" data-edit-id="s4-p3" data-edit-kind="text">아는 것은<br>적어서 나눈다</p>
+<p class="abs" style="left:64px;top:288px" data-edit-id="s4-b3" data-edit-kind="text">막힌 곳과 푼 방법을 함께 쓰는 공책에 남긴다</p>
+<svg class="abs" style="left:720px;top:28px;width:500px;height:306px" viewBox="0 0 470 288" role="img" aria-label="가운데를 빨간 실로 꿰맨 공책. 막힌 자리와 푼 방법이 적혀 있다">
+<path d="M8 34L232 16v256L8 280Z" fill="#fffdf7" stroke="#0b0b0a" stroke-width="10" stroke-linejoin="round"/><path d="M462 34L238 16v256l224 8Z" fill="#fffdf7" stroke="#0b0b0a" stroke-width="10" stroke-linejoin="round"/>
+<path d="M235 26v244" stroke="#ff4a1c" stroke-width="12" stroke-dasharray="28 16" stroke-linecap="round"/>
+<path d="M36 80h156M36 126h132M36 172h160M36 218h104M278 80h150M278 172h152M278 218h118" stroke="#0b0b0a" stroke-width="12" stroke-linecap="round"/>
+<path d="M278 126h128" stroke="#ff4a1c" stroke-width="16" stroke-linecap="round"/></svg></div>
+<aside class="notes">걸쇠가 숨어 있는 곳 같은 것은 한 번 겪은 사람만 안다. 공책은 누구나 펼쳐 볼 수 있게 탁자 위에 둔다.</aside>
+</section>
+<section class="scene r" aria-label="5장 · 고쳐 쓰는 한 바퀴" data-edit-id="s5" data-edit-kind="section">
+
+<h2 data-edit-id="s5-title" data-edit-kind="heading">고친 물건은<br>한 바퀴를 돌아<br>집으로 간다</h2>
+<p class="abs" style="left:64px;top:476px;width:330px" data-edit-id="s5-body" data-edit-kind="text">다시 멈추면 공책을 펴고 처음부터 묻는다. 두 번째는 훨씬 빠르다.</p>
+<figure class="abs" style="left:430px;top:40px;width:790px;height:640px;font-size:28px" aria-label="묻고, 열고, 고치고, 적고, 다시 쓰는 일이 한 바퀴로 이어진다" data-diagram='{"type":"cycle","center":"물건 하나","items":["묻는다","연다",{"name":"고친다","on":true},"적는다","다시 쓴다"]}' data-edit-id="s5-cycle" data-edit-kind="figure"><svg viewBox="0 0 790 640" width="790" height="640" data-diagram-key="1x9e3pe" style="display:block;stroke:none;overflow:visible"><defs><marker id="d1x9e3pe-tip1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" style="fill:#ffe0d4;stroke:none"/></marker></defs><path d="M499.6 80.4C554 97.7 601.4 127.9 636 167.6" marker-end="url(#d1x9e3pe-tip1)" style="fill:none;stroke:#ffe0d4;stroke-width:9;stroke-linecap:butt;stroke-linejoin:round"/><path d="M695.1 314.6C696.3 363.1 681.3 410.9 651.8 452.4" marker-end="url(#d1x9e3pe-tip1)" style="fill:none;stroke:#ffe0d4;stroke-width:9;stroke-linecap:butt;stroke-linejoin:round"/><path d="M466.6 568.2C419.6 578.1 370.4 578.1 323.4 568.2" marker-end="url(#d1x9e3pe-tip1)" style="fill:none;stroke:#ffe0d4;stroke-width:9;stroke-linecap:butt;stroke-linejoin:round"/><path d="M138.2 452.4C108.7 410.9 93.7 363.1 94.9 314.6" marker-end="url(#d1x9e3pe-tip1)" style="fill:none;stroke:#ffe0d4;stroke-width:9;stroke-linecap:butt;stroke-linejoin:round"/><path d="M154 167.6C188.6 127.9 236 97.7 290.4 80.4" marker-end="url(#d1x9e3pe-tip1)" style="fill:none;stroke:#ffe0d4;stroke-width:9;stroke-linecap:butt;stroke-linejoin:round"/><rect x="300.2" y="0" width="189.6" height="128.8" data-node="d1x9e3pe-1" style="fill:#fffdf7;stroke:none"/><rect x="585.71" y="176.62" width="189.6" height="128.8" data-node="d1x9e3pe-2" style="fill:#fffdf7;stroke:none"/><rect x="476.65" y="462.38" width="189.6" height="128.8" data-node="d1x9e3pe-3" style="fill:#0b0b0a;stroke:none"/><rect x="123.75" y="462.38" width="189.6" height="128.8" data-node="d1x9e3pe-4" style="fill:#fffdf7;stroke:none"/><rect x="14.69" y="176.62" width="189.6" height="128.8" data-node="d1x9e3pe-5" style="fill:#fffdf7;stroke:none"/><text x="395" y="75.95" text-anchor="middle" style="font:inherit;font-weight:700;font-size:33px;letter-spacing:0;fill:#0b0b0a">묻는다</text><text x="680.51" y="252.57" text-anchor="middle" style="font:inherit;font-weight:700;font-size:33px;letter-spacing:0;fill:#0b0b0a">연다</text><text x="571.45" y="538.33" text-anchor="middle" style="font:inherit;font-weight:700;font-size:33px;letter-spacing:0;fill:#ffffff">고친다</text><text x="218.55" y="538.33" text-anchor="middle" style="font:inherit;font-weight:700;font-size:33px;letter-spacing:0;fill:#0b0b0a">적는다</text><text x="109.49" y="252.57" text-anchor="middle" style="font:inherit;font-weight:700;font-size:33px;letter-spacing:0;fill:#0b0b0a">다시 쓴다</text><text x="395" y="334.7" text-anchor="middle" style="font:inherit;font-weight:700;font-size:42px;letter-spacing:0;fill:#1e1e1c">물건 하나</text></svg></figure>
+<aside class="notes">고치는 일은 가운데 한 칸일 뿐이다. 앞의 두 칸과 뒤의 두 칸이 있어야 다음 사람이 덜 헤맨다.</aside>
+</section>
+<section class="scene k" aria-label="6장 · 올해 고친 것" data-edit-id="s6" data-edit-kind="section">
+
+<h2 data-edit-id="s6-title" data-edit-kind="heading">올해 우리는 1,204개를 버리지 않았다</h2>
+<p class="abs big" style="left:56px;top:168px;font-size:218px;color:#ff4a1c;font-family:'DIN Condensed','Apple SD Gothic Neo',sans-serif;line-height:1.05" data-edit-id="s6-count" data-edit-kind="text">1,204</p>
+<p class="abs" style="left:64px;top:418px;width:440px" data-edit-id="s6-body" data-edit-kind="text"><span style="font-size:32px;font-weight:800;display:block">고쳐서 주인에게<br>돌아간 물건의 수다.<br>하루 모임에 쉰 개 남짓.</span></p>
+<figure class="chart abs" style="left:540px;top:178px;width:680px;height:450px;font-size:26px;color:#fffdf7" aria-label="올해 고친 물건은 옷과 가방 486개, 전기 물건 342개, 우산과 자잘한 것 225개, 의자와 가구 151개다" data-chart='{"type":"bar","categories":["옷·가방","전기 물건","우산·소품","의자·가구"],"series":[{"name":"고친 수","values":[486,342,225,151],"color":"#fffdf7","colors":["#ff4a1c",null,null,null]}],"labels":true,"labelSize":34,"legend":"none","format":"#,##0\"개\"","axis":{"hide":true},"grid":false,"gap":45}' data-edit-id="s6-chart" data-edit-kind="chart"><svg viewBox="0 0 680 450" width="680" height="450" aria-hidden="true" data-chart-key="1gg74qj" style="display:block;font-family:inherit;font-size:26px;fill:currentColor;stroke:none;overflow:visible"><rect x="128.73" y="31.2" width="420.74" height="75.12" style="fill:#ff4a1c"/><text x="553.97" y="81.34" style="font:inherit;font-weight:700;font-size:34px;letter-spacing:0;fill:inherit">486개</text><rect x="128.73" y="140.13" width="296.08" height="75.12" style="fill:#fffdf7"/><text x="429.31" y="190.27" style="font:inherit;font-weight:700;font-size:34px;letter-spacing:0;fill:inherit">342개</text><rect x="128.73" y="249.05" width="194.79" height="75.12" style="fill:#fffdf7"/><text x="328.02" y="299.19" style="font:inherit;font-weight:700;font-size:34px;letter-spacing:0;fill:inherit">225개</text><rect x="128.73" y="357.98" width="130.72" height="75.12" style="fill:#fffdf7"/><text x="263.95" y="408.12" style="font:inherit;font-weight:700;font-size:34px;letter-spacing:0;fill:inherit">151개</text><line style="stroke:currentColor" x1="128.73" y1="14.3" x2="128.73" y2="450" stroke-opacity=".7"/><text x="111.31" y="77.86" text-anchor="end" style="font:inherit;letter-spacing:0;fill:inherit">옷·가방</text><text x="111.31" y="186.79" text-anchor="end" style="font:inherit;letter-spacing:0;fill:inherit">전기 물건</text><text x="111.31" y="295.71" text-anchor="end" style="font:inherit;letter-spacing:0;fill:inherit">우산·소품</text><text x="111.31" y="404.64" text-anchor="end" style="font:inherit;letter-spacing:0;fill:inherit">의자·가구</text></svg></figure>
+<p class="src" data-edit-id="s6-src" data-edit-kind="source">2026년 1월~12월 20일 모임 장부 24회분, 가상 자료</p>
+<aside class="notes">옷이 가장 많지만 시간이 가장 오래 걸리는 것은 전기 물건이다. 그래서 납땜 자리를 내년에 하나 늘리려 한다.</aside>
+</section>
+<section class="scene w" aria-label="7장 · 고치는 날" data-edit-id="s7" data-edit-kind="section">
+
+<h2 data-edit-id="s7-title" data-edit-kind="heading">둘째·넷째 토요일 오후,<br>상가 지하 1층이 열린다</h2>
+<p class="abs" style="left:64px;top:226px" data-edit-id="s7-time" data-edit-kind="text"><span style="font-size:30px;font-weight:800">오후 2시부터 6시까지, 그냥 오면 된다</span></p>
+<div class="abs" style="left:64px;top:302px;width:170px;height:144px;background:#ff4a1c;color:#0b0b0a;text-align:center"><p style="font-size:28px;font-weight:800;padding-top:10px" data-edit-id="s7-m0" data-edit-kind="text">1월</p><p class="big" style="font-size:80px" data-edit-id="s7-d0" data-edit-kind="text">9</p></div><div class="abs" style="left:254px;top:302px;width:170px;height:144px;background:#0b0b0a;color:#fffdf7;text-align:center"><p style="font-size:28px;font-weight:800;padding-top:10px" data-edit-id="s7-m1" data-edit-kind="text">1월</p><p class="big" style="font-size:80px" data-edit-id="s7-d1" data-edit-kind="text">23</p></div><div class="abs" style="left:64px;top:466px;width:170px;height:144px;background:#0b0b0a;color:#fffdf7;text-align:center"><p style="font-size:28px;font-weight:800;padding-top:10px" data-edit-id="s7-m2" data-edit-kind="text">2월</p><p class="big" style="font-size:80px" data-edit-id="s7-d2" data-edit-kind="text">13</p></div><div class="abs" style="left:254px;top:466px;width:170px;height:144px;background:#0b0b0a;color:#fffdf7;text-align:center"><p style="font-size:28px;font-weight:800;padding-top:10px" data-edit-id="s7-m3" data-edit-kind="text">2월</p><p class="big" style="font-size:80px" data-edit-id="s7-d3" data-edit-kind="text">27</p></div>
+<p class="abs" style="left:64px;top:640px" data-edit-id="s7-need" data-edit-kind="text">가져올 것: 물건, 빠진 조각, 고장을 적은 쪽지</p>
+<svg class="abs" style="left:668px;top:228px;width:552px;height:440px" viewBox="0 0 552 440" role="img" aria-label="지하 1층 자리 그림. 왼쪽 위 바늘 자리, 오른쪽 위 납땜 자리, 왼쪽 아래 나무 자리, 오른쪽 아래 자잘한 자리, 왼쪽 아래 구석에 들어오는 문" data-edit-id="s7-floor" data-edit-kind="figure">
+<path d="M6 312V6h540v428H6v-34" fill="none" stroke="#0b0b0a" stroke-width="12"/>
+<rect x="48" y="46" width="200" height="104" fill="#ff4a1c"/><text x="148" y="108" text-anchor="middle" font-size="28" font-weight="900" fill="#0b0b0a">바늘 자리</text><circle cx="88" cy="174" r="13" fill="#0b0b0a"/><circle cx="148" cy="174" r="13" fill="#0b0b0a"/><circle cx="208" cy="174" r="13" fill="#0b0b0a"/><rect x="304" y="46" width="200" height="104" fill="#0b0b0a"/><text x="404" y="108" text-anchor="middle" font-size="28" font-weight="900" fill="#fffdf7">납땜 자리</text><circle cx="344" cy="174" r="13" fill="#0b0b0a"/><circle cx="404" cy="174" r="13" fill="#0b0b0a"/><circle cx="464" cy="174" r="13" fill="#0b0b0a"/><rect x="48" y="236" width="200" height="104" fill="#0b0b0a"/><text x="148" y="298" text-anchor="middle" font-size="28" font-weight="900" fill="#fffdf7">나무 자리</text><circle cx="88" cy="364" r="13" fill="#0b0b0a"/><circle cx="148" cy="364" r="13" fill="#0b0b0a"/><circle cx="208" cy="364" r="13" fill="#0b0b0a"/><rect x="304" y="236" width="200" height="104" fill="#0b0b0a"/><text x="404" y="298" text-anchor="middle" font-size="28" font-weight="900" fill="#fffdf7">자잘한 자리</text><circle cx="344" cy="364" r="13" fill="#0b0b0a"/><circle cx="404" cy="364" r="13" fill="#0b0b0a"/><circle cx="464" cy="364" r="13" fill="#0b0b0a"/>
+<path d="M6 312V400" stroke="#ff4a1c" stroke-width="12" stroke-dasharray="16 10"/><text x="30" y="408" font-size="24" font-weight="800" fill="#0b0b0a">← 들어오는 문</text></svg>
+<aside class="notes">신청은 받지 않는다. 처음 온 사람은 문 앞 탁자에서 물건 이름만 적으면 맞는 자리로 안내한다.</aside>
+</section>
+<section class="scene r" aria-label="8장 · 이름을 적는 자리" data-edit-id="s8" data-edit-kind="section">
+
+<h2 data-edit-id="s8-title" data-edit-kind="heading">지킬 약속 옆에 이름을 적어 주세요</h2>
+<div class="abs" style="left:64px;top:160px;width:1152px;height:420px;background:#fffdf7"></div>
+<table class="abs" style="left:92px;top:180px;width:1096px" data-edit-id="s8-table" data-edit-kind="table"><colgroup><col style="width:560px"><col style="width:268px"><col style="width:268px"></colgroup>
+<tr><th>약속</th><th>이름</th><th>가져올 물건</th></tr>
+<tr><td>고장은 끝이 아니라 질문이다</td><td></td><td></td></tr>
+<tr><td>열 수 없으면 고칠 수 없다</td><td></td><td></td></tr>
+<tr><td>아는 것은 적어서 나눈다</td><td></td><td></td></tr></table>
+<svg class="abs" style="left:64px;top:596px;width:1152px;height:60px" viewBox="0 0 1152 60" aria-hidden="true"><path d="M0 34C160 4 300 58 470 30S760 8 880 32" fill="none" stroke="#0b0b0a" stroke-width="7" stroke-linecap="round" stroke-dasharray="34 18"/><g transform="translate(1152 12) scale(-1 1)"><path d="M0 12L40 5H286a12 12 0 0 1 0 24H40Z" fill="#0b0b0a"/><rect x="246" y="13" width="34" height="8" rx="4" fill="#ff4a1c"/></g></svg>
+<p class="src" style="left:auto;right:64px;bottom:24px" data-edit-id="s8-fake" data-edit-kind="source">견본 · 가상 자료</p>
+<aside class="notes">이름을 적지 않아도 모임에는 올 수 있다. 적은 종이는 다음 모임 날 문 옆에 붙인다.</aside>
+</section>
+  <div class="hud" aria-hidden="true"></div>
+</main>
+<script>
+/* 넘기기: 방향키·스페이스·클릭(왼쪽 1/3은 뒤로)·주소 끝 #번호. 인쇄하면 한 장에 한 쪽씩 나온다. */
+(function () {
+  var root = document.documentElement, deck = document.querySelector(".deck"), hud = document.querySelector(".hud");
+  var scenes = [].slice.call(document.querySelectorAll(".scene")), cur = -1;
+  if (!deck || !scenes.length) return;
+  root.classList.add("is-deck");
+  function fit() { deck.style.transform = "scale(" + Math.min(innerWidth / 1280, innerHeight / 720) + ")"; }
+  function step(d) { var n = cur + d; while (scenes[n] && scenes[n].hasAttribute("data-hidden")) n += d; if (scenes[n]) go(n); }
+  function go(n, quiet) {
+    n = Math.max(0, Math.min(scenes.length - 1, n));
+    if (n === cur) return;
+    if (scenes[cur]) scenes[cur].classList.remove("is-active");
+    scenes[n].classList.add("is-active");
+    cur = n;
+    root.setAttribute("data-slide", n + 1);
+    if (hud) { hud.textContent = n + 1 + " / " + scenes.length; hud.classList.remove("show"); void hud.offsetWidth; hud.classList.add("show"); }
+    if (!quiet) history.replaceState(null, "", "#" + (n + 1));
+  }
+  function fromHash() { var h = parseInt(location.hash.slice(1), 10); go(h > 0 ? h - 1 : 0, true); }
+  addEventListener("keydown", function (e) {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (["ArrowRight", "ArrowDown", "PageDown", " ", "Enter"].indexOf(e.key) > -1) { e.preventDefault(); step(1); }
+    else if (["ArrowLeft", "ArrowUp", "PageUp", "Backspace"].indexOf(e.key) > -1) { e.preventDefault(); step(-1); }
+    else if (e.key === "Home") go(0);
+    else if (e.key === "End") go(scenes.length - 1);
+  });
+  deck.addEventListener("click", function (e) {
+    if (e.target.closest("a")) return;
+    var r = deck.getBoundingClientRect();
+    step(e.clientX < r.left + r.width / 3 ? -1 : 1);
+  });
+  addEventListener("hashchange", fromHash);
+  addEventListener("resize", fit);
+  fit(); fromHash();
+})();
+</script>
+</body>
+</html>

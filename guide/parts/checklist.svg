@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="560" viewBox="0 0 560 280" role="img" aria-label="인포그래픽 공개 직전 네 가지 점검">
+<rect x="25" y="29" width="26" height="26" rx="4" fill="var(--main,#14746e)" stroke="var(--main,#14746e)"/>
+<polyline points="31,42 36,48 47,36" fill="none" stroke="var(--paper,#fffefa)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="69" y="49" text-anchor="start" fill="var(--ink,#172f37)" font-size="18" font-weight="500">원자료 날짜 표기</text>
+<line x1="25" y1="66" x2="534" y2="66" stroke="var(--line,#a3b5b5)" stroke-width="1"/>
+<rect x="25" y="77" width="26" height="26" rx="4" fill="var(--main,#14746e)" stroke="var(--main,#14746e)"/>
+<polyline points="31,90 36,96 47,84" fill="none" stroke="var(--paper,#fffefa)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="69" y="97" text-anchor="start" fill="var(--ink,#172f37)" font-size="18" font-weight="500">축과 단위 확인</text>
+<line x1="25" y1="114" x2="534" y2="114" stroke="var(--line,#a3b5b5)" stroke-width="1"/>
+<rect x="25" y="125" width="26" height="26" rx="4" fill="var(--main,#14746e)" stroke="var(--main,#14746e)"/>
+<polyline points="31,138 36,144 47,132" fill="none" stroke="var(--paper,#fffefa)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="69" y="145" text-anchor="start" fill="var(--ink,#172f37)" font-size="18" font-weight="500">해설 문장 교정</text>
+<line x1="25" y1="162" x2="534" y2="162" stroke="var(--line,#a3b5b5)" stroke-width="1"/>
+<rect x="25" y="173" width="26" height="26" rx="4" fill="var(--paper,#fffefa)" stroke="var(--main,#14746e)"/>
+<text x="69" y="193" text-anchor="start" fill="var(--ink,#172f37)" font-size="18" font-weight="500">이미지 대체 텍스트 작성</text>
+<line x1="25" y1="210" x2="534" y2="210" stroke="var(--line,#a3b5b5)" stroke-width="1"/>
+<text x="27" y="247" text-anchor="start" fill="var(--main,#14746e)" font-size="20" font-weight="750">완료 3 / 4</text>
+</svg>

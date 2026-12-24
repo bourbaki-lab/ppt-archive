@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="560" viewBox="0 0 560 280" role="img" aria-label="예약 대출에 대해 자주 묻는 질문">
+<text x="21" y="54" text-anchor="start" fill="var(--main,#14746e)" font-size="24" font-weight="750">Q</text>
+<text x="58" y="52" text-anchor="start" fill="var(--ink,#172f37)" font-size="19" font-weight="650">누가 이용하나요?</text>
+<text x="245" y="52" text-anchor="start" fill="var(--ink,#172f37)" font-size="16" font-weight="500">지역 회원이면 누구나</text>
+<line x1="21" y1="79" x2="532" y2="79" stroke="var(--line,#a3b5b5)" stroke-width="1"/>
+<text x="21" y="123" text-anchor="start" fill="var(--main,#14746e)" font-size="24" font-weight="750">Q</text>
+<text x="58" y="121" text-anchor="start" fill="var(--ink,#172f37)" font-size="19" font-weight="650">언제 신청하나요?</text>
+<text x="245" y="121" text-anchor="start" fill="var(--ink,#172f37)" font-size="16" font-weight="500">매주 월요일 오전 10시</text>
+<line x1="21" y1="148" x2="532" y2="148" stroke="var(--line,#a3b5b5)" stroke-width="1"/>
+<text x="21" y="192" text-anchor="start" fill="var(--main,#14746e)" font-size="24" font-weight="750">Q</text>
+<text x="58" y="190" text-anchor="start" fill="var(--ink,#172f37)" font-size="19" font-weight="650">몇 권까지 되나요?</text>
+<text x="245" y="190" text-anchor="start" fill="var(--ink,#172f37)" font-size="16" font-weight="500">회원 한 명당 최대 세 권</text>
+<line x1="21" y1="217" x2="532" y2="217" stroke="var(--line,#a3b5b5)" stroke-width="1"/>
+</svg>

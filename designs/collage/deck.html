@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="ko" data-editable-document="v1">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>덜 마른 잉크 창간 · 콜라주 드롭 발표 견본</title>
+<style>
+:root{--bg:#1b1b1b;--stage:#eeebe4;--paper:#f7f5ef;--ink:#111;--gray:#8d8a84;--pink:#ff2e93;--yel:#f2ff2e;--tape:rgba(232,219,182,.86);
+  --muted:#333;--accent:#ff2e93;--sans:-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;--serif:"AppleMyungjo","Nanum Myeongjo",serif;--mono:Menlo,"SF Mono",monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%}
+body{background:var(--bg);font-family:var(--sans);color:var(--ink);-webkit-font-smoothing:antialiased;word-break:keep-all}
+/* 기본(스크립트 없음): 장면을 위아래로 쌓고, 모든 장면의 최종 상태를 보여 준다 */
+.deck{display:grid;gap:24px;justify-content:center;padding:24px 0}
+.scene{position:relative;width:1280px;height:720px;overflow:hidden;background:var(--stage)}
+.hud,.notes{display:none}
+/* 발표 모드(스크립트가 html에 .is-deck을 붙인다) */
+.is-deck,.is-deck body{height:100%;overflow:hidden}
+.is-deck .deck{display:block;position:absolute;left:50%;top:50%;width:1280px;height:720px;margin:-360px 0 0 -640px;padding:0;transform-origin:center}
+.is-deck .scene{position:absolute;inset:0;visibility:hidden}
+.is-deck .scene.is-active,.is-deck .scene.is-leaving{visibility:visible}
+.is-deck .hud{display:flex;position:absolute;left:0;right:0;bottom:0;height:34px;align-items:center;gap:16px;padding:0 28px;font:600 12px/1 var(--mono);color:var(--muted);z-index:10;pointer-events:none}
+.hud .bar{flex:1;height:3px;background:rgba(0,0,0,.12)}
+.hud .bar i{display:block;height:100%;background:var(--accent);transform-origin:left;transform:scaleX(0);transition:transform .5s ease}
+
+/* 복사지 바탕: 토너 얼룩과 가장자리 그늘 */
+.scene{background:radial-gradient(circle at 20% 30%,rgba(0,0,0,.16) 0 .6px,transparent 1px) 0 0/5px 7px,
+  radial-gradient(circle at 60% 50%,rgba(0,0,0,.11) 0 .9px,transparent 1.3px) 2px 1px/11px 9px,
+  repeating-linear-gradient(90deg,transparent 0 211px,rgba(0,0,0,.035) 211px 213px),
+  radial-gradient(ellipse 120% 95% at 50% 50%,transparent 58%,rgba(0,0,0,.24)),var(--stage)}
+/* 조각 — 바깥(.pc)은 위치·회전·그림자, 안쪽(.pp)은 찢긴 모양 */
+.pc{position:absolute;left:var(--x);top:var(--y);width:var(--w,auto);transform:rotate(var(--r,0deg));filter:drop-shadow(2px 5px 4px rgba(0,0,0,.32))}
+.pp{background:var(--paper);padding:26px 30px}
+.tb{clip-path:polygon(0 0,100% 0,100% 93%,96% 98%,91% 94%,86% 99%,80% 95%,74% 99%,68% 94%,62% 98%,55% 93%,49% 99%,43% 95%,37% 99%,30% 94%,24% 98%,18% 93%,12% 99%,6% 95%,0 98%)}
+.tr{clip-path:polygon(0 3%,8% 0,16% 4%,25% 1%,34% 4%,42% 0,51% 3%,60% 0,69% 4%,78% 1%,87% 4%,95% 0,100% 3%,99% 30%,100% 55%,98% 80%,100% 100%,0 100%,2% 70%,0 40%)}
+.blk{background:var(--ink);color:#fff}
+.pnk{background:var(--pink)}.pnk .txt{color:#111}.yl{background:var(--yel)}
+.ruled{background:repeating-linear-gradient(transparent 0 39px,rgba(40,90,180,.22) 39px 40px) 0 22px,var(--paper)}
+.tape{position:absolute;left:var(--x);top:var(--y);width:var(--w,130px);height:var(--h,36px);transform:rotate(var(--r,0deg));background:repeating-linear-gradient(90deg,rgba(255,255,255,.14) 0 2px,transparent 2px 6px),var(--tape);
+  clip-path:polygon(2% 0,98% 6%,100% 24%,97% 42%,100% 62%,97% 80%,100% 100%,3% 95%,0 78%,3% 58%,0 40%,3% 20%);font:700 20px/1 var(--sans);display:flex;align-items:center;padding:0 22px;color:#222}
+.photo{padding:14px 14px 40px;background:var(--paper)}
+.photo>div{background:radial-gradient(circle,rgba(0,0,0,.58) 0 1.3px,transparent 1.8px) 0 0/5px 5px,linear-gradient(165deg,#e2dfd8,#8d8982)}
+.photo svg{display:block;width:100%;height:auto}
+.photo p{margin-top:10px;font:600 18px/1 var(--mono);color:#444}
+.burst{display:grid;place-items:center;text-align:center;aspect-ratio:1;clip-path:polygon(50% 0,58% 18%,75% 7%,74% 26%,93% 25%,82% 41%,100% 50%,82% 59%,93% 75%,74% 74%,75% 93%,58% 82%,50% 100%,42% 82%,25% 93%,26% 74%,7% 75%,18% 59%,0 50%,18% 41%,7% 25%,26% 26%,25% 7%,42% 18%)}
+.dot{display:grid;place-items:center;text-align:center;aspect-ratio:1;border-radius:50%;border:4px solid var(--ink)}
+.rl{display:inline-block;position:relative;margin:0 6px 10px 0;padding:6px 16px 10px;font:900 112px/1 var(--sans);letter-spacing:-.04em;transform:rotate(var(--r,0deg));filter:drop-shadow(2px 4px 3px rgba(0,0,0,.3))}
+.rl.s{font:400 116px/1 var(--serif);-webkit-text-stroke:3px var(--ink)}
+.rl.o{background:var(--paper);border:3px solid var(--ink)}
+.rl.h{color:#fff;background:radial-gradient(circle,rgba(0,0,0,.6) 0 1.5px,transparent 2px) 0 0/6px 6px,#6d6a65}
+.big{font:900 54px/1.12 var(--sans);letter-spacing:-.045em}
+.mid{font:800 32px/1.25 var(--sans);letter-spacing:-.03em}
+.txt{font:500 24px/1.55 var(--sans);color:#2b2b2b}
+.num{display:block;font:900 26px/1 var(--mono);margin-bottom:14px}
+.card svg{display:block;width:96px;height:96px;margin:4px 0 16px;fill:none;stroke:var(--ink);stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+.card .mid{font-size:29px}
+.card .txt{font-size:22px;margin-top:10px}
+.tick{background:radial-gradient(circle at 0 50%,transparent 14px,var(--paper) 15px) left/51% 100% no-repeat,radial-gradient(circle at 100% 50%,transparent 14px,var(--paper) 15px) right/51% 100% no-repeat;padding:24px 40px;border-left:0}
+.tick b{display:block;font:900 44px/1 var(--sans);letter-spacing:-.03em}
+.tick span{display:block;margin-top:10px;font:600 24px/1.2 var(--sans);color:#333}
+.arrow{fill:none;stroke:var(--ink);stroke-width:6;stroke-linecap:round;stroke-linejoin:round}
+.foot{position:absolute;left:50%;bottom:48px;transform:translateX(-50%);font:600 18px/1 var(--sans);color:#333;white-space:nowrap}
+
+/* ── 움직임: 위에서 떨어지며 돌고(drop) → 바닥에 닿으며 납작해졌다 튀어 오르고 → 두세 번 작게 튕긴 뒤 자리 잡는다.
+   나갈 때는 판 전체가 한 장의 종이처럼 아래로 떨어져 나간다(sheetOut) ── */
+.is-deck .scene.is-active{z-index:1}
+.is-deck .scene.is-active .pc,.is-deck .scene.is-active .tape,.is-deck .scene.is-active .rl{animation:drop 1s both;animation-delay:calc(.12s + var(--i,0)*110ms)}
+.is-deck .scene.is-active .wob{animation:drop 1s both,wob 2.6s ease-in-out infinite;animation-delay:calc(.12s + var(--i,0)*110ms),calc(1.4s + var(--i,0)*110ms)}
+.is-deck .scene.is-leaving{z-index:3;animation:sheetOut .62s cubic-bezier(.55,0,.85,.4) both;transform-origin:30% 100%;box-shadow:0 0 40px rgba(0,0,0,.5)}
+@keyframes drop{
+  0%{opacity:1;transform:translate(var(--dx,0px),var(--fy,-760px)) rotate(calc(var(--r,0deg) + var(--spin,-40deg)));animation-timing-function:cubic-bezier(.55,0,.9,.45)}
+  52%{transform:translate(0,0) rotate(calc(var(--r,0deg) - 3deg)) scale(1.05,.92);animation-timing-function:cubic-bezier(.2,.6,.4,1)}
+  68%{transform:translate(0,-36px) rotate(calc(var(--r,0deg) + 3deg)) scale(.98,1.03);animation-timing-function:cubic-bezier(.6,0,.9,.5)}
+  80%{transform:translate(0,0) rotate(calc(var(--r,0deg) - 1.4deg)) scale(1.03,.96);animation-timing-function:cubic-bezier(.2,.6,.4,1)}
+  90%{transform:translate(0,-9px) rotate(calc(var(--r,0deg) + .6deg))}
+  100%{transform:rotate(var(--r,0deg))}}
+@keyframes wob{0%,100%{transform:rotate(var(--r,0deg))}50%{transform:rotate(calc(var(--r,0deg) + 4deg)) scale(1.04)}}
+@keyframes sheetOut{0%{transform:none}22%{transform:translateY(-14px) rotate(-1.5deg)}100%{transform:translate(70px,820px) rotate(9deg)}}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:0s!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:0s!important}
+  .is-deck .scene.is-leaving{visibility:hidden}
+}
+.is-paused *,.is-paused *::before,.is-paused *::after{animation-play-state:paused!important}
+/* data-diagram으로 그리는 인포그래픽의 색과 모양. 쓰는 법: guide/diagrams.md */
+.deck{--fig-main:#111111;--fig-point:#ff2e93;--fig-look:line;--fig-corner:0;--fig-line:3}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <g id="shop"><path d="M20,60h360v220H20z" fill="#f4f1ea" opacity=".35"/><path d="M10,60h380l-14,46H24z" fill="#111"/><path d="M40,60l-8,46M90,60l-6,46M140,60l-4,46M190,60l-2,46M240,60v46M290,60l2,46M340,60l4,46" stroke="#f4f1ea" stroke-width="16"/><path d="M50,128h170v120H50zM250,128h100v152H250z" fill="#2a2a2a" opacity=".55"/><path d="M50,128h170v120H50zM250,128h100v152H250zM20,280h360M135,128v120M300,128v152" stroke="#111" stroke-width="5" fill="none"/><rect x="120" y="14" width="160" height="40" fill="#111"/><circle cx="324" cy="206" r="5" fill="#111"/></g>
+  </defs>
+</svg>
+<main class="deck" aria-roledescription="발표" data-edit-id="deck" data-edit-kind="page">
+
+  <section class="scene" aria-label="1장 · 덜 마른 잉크 창간" data-edit-id="s1" data-edit-kind="section">
+    <figure class="pc" style="--x:760px;--y:96px;--w:430px;--r:4deg;--i:0;--spin:30deg" role="img" aria-label="복사기로 찍은 듯한 동네 열쇠집 그림" data-edit-id="s1-photo" data-edit-kind="image"><div class="photo"><div><svg viewBox="0 0 400 300" aria-hidden="true"><use href="#shop"/><text x="200" y="43" text-anchor="middle" fill="#f4f1ea" font-size="26" font-weight="800" font-family="sans-serif">열쇠 · 도장</text></svg></div><p>창간호 표지 후보 · 직접 그린 그림</p></div></figure>
+    <p class="tape" style="--x:64px;--y:66px;--w:430px;--h:44px;--r:-2deg;--i:1" data-edit-id="s1-tag" data-edit-kind="text">가상 자료 · 독립 잡지 창간 발표</p>
+    <h1 style="position:absolute;left:58px;top:146px;width:640px" data-edit-id="s1-title" data-edit-kind="heading"><span class="rl" style="--r:-4deg;--i:2;background:var(--ink);color:#fff">덜</span><span class="rl s o" style="--r:3deg;--i:3">마</span><span class="rl pnk" style="--r:-2deg;--i:4">른</span><br><span class="rl h" style="--r:2deg;--i:5">잉</span><span class="rl yl" style="--r:-5deg;--i:6">크</span></h1>
+    <p class="pc" style="--x:64px;--y:498px;--w:640px;--r:-1deg;--i:7" data-edit-id="s1-sub" data-edit-kind="text"><span class="pp blk tb mid" style="display:block;font-size:28px">동네 가게 이야기를 복사기로 찍어 묶는 월간 독립 잡지</span></p>
+    <p class="tape" style="--x:740px;--y:84px;--w:120px;--r:-28deg;--i:8" aria-hidden="true"></p>
+    <p class="tape" style="--x:1106px;--y:92px;--w:120px;--r:32deg;--i:8" aria-hidden="true"></p>
+    <p class="pc wob" style="--x:1040px;--y:396px;--w:200px;--r:12deg;--i:9;--spin:120deg" data-edit-id="s1-sticker" data-edit-kind="text"><span class="burst yl mid" style="font-size:34px;line-height:1.05">창간호<br>1월</span></p>
+  </section>
+
+  <section class="scene" aria-label="2장 · 왜 만드나" data-edit-id="s2" data-edit-kind="section">
+    <div class="pc" style="--x:64px;--y:70px;--w:640px;--r:-2deg;--i:0;--fy:-420px" data-edit-id="s2-note" data-edit-kind="card"><div class="pp ruled tb" style="padding:40px 44px 56px">
+      <h2 class="big" data-edit-id="s2-title" data-edit-kind="heading">문 닫는 가게 이야기는<br>검색에 남지 않는다</h2>
+      <p class="txt" style="margin-top:22px" data-edit-id="s2-body" data-edit-kind="text">30년 된 열쇠집이 다음 달 문을 닫는다. 사장님이 기억하는 골목을 지금 적어 두지 않으면 아무 데도 남지 않는다.</p></div></div>
+    <figure class="pc" style="--x:770px;--y:92px;--w:400px;--r:5deg;--i:1;--spin:40deg" role="img" aria-label="문 닫기 전 열쇠집 그림" data-edit-id="s2-photo" data-edit-kind="image"><div class="photo"><div><svg viewBox="0 0 400 300" aria-hidden="true"><use href="#shop"/><text x="200" y="43" text-anchor="middle" fill="#f4f1ea" font-size="26" font-weight="800" font-family="sans-serif">열쇠 · 도장</text><rect x="44" y="150" width="184" height="52" fill="#f4f1ea"/><text x="136" y="183" text-anchor="middle" font-size="20" font-weight="800" font-family="sans-serif" fill="#111">그동안 고마웠습니다</text></svg></div><p>가상의 가게 · 직접 그린 그림</p></div></figure>
+    <p class="tape" style="--x:900px;--y:76px;--w:140px;--r:4deg;--i:2" aria-hidden="true"></p>
+    <p class="pc wob" style="--x:820px;--y:452px;--w:330px;--r:-4deg;--i:3;--spin:-60deg" data-edit-id="s2-bubble" data-edit-kind="text"><span class="pp pnk mid" style="display:block;border-radius:40px;padding:24px 30px;text-align:center">“여기 기억나세요?”</span></p>
+    <p class="pc" style="--x:72px;--y:540px;--w:660px;--r:1.5deg;--i:4" data-edit-id="s2-stat" data-edit-kind="metric"><span class="pp blk tr txt" style="display:block;color:#fff;font-weight:700;padding:20px 30px">동네 가게 47곳 중 9곳이 올해 간판을 바꿨다 · 가상 조사</span></p>
+  </section>
+
+  <section class="scene" aria-label="3장 · 창간호 구성" data-edit-id="s3" data-edit-kind="section">
+    <h2 class="pc" style="--x:64px;--y:56px;--r:-1.5deg;--i:0;--fy:-300px" data-edit-id="s3-title" data-edit-kind="heading"><span class="pp blk big" style="display:block;padding:14px 26px;font-size:48px">창간호 48쪽, 꼭지는 넷</span></h2>
+    <div class="pc card" style="--x:64px;--y:186px;--w:270px;--r:-3deg;--i:1" data-edit-id="s3-c1" data-edit-kind="card"><div class="pp tb" style="height:380px"><span class="num" style="color:var(--pink)">01 인터뷰</span><svg viewBox="0 0 96 96" aria-hidden="true"><rect x="34" y="8" width="28" height="48" rx="14"/><path d="M24,40c0,18 10,28 24,28s24-10 24-28M48,68v18M32,88h32"/></svg><p class="mid">열쇠집 사장님의 30년</p><p class="txt">가게 문 앞에서 두 시간 녹음했다</p></div></div>
+    <div class="pc card" style="--x:358px;--y:204px;--w:270px;--r:2deg;--i:2" data-edit-id="s3-c2" data-edit-kind="card"><div class="pp yl tb" style="height:380px"><span class="num">02 지도</span><svg viewBox="0 0 96 96" aria-hidden="true"><path d="M8,20l26-10 28,10 26-10v66l-26,10-28-10-26,10z M34,10v66M62,20v66"/><path d="M14,52c10-8 22,6 32-2s20-12 34-4" stroke-dasharray="4 6"/></svg><p class="mid">걸어서 10분 가게 지도</p><p class="txt">손으로 그린 골목 지도 한 장</p></div></div>
+    <div class="pc card" style="--x:652px;--y:190px;--w:270px;--r:-1.5deg;--i:3" data-edit-id="s3-c3" data-edit-kind="card"><div class="pp tb" style="height:380px"><span class="num" style="color:var(--pink)">03 부엌</span><svg viewBox="0 0 96 96" aria-hidden="true"><path d="M10,48h76c0,22-16,36-38,36S10,70 10,48zM34,38c-4-8 4-12 0-20M50,38c-4-8 4-12 0-20M66,38c-4-8 4-12 0-20M58,6l30,40M70,4l22,40"/></svg><p class="mid">국숫집 육수 이야기</p><p class="txt">멸치를 언제 건지는지 들었다</p></div></div>
+    <div class="pc card" style="--x:946px;--y:208px;--w:270px;--r:3deg;--i:4;--spin:50deg" data-edit-id="s3-c4" data-edit-kind="card"><div class="pp pnk tb" style="height:380px"><span class="num">04 사진</span><svg viewBox="0 0 96 96" aria-hidden="true"><path d="M8,28h20l8-12h24l8,12h20v52H8z"/><circle cx="48" cy="52" r="16"/></svg><p class="mid">셔터 내리는 저녁</p><p class="txt">밤 9시, 가게 12곳의 문</p></div></div>
+    <p class="tape" style="--x:150px;--y:172px;--w:110px;--r:-6deg;--i:5" aria-hidden="true"></p>
+    <p class="tape" style="--x:1030px;--y:194px;--w:110px;--r:8deg;--i:6" aria-hidden="true"></p>
+  </section>
+
+  <section class="scene" aria-label="4장 · 만드는 방법" data-edit-id="s4" data-edit-kind="section">
+    <h2 class="pc" style="--x:64px;--y:56px;--r:-1deg;--i:0;--fy:-300px" data-edit-id="s4-title" data-edit-kind="heading"><span class="pp yl tr big" style="display:block;padding:16px 30px;font-size:48px">가게 복사기로 찍고, 손으로 묶는다</span></h2>
+    <div class="pc card" style="--x:64px;--y:236px;--w:250px;--r:-2deg;--i:1" data-edit-id="s4-st1" data-edit-kind="card"><div class="pp tb" style="height:300px"><span class="num">STEP 1</span><svg viewBox="0 0 96 96" aria-hidden="true"><rect x="12" y="10" width="56" height="76"/><path d="M24,28h32M24,42h32M24,56h20M60,70l24-24 8,8-24,24h-8z"/></svg><p class="mid">받아 적는다</p></div></div>
+    <div class="pc card" style="--x:370px;--y:250px;--w:250px;--r:2.5deg;--i:2" data-edit-id="s4-st2" data-edit-kind="card"><div class="pp pnk tb" style="height:300px"><span class="num">STEP 2</span><svg viewBox="0 0 96 96" aria-hidden="true"><circle cx="22" cy="72" r="12"/><circle cx="46" cy="80" r="12"/><path d="M30,62l52-52M52,70l-30-60"/></svg><p class="mid">오려 붙인다</p></div></div>
+    <div class="pc card" style="--x:676px;--y:232px;--w:250px;--r:-1.5deg;--i:3" data-edit-id="s4-st3" data-edit-kind="card"><div class="pp tb" style="height:300px"><span class="num">STEP 3</span><svg viewBox="0 0 96 96" aria-hidden="true"><path d="M8,40h80v36H8zM20,40l8-24h40l8,24M24,64h48M70,52h8"/><path d="M26,76v12h44V76"/></svg><p class="mid">500부 복사한다</p></div></div>
+    <div class="pc card" style="--x:982px;--y:248px;--w:250px;--r:3deg;--i:4;--spin:50deg" data-edit-id="s4-st4" data-edit-kind="card"><div class="pp yl tb" style="height:300px"><span class="num">STEP 4</span><svg viewBox="0 0 96 96" aria-hidden="true"><path d="M8,58h80v16H8zM14,58l6-24h60l6,24M36,42h24"/><path d="M40,86h16" stroke-width="7"/></svg><p class="mid">스테이플 두 방</p></div></div>
+    <svg class="pc arrow" style="--x:318px;--y:360px;--w:52px;--i:2" viewBox="0 0 52 40" aria-hidden="true"><path d="M4,22c14-8 28-8 40,0M34,10l12,12-14,10"/></svg>
+    <svg class="pc arrow" style="--x:624px;--y:356px;--w:52px;--i:3" viewBox="0 0 52 40" aria-hidden="true"><path d="M4,22c14-8 28-8 40,0M34,10l12,12-14,10"/></svg>
+    <svg class="pc arrow" style="--x:930px;--y:362px;--w:52px;--i:4" viewBox="0 0 52 40" aria-hidden="true"><path d="M4,22c14-8 28-8 40,0M34,10l12,12-14,10"/></svg>
+    <p class="tape" style="--x:470px;--y:590px;--w:420px;--h:44px;--r:-1deg;--i:5" data-edit-id="s4-note" data-edit-kind="caption">인쇄소 대신 동네 복사 가게에 맡긴다</p>
+  </section>
+
+  <section class="scene" aria-label="5장 · 숫자" data-edit-id="s5" data-edit-kind="section">
+    <h2 class="pc" style="--x:64px;--y:56px;--r:-1deg;--i:0;--fy:-300px" data-edit-id="s5-title" data-edit-kind="heading"><span class="pp tb big" style="display:block;padding:18px 30px 30px">창간호 500부를 동네 가게 12곳에서 판다</span></h2>
+    <div class="pc" style="--x:90px;--y:210px;--w:300px;--r:-6deg;--i:1;--spin:-90deg" data-edit-id="s5-n1" data-edit-kind="metric"><p class="dot yl" style="font:900 92px/1 var(--sans);letter-spacing:-.05em"><span>500<small style="font-size:36px">부</small></span></p></div>
+    <div class="pc" style="--x:470px;--y:196px;--w:340px;--r:8deg;--i:2;--spin:120deg" data-edit-id="s5-n2" data-edit-kind="metric"><p class="burst pnk" style="font:900 64px/1 var(--sans);letter-spacing:-.05em">6,000원</p></div>
+    <div class="pc" style="--x:900px;--y:226px;--w:300px;--r:-3deg;--i:3;--spin:-50deg" data-edit-id="s5-n3" data-edit-kind="metric"><p class="pp blk" style="font:900 104px/1 var(--sans);letter-spacing:-.05em;text-align:center;padding:40px 0">12<small style="font-size:40px">곳</small></p></div>
+    <p class="tape" style="--x:150px;--y:540px;--w:220px;--r:-3deg;--i:4" data-edit-id="s5-l1" data-edit-kind="caption">창간호 부수</p>
+    <p class="tape" style="--x:540px;--y:552px;--w:200px;--r:2deg;--i:5" data-edit-id="s5-l2" data-edit-kind="caption">한 권 값</p>
+    <p class="tape" style="--x:920px;--y:540px;--w:260px;--r:-2deg;--i:6" data-edit-id="s5-l3" data-edit-kind="caption">판매처 · 동네 가게</p>
+    <p class="pc" style="--x:64px;--y:612px;--r:0deg;--i:7;--fy:-200px;filter:none" data-edit-id="s5-note" data-edit-kind="caption"><span style="font:600 18px/1 var(--sans);color:#444">모든 수치는 지어낸 것이다</span></p>
+  </section>
+
+  <section class="scene" aria-label="6장 · 일정" data-edit-id="s6" data-edit-kind="section">
+    <h2 class="pc" style="--x:64px;--y:56px;--r:-1.5deg;--i:0;--fy:-300px" data-edit-id="s6-title" data-edit-kind="heading"><span class="pp blk big" style="display:block;padding:14px 26px;font-size:48px">한 달 안에 만든다</span></h2>
+    <div class="pc" style="--x:90px;--y:210px;--w:420px;--r:-4deg;--i:1" data-edit-id="s6-t1" data-edit-kind="card"><div class="tick"><b>1월 10일</b><span>원고 마감</span></div></div>
+    <div class="pc" style="--x:440px;--y:330px;--w:420px;--r:3deg;--i:2" data-edit-id="s6-t2" data-edit-kind="card"><div class="tick"><b>1월 17일</b><span>복사와 제본</span></div></div>
+    <div class="pc" style="--x:790px;--y:200px;--w:420px;--r:-2deg;--i:3;--spin:50deg" data-edit-id="s6-t3" data-edit-kind="card"><div class="tick" style="background:radial-gradient(circle at 0 50%,transparent 14px,var(--pink) 15px) left/51% 100% no-repeat,radial-gradient(circle at 100% 50%,transparent 14px,var(--pink) 15px) right/51% 100% no-repeat"><b>1월 24일</b><span>창간 파티</span></div></div>
+    <p class="pc wob" style="--x:820px;--y:420px;--w:380px;--r:4deg;--i:4" data-edit-id="s6-party" data-edit-kind="text"><span class="pp yl tr txt" style="display:block;font-weight:700;color:#111">열쇠집 앞 골목 · 저녁 7시<br>누구나 와도 된다(가상 일정)</span></p>
+    <p class="tape" style="--x:240px;--y:196px;--w:120px;--r:10deg;--i:5" aria-hidden="true"></p>
+    <div class="pc wob" style="--x:150px;--y:420px;--w:200px;--r:-8deg;--i:6;--spin:-90deg" data-edit-id="s6-weeks" data-edit-kind="metric"><p class="dot pnk" style="font:900 30px/1.15 var(--sans)"><span>준비 기간<br><b style="font-size:64px">4주</b></span></p></div>
+  </section>
+
+  <section class="scene" aria-label="7장 · 마무리" data-edit-id="s7" data-edit-kind="section">
+    <h2 style="position:absolute;left:58px;top:70px;width:1000px" data-edit-id="s7-title" data-edit-kind="heading"><span class="rl" style="--r:-3deg;--i:0;background:var(--ink);color:#fff">창</span><span class="rl yl" style="--r:2deg;--i:1">간</span><span class="rl s o" style="--r:-2deg;--i:2">파</span><span class="rl pnk" style="--r:4deg;--i:3">티</span><span class="rl h" style="--r:-4deg;--i:4">에</span><span class="rl o" style="--r:2deg;--i:5">서</span><br><span class="rl pnk" style="--r:3deg;--i:6">만</span><span class="rl" style="--r:-2deg;--i:7;background:var(--ink);color:#fff">나</span><span class="rl yl s" style="--r:5deg;--i:8">자</span></h2>
+    <p class="pc" style="--x:64px;--y:470px;--w:720px;--r:-1deg;--i:9" data-edit-id="s7-sub" data-edit-kind="text"><span class="pp tb mid" style="display:block;font-size:28px">1월 24일 저녁 7시 · 열쇠집 앞 골목 · 입장 무료<br><span class="txt">잡지 「덜 마른 잉크」 창간호를 그 자리에서 판다</span></span></p>
+    <p class="pc wob" style="--x:1000px;--y:330px;--w:210px;--r:-10deg;--i:10;--spin:-120deg" aria-hidden="true"><span class="burst yl mid" style="font-size:30px;line-height:1.1">잉크<br>아직<br>안 마름</span></p>
+    <p class="foot" data-edit-id="s7-foot" data-edit-kind="footer">견본 · 가상 자료</p>
+  </section>
+
+  <div class="hud" aria-hidden="true"><span data-counter>1 / 7</span><span class="bar"><i data-progress></i></span><span>← → 넘기기 · P 멈춤</span></div>
+</main>
+<script>
+/* 발표 런타임: 화면 맞춤, 장면 넘기기(키보드·클릭·#번호), 움직임 다시 재생. 스크립트가 없으면 장면이 위아래로 쌓여 그대로 읽힌다. */
+(function () {
+  var root = document.documentElement, deck = document.querySelector(".deck");
+  var scenes = [].slice.call(document.querySelectorAll(".scene"));
+  if (!deck || !scenes.length) return;
+  root.classList.add("is-deck");
+  var cur = -1, counter = document.querySelector("[data-counter]"), bar = document.querySelector("[data-progress]");
+  function fit() { deck.style.transform = "scale(" + Math.min(innerWidth / 1280, innerHeight / 720) + ")"; }
+  function step(d) { var n = cur + d; while (scenes[n] && scenes[n].hasAttribute("data-hidden")) n += d; if (scenes[n]) go(n); }
+  function go(n, quiet) {
+    n = Math.max(0, Math.min(scenes.length - 1, n));
+    if (n === cur) return;
+    var prev = scenes[cur];
+    if (prev) {
+      prev.classList.remove("is-active");
+      prev.classList.add("is-leaving");
+      setTimeout(function () { prev.classList.remove("is-leaving"); }, 700);
+    }
+    var next = scenes[n];
+    void next.offsetWidth;
+    next.classList.add("is-active");
+    cur = n;
+    if (counter) counter.textContent = n + 1 + " / " + scenes.length;
+    if (bar) bar.style.transform = "scaleX(" + (n + 1) / scenes.length + ")";
+    if (!quiet) history.replaceState(null, "", "#" + (n + 1));
+  }
+  addEventListener("keydown", function (e) {
+    if (["ArrowRight", "ArrowDown", "PageDown", " ", "Enter"].indexOf(e.key) > -1) { e.preventDefault(); step(1); }
+    else if (["ArrowLeft", "ArrowUp", "PageUp", "Backspace"].indexOf(e.key) > -1) { e.preventDefault(); step(-1); }
+    else if (e.key === "Home") go(0);
+    else if (e.key === "End") go(scenes.length - 1);
+    else if (e.key === "p" || e.key === "P") root.classList.toggle("is-paused");
+  });
+  deck.addEventListener("click", function (e) {
+    if (e.target.closest("a,button,input,label")) return;
+    var r = deck.getBoundingClientRect();
+    step(e.clientX < r.left + r.width / 3 ? -1 : 1);
+  });
+  addEventListener("resize", fit);
+  addEventListener("hashchange", function () { var h = parseInt(location.hash.slice(1), 10); if (h > 0) go(h - 1, true); });
+  fit();
+  var start = parseInt(location.hash.slice(1), 10);
+  go(start > 0 ? start - 1 : 0, true);
+})();
+</script>
+</body>
+</html>

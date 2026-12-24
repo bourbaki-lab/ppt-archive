@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="560" viewBox="0 0 560 280" role="img" aria-label="10%포인트와 10%는 어떻게 다를까">
+<rect x="20" y="24" width="520" height="116" rx="7" fill="color-mix(in oklab,var(--main,#14746e) 16%,var(--paper,#fffefa))"/>
+<text x="40" y="57" text-anchor="start" fill="var(--main,#14746e)" font-size="16" font-weight="700">확인한 사실</text>
+<text x="40" y="100" text-anchor="start" fill="var(--ink,#172f37)" font-size="28" font-weight="720">40% → 50%  =  10%p 상승</text>
+<text x="32" y="180" text-anchor="start" fill="var(--point,#aa4829)" font-size="16" font-weight="700">흔한 오해</text>
+<text x="32" y="209" text-anchor="start" fill="var(--ink,#172f37)" font-size="20" font-weight="500">시작값보다 10% 늘었다?</text>
+<text x="32" y="247" text-anchor="start" fill="var(--main,#14746e)" font-size="17" font-weight="500">실제 상대 증가율은 (50 − 40) ÷ 40 = 25%</text>
+</svg>
