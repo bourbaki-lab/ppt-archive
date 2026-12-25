@@ -180,7 +180,10 @@ export function parseDiagram(json: string): DiagramSpec {
         if (!Array.isArray(l) || l.length < 2 || l.length > 3) fail(`links에는 ["여기","저기"]나 ["여기","저기","예"]처럼 적습니다(지금 ${JSON.stringify(l)}).`);
         if (l[2] === null || l[2] === "") l.length = 2;
         if (l.length === 3) l[2] = words(l[2], `links "${l[0]} → ${l[1]}"`);
-        for (const end of l.slice(0, 2)) if (!there.has(end)) fail(`links의 "${end}"는 nodes에 없는 이름입니다.`);
+        for (const end of l.slice(0, 2)) {
+          if (!there.has(end)) fail(`links의 "${end}"는 nodes에 없는 이름입니다.`);
+          if (nodes.filter((n) => n.name === end || n.id === end).length > 1) fail(`links의 "${end}"는 여러 칸에 해당합니다. 고유한 id를 쓰세요.`);
+        }
       }
       break;
     }
@@ -188,12 +191,16 @@ export function parseDiagram(json: string): DiagramSpec {
       const names = items("sets", 2, 3).map((s) => s.name);
       if (new Set(names).size !== names.length) fail("sets에 같은 이름이 겹쳤습니다.");
       if (raw.overlaps !== undefined && !Array.isArray(raw.overlaps)) fail("overlaps는 목록이어야 합니다.");
+      const regions = new Set<string>();
       raw.overlaps = ((raw.overlaps as unknown[]) ?? []).map((v, i) => {
         const one = item(v, `overlaps ${i + 1}번째`, OVERLAP);
         const ofList = one.of;
         if (!Array.isArray(ofList) || ofList.length < 2 || ofList.length > names.length) return fail(`overlaps "${one.name}"의 of에는 겹치는 것들의 이름을 적습니다.`);
         if (new Set(ofList).size !== ofList.length) return fail(`overlaps "${one.name}"의 of에 같은 이름이 겹쳤습니다.`);
         for (const n of ofList) if (!names.includes(n)) fail(`overlaps의 "${n}"는 sets에 없는 이름입니다.`);
+        const region = ofList.map((n) => names.indexOf(n)).sort().join(",");
+        if (regions.has(region)) fail(`overlaps의 "${one.name}"에 해당하는 교집합을 두 번 적었습니다.`);
+        regions.add(region);
         return one;
       });
       break;
@@ -232,7 +239,13 @@ export function parseDiagram(json: string): DiagramSpec {
     case "korea": {
       if (!raw.values || typeof raw.values !== "object") fail('시도 지도에는 values가 있어야 합니다: {"values":{"서울":12.3,"부산":9.8}}');
       const place = (name: string) => provinceOf(name) ?? fail(`"${name}"는 시도 이름이 아닙니다. ${Object.keys(PROVINCES).join(", ")}로 적으세요.`);
-      raw.values = Object.fromEntries(Object.entries(raw.values as Raw).map(([k, v]) => [place(k), number(v, `"${k}"의 값`)]));
+      const values: Record<string, number> = {};
+      for (const [key, v] of Object.entries(raw.values as Raw)) {
+        const name = place(key);
+        if (Object.hasOwn(values, name)) fail(`values에 "${name}" 지역을 두 번 적었습니다.`);
+        values[name] = number(v, `"${key}"의 값`);
+      }
+      raw.values = values;
       if (Object.keys(raw.values as Raw).length < 3) fail("시도가 세 곳보다 적으면 막대그래프가 낫습니다.");
       if (raw.on !== undefined) raw.on = (Array.isArray(raw.on) ? raw.on : [raw.on]).map((n) => place(String(n)));
       break;
@@ -252,7 +265,13 @@ export function parseDiagram(json: string): DiagramSpec {
         if (!Array.isArray(row.values) || row.values.length !== cols.length) fail(`"${row.name}"의 values가 cols ${cols.length}개와 맞지 않습니다.`);
         for (const v of row.values as unknown[]) if (v !== null) number(v, `"${row.name}"의 값`);
       }
-      maybe(raw, "on", (v) => (Array.isArray(v) && v.every((p) => Array.isArray(p)) ? v : fail(`on에는 [[0,3]]처럼 줄과 칸의 차례를 적습니다(지금 ${JSON.stringify(v)}).`)));
+      const inside = (v: unknown, count: number) => typeof v === "number" && Number.isInteger(v) && v >= 0 && v < count;
+      const rows = (raw.rows as Raw[]).length;
+      maybe(raw, "on", (v) =>
+        Array.isArray(v) && v.every((p) => Array.isArray(p) && p.length === 2 && inside(p[0], rows) && inside(p[1], cols.length))
+          ? v
+          : fail(`on에는 줄(0~${rows - 1})과 칸(0~${cols.length - 1})의 차례를 [[0,1]]처럼 적습니다.`),
+      );
       break;
     }
   }

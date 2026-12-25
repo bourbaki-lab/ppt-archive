@@ -482,6 +482,13 @@ export function pptxToDeck(bytes: Buffer, title: string, stands = new Map<string
                 .find((f) => f !== undefined);
           const span = { x: num(c.attr.gridSpan, 1), y: num(c.attr.rowSpan, 1) };
           const border = (side: "L" | "T" | "R" | "B") => {
+            // A merged cell has one HTML box, but DrawingML stores its far borders on continuation cells.
+            const far = side === "R" && span.x > 1 ? all(row, "tc")[i + span.x - 1]
+              : side === "B" && span.y > 1 ? all(rows[r + span.y - 1], "tc")[i] : undefined;
+            if (far && on(side === "R" ? far.attr.hMerge : far.attr.vMerge)) {
+              const edge = lineCss(get(far, "tcPr", `ln${side}`));
+              if (edge !== null) return edge;
+            }
             const own = lineCss(get(pr, `ln${side}`));
             if (own !== null) return own;
             const outer = { L: i === 0, R: i + span.x === cols.length, T: r === 0, B: r + span.y === rows.length }[side];

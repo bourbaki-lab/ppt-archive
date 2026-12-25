@@ -36,7 +36,7 @@ export function workbook(spec: ChartSpec): Buffer {
       const list = Array.from(row, (v, c) => {
         if (v === null || v === undefined) return "";
         const ref = `${column(c)}${r + 1}`;
-        return typeof v === "number" ? `<c r="${ref}"><v>${v}</v></c>` : `<c r="${ref}" t="inlineStr"><is><t>${esc(v)}</t></is></c>`;
+        return typeof v === "number" ? `<c r="${ref}"><v>${v}</v></c>` : `<c r="${ref}" t="inlineStr"><is><t${/^\s|\s$/.test(v) ? ' xml:space="preserve"' : ""}>${esc(v.replace(/_(?=x[0-9a-f]{4}_)/gi, "_x005F_"))}</t></is></c>`;
       });
       return `<row r="${r + 1}">${list.join("")}</row>`;
     })
@@ -108,7 +108,8 @@ export function chartXml(node: ChartNode, theme: Theme): string {
     `<c:showLegendKey val="0"/><c:showVal val="${on && !percent ? 1 : 0}"/><c:showCatName val="0"/><c:showSerName val="0"/><c:showPercent val="${on && percent ? 1 : 0}"/><c:showBubbleSize val="0"/>`;
   const labelsFor = (i: number, kind: "bar" | "line" | "round" | "area" | "scatter"): string => {
     const shown = spec.series[i].values.flatMap((_, p) => (isLabelled(spec, i, p) ? [p] : []));
-    if (kind === "round" ? spec.labels === false : kind === "scatter" || kind === "area" || !shown.length) return `<c:dLbls>${flags(false)}</c:dLbls>`;
+    const sliceLabels = spec.series[i].labels ?? spec.labels;
+    if (kind === "round" ? sliceLabels === false : kind === "scatter" || kind === "area" || !shown.length) return `<c:dLbls>${flags(false)}</c:dLbls>`;
     const size = labelSize(spec, text.size);
     const own = seriesColor(spec, i);
     const set = spec.series[i].labelColor;
@@ -119,7 +120,8 @@ export function chartXml(node: ChartNode, theme: Theme): string {
     const usual = places[i].find((p) => p !== "outEnd") ?? "outEnd";
     const place = (p?: number) => (p === undefined ? usual : places[i][p]);
     const percent = asShare(spec);
-    const fmt = `<c:numFmt formatCode="${percent ? "0%" : esc(spec.series[i].format ?? labelFormat(spec))}" sourceLinked="0"/><c:spPr><a:noFill/><a:ln><a:noFill/></a:ln></c:spPr>`;
+    const label = spec.series[i].format ?? (percent ? spec.format || "0%" : labelFormat(spec));
+    const fmt = `<c:numFmt formatCode="${esc(label)}" sourceLinked="0"/><c:spPr><a:noFill/><a:ln><a:noFill/></a:ln></c:spPr>`;
     const look = (hex?: string) => number({ weight: 700, size, ...(hex && { hex: plain(hex) }) });
     // A number on a bar or a slice has to be read on that piece's own colour; one over a line takes the point's.
     const lookAt = (p?: number) => {
@@ -134,7 +136,7 @@ export function chartXml(node: ChartNode, theme: Theme): string {
       const values = spec.series[0].values.map((v) => v ?? 0);
       const total = values.reduce((a, b) => a + b, 0) || 1;
       const each = values.map((v, p) =>
-        v / total <= 0.04
+        v / total <= 0.04 || (sliceLabels !== undefined && !isLabelled(spec, i, p))
           ? `<c:dLbl><c:idx val="${p}"/><c:delete val="1"/></c:dLbl>`
           : `<c:dLbl><c:idx val="${p}"/>${fmt}${look(set ?? readableOn(seriesColor(spec, 0, p), size))}${pos()}${flags(true, percent)}</c:dLbl>`,
       );
@@ -186,7 +188,7 @@ export function chartXml(node: ChartNode, theme: Theme): string {
       `<c:barChart><c:barDir val="${spec.type === "bar" ? "bar" : "col"}"/><c:grouping val="${grouping ?? "clustered"}"/><c:varyColors val="0"/>` +
       bars.map((i) => `<c:ser>${head(i)}<c:spPr>${solid(seriesColor(spec, i))}${edge(i)}</c:spPr><c:invertIfNegative val="0"/>${points(i, false)}${labelsFor(i, "bar")}${cat()}${val(i)}</c:ser>`).join("") +
       `<c:gapWidth val="${Math.round(spec.gap ?? 60)}"/><c:overlap val="${spec.stacked ? 100 : 0}"/>${axes}</c:barChart>`;
-  if (lines.length) body += `<c:lineChart><c:grouping val="standard"/><c:varyColors val="0"/>${lines.map(lineSeries).join("")}<c:marker val="1"/>${axes}</c:lineChart>`;
+  if (lines.length) body += `<c:lineChart><c:grouping val="${spec.type === "line" && grouping ? grouping : "standard"}"/><c:varyColors val="0"/>${lines.map(lineSeries).join("")}<c:marker val="1"/>${axes}</c:lineChart>`;
   if (spec.type === "area")
     body += `<c:areaChart><c:grouping val="${grouping ?? "standard"}"/><c:varyColors val="0"/>${bars.map((i) => `<c:ser>${head(i)}<c:spPr>${solid(seriesColor(spec, i))}<a:ln><a:noFill/></a:ln></c:spPr>${labelsFor(i, "area")}${cat()}${val(i)}</c:ser>`).join("")}${axes}</c:areaChart>`;
   if (spec.type === "scatter")
@@ -210,7 +212,7 @@ export function chartXml(node: ChartNode, theme: Theme): string {
       `<c:scaling><c:orientation val="minMax"/>${given?.max === undefined && !share ? "" : `<c:max val="${s.max}"/>`}${given?.min === undefined && s.min < 0 ? "" : `<c:min val="${s.min}"/>`}</c:scaling>`;
     const grid = (spec.grid ?? !spec.axis?.hide) ? `<c:majorGridlines>${ink(0.16)}</c:majorGridlines>` : "";
     const first = x
-      ? `<c:valAx><c:axId val="111111111"/>${limits(x, spec.xAxis)}<c:delete val="0"/><c:axPos val="b"/>${title(spec.xAxis?.title, plot.x + plot.w - titles.width, titles.x)}<c:numFmt formatCode="General" sourceLinked="0"/>${quiet}<c:tickLblPos val="low"/>${ink(0.7)}${words({ a: 0.72 })}<c:crossAx val="222222222"/><c:crosses val="min"/><c:crossBetween val="midCat"/><c:majorUnit val="${x.step}"/></c:valAx>`
+      ? `<c:valAx><c:axId val="111111111"/>${limits(x, spec.xAxis)}<c:delete val="0"/><c:axPos val="b"/>${title(spec.xAxis?.title, plot.x + plot.w - titles.width, titles.x)}<c:numFmt formatCode="General" sourceLinked="0"/>${quiet}<c:tickLblPos val="${spec.xAxis?.hide ? "none" : "low"}"/>${spec.xAxis?.line === false ? "<c:spPr><a:ln><a:noFill/></a:ln></c:spPr>" : ink(0.7)}${words({ a: 0.72 })}<c:crossAx val="222222222"/><c:crosses val="min"/><c:crossBetween val="midCat"/><c:majorUnit val="${x.step}"/></c:valAx>`
       : `<c:catAx><c:axId val="111111111"/><c:scaling><c:orientation val="${flat ? "maxMin" : "minMax"}"/></c:scaling><c:delete val="0"/><c:axPos val="${flat ? "l" : "b"}"/><c:numFmt formatCode="General" sourceLinked="0"/>${quiet}<c:tickLblPos val="${spec.xAxis?.hide ? "none" : "low"}"/>${spec.xAxis?.line === false ? "<c:spPr><a:ln><a:noFill/></a:ln></c:spPr>" : ink(0.7)}${words({}, upright)}<c:crossAx val="222222222"/><c:crosses val="autoZero"/><c:auto val="0"/><c:lblAlgn val="ctr"/><c:lblOffset val="0"/><c:tickLblSkip val="${Math.max(1, Math.round(spec.xAxis?.step ?? 1))}"/><c:noMultiLvlLbl val="1"/></c:catAx>`;
     body +=
       first +

@@ -78,6 +78,10 @@ export function paletteOf(slides: Pick<Slide, "bg" | "nodes">[], size: { w: numb
   // The pair that carries most of the words: a slide's own ground may lie hidden under a picture or a sheet of paper.
   let [ground, ink, most] = ["FFFFFF", "111111", 0];
   for (const [g, area] of grounds) for (const [i, letters] of inks) if (area * letters > most && seen(g, i) >= 3.5) [ground, ink, most] = [g, i, area * letters];
+  if (!most) {
+    ground = top(grounds)[0] ?? ground;
+    if (seen(ground, ink) < 4.5) ink = seen(ground, "FFFFFF") > seen(ground, "000000") ? "FFFFFF" : "000000";
+  }
   const kept: string[] = [];
   for (const c of top(uses)) if ([ground, ink, ...kept].every((k) => far(k, c))) kept.push(c);
   // A main colour is strong and stands out from the ground: a night sky on navy is large but no accent.

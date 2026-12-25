@@ -383,6 +383,10 @@ export function bullet(b: Board, spec: { items: { name: string; value: number; g
   const { words, left, right, step, y } = rows(b, spec.items.map((i) => i.name), 0, tail);
   const rawMax = spec.max ?? Math.max(...all) * 1.04;
   const max = rawMax > 0 ? rawMax : 1;
+  for (const item of spec.items) {
+    if (item.value < 0 || item.goal < 0) b.trouble.push(`"${item.name}"의 음수는 목표 막대에 표시되지 않음: 다른 차트로 바꾸기`);
+    if (item.value > max || item.goal > max) b.trouble.push(`"${item.name}"의 값이나 목표가 max ${max}에서 잘림: max를 지우거나 늘리기`);
+  }
   const track = Math.max(0, right - left);
   const x = (v: number) => left + (Math.min(max, Math.max(0, v)) / max) * track;
   const h = Math.min(step * 0.5, 40);

@@ -43,7 +43,7 @@ export function writePptx(deck: Presentation): Buffer {
       takeTitle: () => !titled && (titled = true),
       link: (url) => link("hyperlink", url, true),
       picture(key) {
-        const media = slide.media[key];
+        const media = Object.hasOwn(slide.media, key) ? slide.media[key] : null;
         if (!media) return null;
         let name = stored.get(media);
         if (!name) {
@@ -103,7 +103,7 @@ export function writePptx(deck: Presentation): Buffer {
       { id: "rId3", type: "extended-properties", target: "docProps/app.xml" },
     ]),
     "docProps/core.xml": `${HEAD}<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:title>${esc(deck.title)}</dc:title></cp:coreProperties>`,
-    "docProps/app.xml": `${HEAD}<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties"><Application>Microsoft Office PowerPoint</Application><Slides>${deck.slides.length}</Slides></Properties>`,
+    "docProps/app.xml": `${HEAD}<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties"><Application>Microsoft Office PowerPoint</Application><Slides>${deck.slides.length}</Slides><Notes>${deck.slides.filter((s) => s.notes).length}</Notes><HiddenSlides>${deck.slides.filter((s) => s.hidden).length}</HiddenSlides></Properties>`,
     "ppt/presentation.xml": `${HEAD}<p:presentation ${NS} saveSubsetFonts="1"><p:sldMasterIdLst><p:sldMasterId id="2147483648" r:id="rId1"/></p:sldMasterIdLst>${notesList}<p:sldIdLst>${ids}</p:sldIdLst><p:sldSz cx="${emu(deck.size.w)}" cy="${emu(deck.size.h)}"/><p:notesSz cx="6858000" cy="9144000"/></p:presentation>`,
     "ppt/_rels/presentation.xml.rels": rels(top),
     "ppt/slideMasters/slideMaster1.xml":
@@ -157,6 +157,6 @@ const NOTES_MASTER =
   holder(3, "노트", "body", ' sz="quarter" idx="3"', [685800, 4400550, 5486400, 3600450], '<p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang="ko-KR"/><a:t>노트</a:t></a:r></a:p></p:txBody>') +
   `</p:spTree></p:cSld>${colorMap({ bg1: "lt1", tx1: "dk1", bg2: "lt2", tx2: "dk2" })}<p:notesStyle><a:lvl1pPr><a:defRPr sz="1200"><a:solidFill><a:srgbClr val="000000"/></a:solidFill><a:latin typeface="+mn-lt"/><a:ea typeface="+mn-ea"/></a:defRPr></a:lvl1pPr></p:notesStyle></p:notesMaster>`;
 const notesSlide = (text: string) =>
-  `${HEAD}<p:notes ${NS}><p:cSld><p:spTree>${ROOT}${holder(2, "슬라이드 그림", "sldImg", "", null, "")}` +
-  holder(3, "노트", "body", ' idx="1"', null, `<p:txBody><a:bodyPr/><a:lstStyle/>${text.split("\n").map((l) => (l ? `<a:p><a:r><a:rPr lang="ko-KR"/><a:t>${esc(l)}</a:t></a:r></a:p>` : "<a:p/>")).join("")}</p:txBody>`) +
+  `${HEAD}<p:notes ${NS}><p:cSld><p:spTree>${ROOT}${holder(2, "슬라이드 그림", "sldImg", ' idx="2"', null, "")}` +
+  holder(3, "노트", "body", ' idx="3"', null, `<p:txBody><a:bodyPr/><a:lstStyle/>${text.split(/\r\n?|\n/).map((l) => (l ? `<a:p><a:r><a:rPr lang="ko-KR"/><a:t>${esc(l)}</a:t></a:r></a:p>` : "<a:p/>")).join("")}</p:txBody>`) +
   "</p:spTree></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:notes>";

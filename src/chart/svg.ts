@@ -36,10 +36,10 @@ export function layoutChart(spec: ChartSpec, w: number, h: number, size: number,
   let bottom = at === "bottom" ? line + size * 0.6 : 0;
 
   const bars = stack(spec);
-  const all = bars.flat().filter((v) => v !== null).flat();
+  const all = bars.flat().filter((v) => v !== null).flatMap(([from, to]) => spec.type === "scatter" ? [to] : [from, to]);
   const share = spec.stacked === "percent";
   const format = formatOf(spec);
-  const given = share ? { min: 0, max: 1, step: 0.25, ...spec.axis } : spec.axis;
+  const given = share ? { min: all.some((v) => v < 0) ? -1 : 0, max: 1, step: 0.25, ...spec.axis } : spec.axis;
   // An axis that starts away from zero is fine for lines and dots, never for bars.
   const free = spec.type === "line" || spec.type === "scatter";
   const lo = all.length ? Math.min(...all) : 0;
@@ -47,7 +47,11 @@ export function layoutChart(spec: ChartSpec, w: number, h: number, size: number,
   const value =
     spec.type === "scatter" && given?.min === undefined && lo > 0 && lo > (hi - lo) * 0.8
       ? niceScale(lo, hi, { ...given, min: Math.floor(lo / 10 ** Math.floor(Math.log10(hi - lo || 1))) * 10 ** Math.floor(Math.log10(hi - lo || 1)) }, decimalsOf(format))
-      : niceScale(lo, hi, free ? given : { ...given, min: given?.min !== undefined ? Math.min(0, given.min) : undefined }, decimalsOf(format), !!spec.axis?.hide && !spec.grid);
+      : niceScale(lo, hi, free ? given : {
+          ...given,
+          min: given?.min !== undefined ? Math.min(0, given.min) : undefined,
+          max: given?.max !== undefined ? Math.max(0, given.max) : undefined,
+        }, decimalsOf(format), !!spec.axis?.hide && !spec.grid);
   if (isRound(spec)) return { plot: { x: 0, y: top, w: w - right, h: h - top - bottom }, legend, value, x: null, titles: { value: 0, x: 0, width: 0 } };
 
   const fmt = (v: number) => formatNumber(v, format);
@@ -103,7 +107,7 @@ const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&l
 const f = (n: number) => String(+n.toFixed(2));
 
 /** Goes up when the same numbers are drawn differently, so that old drawings are made anew. */
-const DRAWING = 7;
+const DRAWING = 8;
 
 /** Fingerprint stored on the drawing so a stale picture can be spotted. */
 export function chartKey(spec: ChartSpec, w: number, h: number, size: number): string {
@@ -177,7 +181,7 @@ export function drawChart(spec: ChartSpec, w: number, h: number, style: ChartSty
       const m = (a + b) / 2;
       const r = hole ? (R + hole) / 2 : R * 0.66;
       const pieFmt = spec.series[0].format ?? (spec.format && spec.format !== "General" ? spec.format : "0%");
-      const label = asShare(spec) ? formatNumber(v / total, pieFmt) : formatNumber(v, format);
+      const label = asShare(spec) ? formatNumber(v / total, pieFmt) : formatNumber(v, spec.series[0].format ?? format);
       const showSlice = spec.labels === undefined && spec.series[0].labels === undefined ? true : isLabelled(spec, 0, i);
       if (showSlice && v / total > 0.04)
         labels.push(() => text(cx + r * Math.cos(m), cy + r * Math.sin(m) + big * 0.35, label, "middle", number(spec.series[0].labelColor ?? readableOn(c, big))));
@@ -209,9 +213,9 @@ export function drawChart(spec: ChartSpec, w: number, h: number, style: ChartSty
 
   if (spec.type === "scatter") {
     const sx = (v: number) => plot.x + (plot.w * (v - x!.min)) / (x!.max - x!.min);
-    for (const t of x!.ticks) text(sx(t), plot.y + plot.h + size * AXIS.numbersUnder, formatNumber(t), "middle", faint);
+    if (!spec.xAxis?.hide) for (const t of x!.ticks) text(sx(t), plot.y + plot.h + size * AXIS.numbersUnder, formatNumber(t), "middle", faint);
     if (spec.xAxis?.title) text(plot.x + plot.w, titles.x + size * TITLE.middle, spec.xAxis.title, "end", faint);
-    out.push(`<line x1="${f(plot.x)}" y1="${f(plot.y + plot.h)}" x2="${f(plot.x + plot.w)}" y2="${f(plot.y + plot.h)}" stroke-opacity=".7"/>`);
+    if (spec.xAxis?.line !== false) out.push(`<line x1="${f(plot.x)}" y1="${f(plot.y + plot.h)}" x2="${f(plot.x + plot.w)}" y2="${f(plot.y + plot.h)}" stroke-opacity=".7"/>`);
     const r = (spec.dot ?? 10) / 2;
     spec.series.forEach((s, i) =>
       s.values.forEach((v, j) => v !== null && out.push(`<circle cx="${f(sx(s.x![j]))}" cy="${f(vy(v))}" r="${f(r)}"${paint(seriesColor(spec, i, s.colors?.[j] ? j : undefined))}/>`)),

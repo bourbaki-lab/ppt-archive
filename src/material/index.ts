@@ -23,6 +23,7 @@ const OLD: Record<string, string> = { ".doc": "워드에서 연 뒤 .docx로", "
 
 /** Old Korean files are in CP949. */
 function decode(bytes: Buffer): string {
+  if (bytes[0] === 0xfe && bytes[1] === 0xff) return new TextDecoder("utf-16be").decode(bytes);
   if (bytes[0] === 0xff && bytes[1] === 0xfe) return new TextDecoder("utf-16le").decode(bytes);
   try {
     return new TextDecoder("utf-8", { fatal: true }).decode(bytes);

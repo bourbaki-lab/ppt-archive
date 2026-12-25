@@ -48,7 +48,7 @@ export const named = <T extends { id: string; name: string }>(list: T[], name: s
 
 /** The one thing a person means by a name: exact id or name first, then the only partial match. */
 export function pick<T extends { id: string; name: string; nameEn: string }>(list: T[], name: string): T | null {
-  const plain = (s: string) => s.toLowerCase().replace(/[\s·\-_/]/g, "");
+  const plain = (s: string) => s.normalize("NFC").toLowerCase().replace(/[\s·\-_/]/g, "");
   const want = plain(name);
   const names = (t: T) => [t.id, t.name, t.nameEn].map(plain);
   const exact = list.find((t) => names(t).includes(want));

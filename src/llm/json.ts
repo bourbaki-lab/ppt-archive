@@ -67,7 +67,9 @@ export async function askJson<T>(model: Model, ask: Ask, check: (value: unknown,
   let problem = "";
   let prompt = ask.prompt;
   for (let round = 0; round < 2; round++) {
+    if (ask.signal?.aborted) throw STOPPED();
     const answer = await model.ask({ ...ask, prompt });
+    if (ask.signal?.aborted) throw STOPPED();
     problem = "";
     for (const value of found(answer))
       try {
@@ -76,7 +78,6 @@ export async function askJson<T>(model: Model, ask: Ask, check: (value: unknown,
         problem ||= (e as Error).message; // the first one found is most likely the one that was meant
       }
     problem ||= "답에서 읽을 수 있는 JSON을 찾지 못했습니다.";
-    if (ask.signal?.aborted) throw STOPPED();
     const before = answer.length > 20_000 ? `${answer.slice(0, 20_000)}\n(뒤는 줄임)` : answer;
     prompt = `${ask.prompt}\n\n---\n앞서 이렇게 답했습니다.\n\n${before}\n\n---\n이 답에는 문제가 있습니다: ${problem}\n문제를 고쳐 처음부터 끝까지 온전한 JSON 하나만 답하세요. 설명이나 다른 말은 쓰지 마세요.`;
   }

@@ -2,7 +2,7 @@
 // a number is known when the material holds it (also rounded, as a share, or counted in 만 and 억), or when the
 // speaker notes show the sum that gives it and that sum is right.
 
-const TOKEN = /\d[\d,]*(?:\.\d+)?/g;
+const TOKEN = /\d+(?:,\d{3}(?!\d))*(?:\.\d+)?/g;
 const value = (s: string) => +s.replace(/,/g, "");
 /** 12,300 and 1.23 are written with the same digits. */
 const digits = (n: number) => n.toExponential(9).replace(/e.*/, "").replace(".", "").replace(/0+$/, "");
@@ -13,8 +13,8 @@ const size = (unit: string) => [...unit].reduce((k, u) => k * SIZES[u], 1);
 /** 52 만족 and 12 조치 완료 are no amounts: there the letter begins a word. Written close to the number, as in 3만점, it seldom does. */
 const CLOSE = "(?:조(?![사치각직건정])|억(?!제)|만(?!족)|천(?!막)|백(?![신분업]))";
 const UNIT = "(?:조(?![사치각직건정합회리율언항명선업끼카금례세절작립상화류용])|억(?![제지울새류])|만(?![족큼날남들료기약점성화두끽찬류])|천(?![막장연안국재체사])|백(?![신분업화색서미]))";
-const SIZED = new RegExp(String.raw`(?:\d[\d,]*(?:\.\d+)?(?:(?:[천백](?=[조억만]))?${CLOSE}|\s+(?:[천백](?=[조억만]))?${UNIT})\s*)+(?:\d[\d,]*(?!\.\d))?`, "g");
-const PART = /(\d[\d,]*(?:\.\d+)?)\s*([천백]?)([조억만]?)\s*/g;
+const SIZED = new RegExp(String.raw`(?:${TOKEN.source}(?:(?:[천백십](?=[조억만]))?${CLOSE}|\s+(?:[천백십](?=[조억만]))?${UNIT})\s*)+(?:\d+(?:,\d{3}(?!\d))*(?![\d]|\.\d))?`, "g");
+const PART = /(\d[\d,]*(?:\.\d+)?)\s*([천백십]?)([조억만]?)\s*/g;
 /** 2억 8천만 is one amount and 12만 15만 are two: within one, every part is counted in something smaller than the part before. */
 function amounts(run: string): string[] {
   const out: string[] = [];
@@ -41,7 +41,7 @@ function amounts(run: string): string[] {
 function total(words: string): number {
   let sum = 0;
   let part = 0; // 3천5백만: both the 3천 and the 5백 are counted in 만
-  for (const [, n, small, big] of words.matchAll(/(\d[\d,]*(?:\.\d+)?)\s*([천백]?)([조억만]?)/g)) {
+  for (const [, n, small, big] of words.matchAll(/(\d[\d,]*(?:\.\d+)?)\s*([천백십]?)([조억만]?)/g)) {
     part += value(n) * size(small);
     if (big) (sum += part * size(big)), (part = 0);
   }
@@ -51,7 +51,7 @@ const ENGLISH: Record<string, number> = { k: 1e3, thousand: 1e3, m: 1e6, mn: 1e6
 const isArticle = (text: string, idx: number, match: string) => /조/.test(match) && /(?:^|[^\p{L}])제\s*$/u.test(text.slice(Math.max(0, idx - 4), idx));
 const sized = (text: string): number[] => [
   ...[...text.matchAll(SIZED)].filter((m) => !isArticle(text, m.index!, m[0])).flatMap((m) => amounts(m[0])).map(total),
-  ...[...text.matchAll(/([$€£₩]\s*)?(\d[\d,]*(?:\.\d+)?)\s*(thousand|million|billion|trillion|mn|bn|[KMB]|[kmb])\b/gi)]
+  ...[...text.matchAll(/([$€£₩]\s*)?(\d+(?:,\d{3}(?!\d))*(?:\.\d+)?)\s*(thousand|million|billion|trillion|mn|bn|[KMB]|[kmb])\b/gi)]
     .filter(([, cur, , unit]) => cur || unit.length > 1 || unit === unit.toUpperCase())
     .map(([, , n, unit]) => +(value(n) * (ENGLISH[unit.toLowerCase()] ?? 1)).toPrecision(12)),
 ];
@@ -60,7 +60,7 @@ const unitsOf = (text: string): number[] => [
   ...new Set([
     ...[...text.matchAll(/(?:단위\s*[:：]?\s*|[(["':,/|]\s?)([십백천]?[만억조]|천)(?=\s*(?:원|명|달러|엔|유로|위안|개|건|대|톤|["')\]|,]))/g)].map((m) => size(m[1])),
     ...[...text.matchAll(/[가-힣)]\s([십백천]?[만억조])\s?(?:원|명|달러|엔|유로|위안|개|건|대|톤)(?=\s*(?:\||$))/gm)].map((m) => size(m[1])), // | 매출 억원 |
-    ...[...text.matchAll(/(?:\bin|[($€£])\s*(thousands?|millions?|billions?|mn|bn|[km])\b/gi)].map((m) => ENGLISH[m[1].toLowerCase().replace(/(?<=..)s$/, "")]),
+    ...[...text.matchAll(/(?:\bin|[($€£])\s*(thousands?|millions?|billions?|trillions?|mn|bn|[km])\b/gi)].map((m) => ENGLISH[m[1].toLowerCase().replace(/(?<=..)s$/, "")]),
   ]),
 ];
 /** The same words with 1억 9,600만 written as 196000000. */
@@ -74,7 +74,7 @@ export function knownNumbers(material: string): Known {
   const values = numbersIn(material);
   return { values, digits: new Set(values.map(digits)), units: unitsOf(material), hours: hoursOf(material) };
 }
-const hoursOf = (text: string) => [...[...text.matchAll(/오후\s*(\d{1,2})\s*시/g)].map((m) => +m[1] + 12), ...[...text.matchAll(/(1[3-9]|2[0-3])\s*(?:시|:[0-5]\d)/g)].map((m) => +m[1])];
+const hoursOf = (text: string) => [...[...text.matchAll(/오후\s*(0?[1-9]|1[0-2])\s*시/g)].map((m) => (+m[1] % 12) + 12), ...[...text.matchAll(/(1[3-9]|2[0-3])\s*(?:시|:[0-5]\d)/g)].map((m) => +m[1])];
 
 const SCALES = [1, 100, 0.01, 1e3, 1e-3, 1e4, 1e-4, 1e6, 1e-6, 1e8, 1e-8];
 /** Is it the same number, perhaps rounded to as many figures as the slide shows? `units` are what the slide counts in. */
@@ -113,10 +113,16 @@ function reckoned(written: string, known: Known, found: number[]): number[] {
   if (!right) return [];
   // 84,000 − 6,200 = 77,800만 원 is counted in 만 from its beginning.
   const units = [...new Set([...unitsOf(written), ...[...written.slice(written.search(/[=≈]/)).matchAll(/\d\s?([천백십]?[조억만]|천)/g)].map((m) => size(m[1]))])];
-  const expression = left.replace(/(\d),(?=\d{3})/g, "$1").replace(/[−–]/g, "-").replace(/[×xX]/g, "*").replace(/÷/g, "/").replace(/[^\d.+\-*/()]/g, "");
+  // Only remove commas that the operand tokenizer recognized as thousands separators.
+  const ungroup = (s: string) => s.replace(TOKEN, (n) => n.replaceAll(",", ""));
+  const numeric = ungroup(left);
+  if (/\d\s*,\s*\d/.test(numeric) || /\d\s*,\s*\d/.test(ungroup(right))) return [];
+  const expression = numeric.replace(/[−–]/g, "-").replace(/[×xX]/g, "*").replace(/÷/g, "/").replace(/[^\d.+\-*/()]/g, "");
   const result = reckon(expression);
   const said = right.match(TOKEN)?.[0];
   if (result === null || !said) return [];
+  const negative = /[−–-]\s*[$€£₩]?\s*$/.test(right.slice(0, right.indexOf(said)));
+  if (value(said) !== 0 && negative !== (result < 0)) return [];
   const operands = left.match(TOKEN) ?? [];
   if (!operands.every((o) => harmless(value(o)) || value(o) === 100 || value(o) === 12 || found.includes(value(o)) || fits(o, value(o), known, units))) return [];
   const places = said.split(".")[1]?.length ?? 0;

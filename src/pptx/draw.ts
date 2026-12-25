@@ -213,7 +213,7 @@ function textBox(n: TextNode & Spoken, host: Host): string {
   const paras = upright ? set.paras.map((p) => ({ ...p, lines: p.lines.map((l) => l.map((r) => ({ ...r, spacing: r.spacing - r.size * STACK }))) })) : set.paras;
   const direction = n.vertical ? ` vert="${upright ? "wordArtVertRtl" : "eaVert"}"` : "";
   return (
-    `<p:sp><p:nvSpPr>${named(title ? { name: "제목" } : { ...n, name: n.name || "글" }, host)}<p:cNvSpPr txBox="1"/><p:nvPr>${title ? '<p:ph type="title"/>' : ""}</p:nvPr></p:nvSpPr>` +
+    `<p:sp><p:nvSpPr>${named({ ...n, name: title ? "제목" : n.name || "글" }, host)}<p:cNvSpPr txBox="1"/><p:nvPr>${title ? '<p:ph type="title"/>' : ""}</p:nvPr></p:nvSpPr>` +
     `<p:spPr>${xfrm(box)}${preset("rect")}<a:noFill/></p:spPr>` +
     `<p:txBody><a:bodyPr${direction} wrap="none" lIns="0" tIns="0" rIns="0" bIns="0" anchor="t"><a:noAutofit/></a:bodyPr><a:lstStyle/>${paragraphs(paras, host, forced)}</p:txBody></p:sp>`
   );
@@ -241,7 +241,7 @@ function table(n: TableNode & Spoken, host: Host): string {
   const edge = (side: "L" | "R" | "T" | "B", e: Edge) =>
     theme.line(e ? { solid: e.c, w: e.w, dash: e.dash ? [e.w * 3, e.w * 2] : null } : null, `a:ln${side}`);
   // Neighbouring cells share one line. PowerPoint draws whichever came last, so both must say the same.
-  const heavier = (a: Edge, b: Edge | undefined): Edge => (!b ? a : !a || b.w > a.w ? b : a);
+  const heavier = (a: Edge | undefined, b: Edge | undefined): Edge => (!b ? a ?? null : !a || b.w > a.w ? b : a);
   const rows = grid.map((row, r) => {
     const cells = row.map((c, k) => {
       if (!c) return "<a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr/></a:p></a:txBody><a:tcPr/></a:tc>";
@@ -262,10 +262,10 @@ function table(n: TableNode & Spoken, host: Host): string {
       const pad = Object.entries({ marL: l, marR: right, marT: t, marB: b }).map(([a, v]) => ` ${a}="${Math.max(0, emu(v))}"`).join("");
       return (
         `<a:tc${span}><a:txBody><a:bodyPr/><a:lstStyle/>${text}</a:txBody><a:tcPr${pad} anchor="${c.anchor}">` +
-        edge("L", heavier(c.borders.l, at(r, k - 1)?.borders.r)) +
-        edge("R", heavier(c.borders.r, at(r, k + 1)?.borders.l)) +
-        edge("T", heavier(c.borders.t, at(r - 1, k)?.borders.b)) +
-        edge("B", heavier(c.borders.b, at(r + 1, k)?.borders.t)) +
+        edge("L", k > c.col ? null : heavier(at(r, k - 1)?.borders.r, c.borders.l)) +
+        edge("R", k + 1 < c.col + cols ? null : heavier(c.borders.r, at(r, k + 1)?.borders.l)) +
+        edge("T", r > c.row ? null : heavier(at(r - 1, k)?.borders.b, c.borders.t)) +
+        edge("B", r + 1 < c.row + rspan ? null : heavier(c.borders.b, at(r + 1, k)?.borders.t)) +
         `${theme.fill(c.fill)}</a:tcPr></a:tc>`
       );
     });

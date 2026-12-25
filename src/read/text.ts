@@ -59,9 +59,11 @@ export function renderText(src: TextSource, world: TextWorld): string {
 
   const paragraphs = all(body, "p").map((p) => {
     const own = get(p, "pPr");
-    const depth = num(own?.attr.lvl);
+    const depth = Math.min(8, Math.max(0, Math.trunc(num(own?.attr.lvl))));
     const levelName = `lvl${depth + 1}pPr`;
-    const levels = [get(body, "lstStyle", levelName), ...src.parents.map((q) => get(q, "lstStyle", levelName)), ...src.styles.map((s) => get(s, levelName))].filter((e): e is El => !!e);
+    const levels = [get(body, "lstStyle"), ...src.parents.map((q) => get(q, "lstStyle")), ...src.styles]
+      .flatMap((s) => [get(s, levelName), get(s, "defPPr")])
+      .filter((e): e is El => !!e);
     const chain = own ? [own, ...levels] : levels;
     const attr = (name: string) => chain.find((e) => e.attr[name] !== undefined)?.attr[name];
     const child = (...names: string[]) => chain.flatMap((e) => e.kids).find((c) => names.includes(c.name));
@@ -72,7 +74,7 @@ export function renderText(src: TextSource, world: TextWorld): string {
       if (r.name === "br") return "<br>";
       if (r.name !== "r" && r.name !== "fld") return "";
       const text = get(r, "t")?.text ?? "";
-      const props = [get(r, "rPr"), ...levels.map((l) => get(l, "defRPr"))].filter((e): e is El => !!e);
+      const props = [get(r, "rPr"), ...chain.map((l) => get(l, "defRPr"))].filter((e): e is El => !!e);
       const ra = (name: string) => props.find((e) => e.attr[name] !== undefined)?.attr[name];
       const rc = (name: string) => props.map((e) => get(e, name)).find(Boolean);
       const faceOfScript = (name: string) => props.map((e) => get(e, name)?.attr.typeface).find((v) => v && v.length > 0);
@@ -83,7 +85,7 @@ export function renderText(src: TextSource, world: TextWorld): string {
       const lead = cuts[wide ? cuts.length - 1 : 0];
       const family = fontStack(cuts.flatMap((f) => f.families));
       const bold = on(ra("b") ?? (src.bold ? "1" : "0"));
-      const raised = num(ra("baseline")) / 1000;
+      const raised = share(ra("baseline")) * 100;
       const full = (num(ra("sz"), 1800) / 75) * shrink * k;
       const size = raised ? full * RAISED : full;
       const weight = bold ? Math.max(700, lead?.weight ?? 0) : (lead?.weight ?? 400);
@@ -115,12 +117,13 @@ export function renderText(src: TextSource, world: TextWorld): string {
       const words = escapeHtml(text)
         .replace(/ {2,}/g, (s) => "&nbsp;".repeat(s.length - 1) + " ")
         .replace(/^ | $/g, "&nbsp;")
-        .replace(/\t/g, "&emsp;");
+        .replace(/\t/g, "&emsp;")
+        .replace(/\r\n?|\n/g, "<br>");
       return url ? `<a href="${escapeHtml(url)}" style="${style}">${words}</a>` : `<span style="${style}">${words}</span>`;
     });
     const html = mergeRuns(runs.join(""));
     if (!biggest.size) {
-      const end = [get(p, "endParaRPr"), ...levels.map((l) => get(l, "defRPr"))].find((e) => e?.attr.sz)?.attr.sz;
+      const end = [get(p, "endParaRPr"), ...chain.map((l) => get(l, "defRPr"))].find((e) => e?.attr.sz)?.attr.sz;
       biggest.size = (num(end, 1800) / 75) * shrink * k;
     }
 
@@ -139,20 +142,23 @@ export function renderText(src: TextSource, world: TextWorld): string {
     if (html && mark && mark.name !== "buNone") {
       if (mark.name === "buAutoNum") {
         counters.length = depth + 1;
-        counters[depth] = (counters[depth] ?? num(mark.attr.startAt, 1) - 1) + 1;
+        counters[depth] = (counters[depth] ?? Math.max(1, Math.min(32767, Math.trunc(num(mark.attr.startAt, 1)))) - 1) + 1;
         bullet = numbered(counters[depth], mark.attr.type);
       } else bullet = mark.name === "buBlip" ? "•" : /Wingdings|Symbol/i.test(child("buFont")?.attr.typeface ?? "") ? (SYMBOLS[mark.attr.char] ?? "•") : mark.attr.char;
     } else if (html) counters.length = Math.min(counters.length, depth);
     const left = px(attr("marL"), 0);
+    const right = px(attr("marR"), 0);
     const indent = px(attr("indent"), 0);
     let lead = "";
     if (bullet) {
       const color = world.color(child("buClr")?.kids[0]);
-      const size = child("buSzPct") ? share(child("buSzPct")!.attr.val, 1) * biggest.size : child("buSzPts") ? (num(child("buSzPts")!.attr.val) / 75) * k : biggest.size;
+      const rule = child("buSzPct", "buSzPts", "buSzTx");
+      const size = rule?.name === "buSzPct" ? share(rule.attr.val, 1) * biggest.size : rule?.name === "buSzPts" ? (num(rule.attr.val) / 75) * k : biggest.size;
       const same = color ? css(color) : (html.match(/color:([^;"]+)/)?.[1] ?? src.baseColor);
       lead = `<span class="bu" style="min-width:${round(Math.max(0, -indent))}px;font-size:${round(size)}px;color:${same}">${escapeHtml(bullet)}${indent < 0 ? "" : "&nbsp;"}</span>`;
     }
-    const align = { l: "", ctr: "center", r: "right", just: "justify", dist: "justify" }[attr("algn") ?? "l"];
+    const rtl = on(attr("rtl"));
+    const align = { l: rtl && attr("algn") === "l" ? "left" : "", ctr: "center", r: "right", just: "justify", dist: "justify" }[attr("algn") ?? "l"];
     const before = spacing(child("spcBef"));
     const after = spacing(child("spcAft"));
     const style = (above: number, below: number) => [
@@ -161,8 +167,9 @@ export function renderText(src: TextSource, world: TextWorld): string {
       biggest.voice.condensed ? "font-stretch:condensed" : "",
       `font-size:${round(biggest.size)}px`,
       `line-height:${exact ? `${round(deep)}px` : round(times, 3)}`,
-      round(above) || round(below) || left ? `margin:${round(above)}px 0 ${round(below)}px ${round(left)}px` : "",
+      round(above) || round(below) || left || right ? `margin:${round(above)}px ${right ? `${round(right)}px` : "0"} ${round(below)}px ${round(left)}px` : "",
       indent && (bullet || indent > 0) ? `text-indent:${round(indent)}px` : "",
+      rtl ? "direction:rtl" : "",
       align ? `text-align:${align}` : "",
     ].filter(Boolean).join(";");
     const script = biggest.wide ? "hangul" : "latin";
@@ -219,7 +226,7 @@ function fontStack(names: string[]): string {
 }
 
 function numbered(n: number, type = "arabicPeriod"): string {
-  const roman = (v: number) => ([[10, "x"], [9, "ix"], [5, "v"], [4, "iv"], [1, "i"]] as [number, string][]).reduce((s, [q, t]) => { while (v >= q) { s += t; v -= q; } return s; }, "");
+  const roman = (v: number) => ([[1000, "m"], [900, "cm"], [500, "d"], [400, "cd"], [100, "c"], [90, "xc"], [50, "l"], [40, "xl"], [10, "x"], [9, "ix"], [5, "v"], [4, "iv"], [1, "i"]] as [number, string][]).reduce((s, [q, t]) => { while (v >= q) { s += t; v -= q; } return s; }, "");
   const letter = String.fromCharCode(96 + ((n - 1) % 26) + 1);
   const body = type.startsWith("alphaLc") ? letter : type.startsWith("alphaUc") ? letter.toUpperCase() : type.startsWith("romanLc") ? roman(n) : type.startsWith("romanUc") ? roman(n).toUpperCase() : type.startsWith("circleNum") && n <= 20 ? String.fromCodePoint(0x245f + n) : String(n);
   return type.endsWith("ParenBoth") ? `(${body})` : type.endsWith("ParenR") ? `${body})` : /Plain$|^circle/.test(type) ? body : `${body}.`;

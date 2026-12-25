@@ -132,7 +132,7 @@ export function checkPlan(v: unknown, material: Material, count = 0): Plan {
     const shows = String(s.shows ?? "words");
     if (!knowsShow(shows)) throw new Error(`${i + 1}장의 shows '${shows}'는 없는 이름입니다.`);
     const pictures = (Array.isArray(s.pictures) ? s.pictures : []).map(String).filter((p) => material.pictures.has(p));
-    const pages = Array.isArray(s.pages) ? s.pages.map(Number).filter((n) => n > 0) : [];
+    const pages = Array.isArray(s.pages) ? [...new Set(s.pages.filter((p) => typeof p === "number" || typeof p === "string").map(Number).filter((n) => Number.isSafeInteger(n) && n > 0))] : [];
     return { ...(pages.length ? { pages } : {}), title: text(s.title, `${i + 1}장의 title`), say: said(s.say), facts: (Array.isArray(s.facts) ? s.facts : [s.facts]).map(said).filter(Boolean), shows: shows === "picture" && !pictures.length && !pages.length ? "words" : shows, pictures };
   });
   const known = new Set(designs().map((d) => d.id));
@@ -156,13 +156,13 @@ export function checkPlan(v: unknown, material: Material, count = 0): Plan {
 
 /** Nothing of an original may be left behind: every page has a slide, and every picture stands where its page does. */
 export function whole(plan: Plan, { pages, logo }: Original, last = true): Plan {
-  const slides = plan.slides.map((s) => ({ ...s, pages: s.pages ?? [] }));
+  const slides = plan.slides.map((s) => ({ ...s, pages: [...(s.pages ?? [])], facts: [...s.facts], pictures: [...s.pictures] }));
   // Without the numbers of the pages, as many slides as pages are the pages.
   if (slides.length === pages.length && slides.every((s) => !s.pages.length)) slides.forEach((s, i) => s.pages.push(i + 1));
   // The words of a page come along as they are. Only where one was divided does the plan say which of them stand where.
   const said = (p: Original["pages"][number]) => `${p.title ? `원본의 제목: ${p.title}\n` : ""}${p.words}`.trim();
   for (const s of slides) if (!s.facts.length) s.facts = pages.filter((p) => s.pages.includes(p.no)).map(said).filter(Boolean);
-  const lost = pages.filter((p) => (p.words || p.pictures.length) && !slides.some((s) => s.pages.includes(p.no)));
+  const lost = pages.filter((p) => (p.title || p.words || p.pictures.length) && !slides.some((s) => s.pages.includes(p.no)));
   if (lost.length && !last) throw new Error(`원본의 ${lost.map((p) => p.no).join(", ")}쪽이 어느 장에도 없습니다. 장마다 pages에 담는 쪽 번호를 적고, 모든 쪽을 담으세요.`);
   for (const p of lost) {
     const before = slides.findLast((s) => Math.min(...s.pages) < p.no) ?? slides[0];
@@ -175,7 +175,12 @@ export function whole(plan: Plan, { pages, logo }: Original, last = true): Plan 
   }
   // Pictures of other pages were a slip.
   const own = (s: (typeof slides)[number]) => new Set(pages.filter((p) => s.pages.includes(p.no)).flatMap((p) => p.pictures));
-  return { ...plan, slides: slides.map((s) => ({ ...s, pictures: [...new Set(s.pictures)].filter((n) => own(s).has(n) || n === logo), shows: s.pictures.some((n) => n !== logo) ? (s.shows === "words" ? "picture" : s.shows) : s.shows === "picture" ? "words" : s.shows })) };
+  return { ...plan, slides: slides.map((s) => {
+    const allowed = own(s);
+    const pictures = [...new Set(s.pictures)].filter((n) => allowed.has(n) || n === logo);
+    const shows = pictures.some((n) => n !== logo) ? (s.shows === "words" ? "picture" : s.shows) : s.shows === "picture" ? "words" : s.shows;
+    return { ...s, pictures, shows };
+  }) };
 }
 
 /** Models sometimes name fewer than asked. The next five the person asks for come from the same groups then. */

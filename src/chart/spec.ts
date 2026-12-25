@@ -105,6 +105,9 @@ export function parseChart(json: string): ChartSpec {
   const number = <T extends object>(of: T, name: keyof T, lo: number, hi: number, where = "") => {
     if (given(of, name) && !(within(of[name], hi) && (of[name] as number) >= lo)) fail(`${where}${String(name)}에는 ${lo > -HUGE ? `${lo}에서 ${hi} 사이의 ` : ""}숫자를 적어야 합니다(지금 ${show(of[name])}).`);
   };
+  const flag = <T extends object>(of: T, name: keyof T, where = "") => {
+    if (given(of, name) && typeof of[name] !== "boolean") fail(`${where}${String(name)}에는 true 또는 false를 적습니다.`);
+  };
   const words = <T extends object>(of: T, name: keyof T, where = "") => {
     if (!given(of, name)) return;
     const v: unknown = of[name];
@@ -140,7 +143,10 @@ export function parseChart(json: string): ChartSpec {
     for (const end of ["min", "max", "step"] as const) number(axis, end, -HUGE, HUGE, name + ".");
     if (axis.min !== undefined && axis.max !== undefined && axis.min >= axis.max) fail(`${name}.min은 max보다 작아야 합니다.`);
     words(axis, "title", name + ".");
+    flag(axis, "hide", name + ".");
   }
+  if (spec.xAxis) flag(spec.xAxis, "line", "xAxis.");
+  flag(spec, "grid");
   number(spec, "labelSize", 1, 200);
   number(spec, "gap", 0, 500);
   number(spec, "dot", 0, 200);
@@ -186,6 +192,8 @@ export function parseChart(json: string): ChartSpec {
       if (s.outline.color !== "none") plain(s.outline, "color", `${whose}outline.`);
       number(s.outline, "width", 0, 100, `${whose}outline.`);
     }
+    flag(s, "line", whose);
+    flag(s, "dash", whose);
     number(s, "width", 0, 100, whose);
     checkLabels(s.labels, `${whose}labels`);
     checkLabels(s.dots, `${whose}dots`);
@@ -303,7 +311,10 @@ export function labelFormat(spec: ChartSpec): string {
 }
 
 /** Slices are labelled with their share of the whole unless the format asks for the numbers themselves. */
-export const asShare = (spec: ChartSpec) => isRound(spec) && (!spec.format || bare(spec.format).includes("%"));
+export const asShare = (spec: ChartSpec) => {
+  const format = spec.series[0]?.format ?? spec.format;
+  return isRound(spec) && (!format || bare(format).includes("%"));
+};
 
 /** The last point that has a number. */
 export const lastPoint = (values: (number | null)[]) => values.findLastIndex((v) => v !== null);
@@ -331,15 +342,16 @@ export function formatNumber(value: number, format = "General"): string {
   // "plus;minus;zero": a part of its own for negative numbers brings its own sign.
   const parts = splitFormat(format);
   const part = value < 0 && parts[1] !== undefined ? parts[1] : value === 0 && parts[2] !== undefined ? parts[2] : parts[0];
-  const signed = part === parts[0];
+  const signed = parts[1] === undefined;
   const span = findNumberSpan(part);
-  const literal = (s: string) => s.replace(/\\(.)/g, "$1").replace(/"([^"]*)"/g, "$1").replace(/_./g, "");
+  const literal = (s: string) => s.replace(/"([^"]*)"|\\(.)|_./g, (_, text, escaped) => text ?? escaped ?? "");
   if (!span) return /General/.test(bare(part)) || !part ? String(+value.toFixed(6)) : literal(part);
   const before = literal(part.slice(0, span.start));
   const after = literal(part.slice(span.end));
   const [whole, decimals = ""] = span.token.split(".");
   const scaled = Math.abs(bare(part).includes("%") ? value * 100 : value);
   let [int, frac = ""] = scaled.toFixed(decimals.length).split(".");
+  int = int.padStart(whole.replace(/[^0]/g, "").length, "0");
   const must = decimals.replace(/#/g, "").length;
   while (frac.length > must && frac.endsWith("0")) frac = frac.slice(0, -1);
   if (whole.includes(",")) int = int.replace(/\B(?=(\d{3})+$)/g, ",");
@@ -371,8 +383,19 @@ export function niceScale(lo: number, hi: number, given: { min?: number; max?: n
   }
   if (given.min === undefined) min = Math.floor(min / step + 1e-9) * step;
   if (given.max === undefined) max = Math.ceil(max / step - 1e-9) * step;
+  // The rounding tolerance must never collapse a small range onto a single grid line.
+  if (min >= max) {
+    if (given.min === undefined && lo < min) min -= step;
+    if (given.max === undefined && (hi > max || min >= max)) max += step;
+    if (given.min === undefined && min >= max) min -= step;
+  }
   const ticks: number[] = [];
-  for (let i = 0, last = (max - min) / step + 1e-6; i <= last; i++) ticks.push(+(min + i * step).toPrecision(12));
+  for (let i = 0, last = (max - min) / step + 1e-6; i <= last; i++) {
+    const raw = min + i * step;
+    const rounded = +raw.toPrecision(12);
+    const tick = Math.abs(raw - rounded) < step * 1e-6 ? rounded : raw;
+    if (!ticks.length || tick > ticks[ticks.length - 1]) ticks.push(tick);
+  }
   return { min, max, step, ticks };
 }
 
@@ -386,7 +409,7 @@ export function chartProblems(spec: ChartSpec): { errors: string[]; warnings: st
     const end = out > (ends.max ?? Infinity) ? "max" : "min";
     errors.push(`값 ${formatNumber(out, "#,##0.##")}이 ${name}.${end} ${ends[end]}에 걸려 잘림. ${name}.${end}를 지우기`);
   };
-  if (spec.stacked !== "percent") cut(spec.stacked ? stack(spec).flatMap((s) => s.map((v) => v?.[1])) : spec.series.flatMap((s) => s.values), spec.axis, "axis");
+  cut(spec.stacked ? stack(spec).flatMap((s) => s.map((v) => v?.[1])) : spec.series.flatMap((s) => s.values), spec.axis, "axis");
   if (spec.type === "scatter") cut(spec.series.flatMap((s) => s.x ?? []), spec.xAxis, "xAxis");
   const names = spec.categories ?? [];
   const blank = names.filter((c) => !c.trim()).length;

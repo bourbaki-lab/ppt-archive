@@ -3,7 +3,8 @@ export const emu = (px: number) => (Number.isFinite(px) ? Math.round(px * 9525) 
 /** A number where the format sets bounds. Beyond them PowerPoint says the file is damaged. */
 export const within = (lo: number, hi: number, n: number) => Math.min(hi, Math.max(lo, Number.isFinite(n) ? Math.round(n) : 0));
 export const esc = (s: string) =>
-  s.toWellFormed().replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/g, "");
+  s.toWellFormed().replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/g, "")
+    .replace(/[\t\n\r]/g, (c) => `&#${c.charCodeAt(0)};`);
 
 export const HEAD = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
 const O = "http://schemas.openxmlformats.org";

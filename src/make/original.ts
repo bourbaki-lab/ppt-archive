@@ -47,7 +47,7 @@ export function checkSeen(v: unknown, numbers: number[]): Seen[] {
     if (!p || !numbers.includes(Number(p.page))) return [];
     const list = (x: unknown) => (Array.isArray(x) ? x.filter((o) => o && typeof o === "object") : []) as Record<string, unknown>[];
     const boxOf = (x: Record<string, unknown>) => {
-      const box = (Array.isArray(x.box) ? x.box.map((n) => Number(n) / 1000) : []) as Box;
+      const box = (Array.isArray(x.box) ? x.box.map((n) => typeof n === "number" || (typeof n === "string" && n.trim()) ? Number(n) / 1000 : NaN) : []) as Box;
       return box.length === 4 && box.every((n) => n >= -0.01 && n <= 1.01) && box[2] - box[0] > 0.005 && box[3] - box[1] > 0.005 ? box : null;
     };
     return [{
@@ -65,12 +65,14 @@ export function checkSeen(v: unknown, numbers: number[]): Seen[] {
       }),
     }];
   });
+  const repeated = seen.find((s, i) => seen.findIndex((p) => p.page === s.page) !== i);
+  if (repeated) throw new Error(`${repeated.page}쪽이 여러 번 나왔습니다. 쪽마다 한 번씩만 적으세요.`);
   const lost = numbers.filter((n) => !seen.some((s) => s.page === n));
   if (lost.length) throw new Error(`${lost.join(", ")}쪽이 빠졌습니다.`);
   return seen;
 }
 
-const pageText = (text: string, no: number) => text.match(new RegExp(`^\\[${no}(?:쪽|장)\\]\\n?([\\s\\S]*?)(?=\\n\\n\\[\\d+(?:쪽|장)\\]|$(?![\\s\\S]))`, "m"))?.[1].trim() ?? "";
+const pageText = (text: string, no: number) => text.match(new RegExp(`^\\[${no}(?:쪽|장)\\](?:\\r?\\n)?([\\s\\S]*?)(?=\\r?\\n\\r?\\n\\[\\d+(?:쪽|장)\\]|$(?![\\s\\S]))`, "m"))?.[1].trim() ?? "";
 /** How much of the first box lies in the second. */
 const shared = (a: Box, b: Box) => (Math.max(0, Math.min(a[2], b[2]) - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[3], b[3]) - Math.max(a[1], b[1]))) / ((a[2] - a[0]) * (a[3] - a[1]) || 1);
 const place = ([x0, y0, x1, y1]: Box) => `왼쪽 ${Math.round(x0 * 100)}~${Math.round(x1 * 100)}%, 위 ${Math.round(y0 * 100)}~${Math.round(y1 * 100)}%`;
@@ -90,7 +92,7 @@ export function series(slides: SlidePlan[], { pages }: Original, pictures: Mater
 }
 
 /** Letters and digits alone. */
-const bare = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
+const bare = (s: string) => s.normalize("NFC").toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
 const pageOf = (p: Picture) => p.on?.page ?? Number(p.about.match(/^(\d+)(?:쪽|장)/)?.[1] ?? 0);
 /** The same without eyes: what the file itself says about its pages. */
 export function unseen(material: Material): Original | null {
@@ -101,7 +103,7 @@ export function unseen(material: Material): Original | null {
 }
 
 const pairsOf = (s: string) => {
-  const letters = s.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
+  const letters = bare(s);
   return Array.from({ length: Math.max(0, letters.length - 1) }, (_, i) => letters.slice(i, i + 2));
 };
 /** Notes of the speaker stand last on a slide, and nobody sees them there. */
@@ -215,7 +217,7 @@ export async function study(material: Material, model: Model, browser: () => Pro
     const filed = pageText(source.text, i + 1);
     const words = s?.words.replace(NOTES, "").replace(/^#+ (.+)\n+/, (whole, head) => (line(head) === s.title ? "" : whole)).split("\n").filter((l) => !inLogo(l)).join("\n").trim();
     const more = s?.words ? missed(s) : [];
-    return { no: i + 1, title: s?.title ?? "", words: (words === undefined ? filed : `${words}${more.map((l) => `\n- ${l}`).join("")}\n\n${filed.match(NOTES)?.[1] ?? ""}`).trim(), pictures: wanted.get(i + 1) ?? [] };
+    return { no: i + 1, title: s?.title ?? "", words: (!s?.words ? filed : `${words}${more.map((l) => `\n- ${l}`).join("")}\n\n${filed.match(NOTES)?.[1] ?? ""}`).trim(), pictures: wanted.get(i + 1) ?? [] };
   });
   const rest = source.text.split(/\n\n(?=\[\d+(?:쪽|장)\])/).filter((part) => Number(part.match(/^\[(\d+)/)?.[1] ?? 0) > pages.length);
   const text = [...pages.map((p) => `[${p.no}${unit}]\n${p.title ? `# ${p.title}\n\n` : ""}${p.words}`), ...rest].join("\n\n");

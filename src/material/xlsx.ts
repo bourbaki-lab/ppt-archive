@@ -210,7 +210,17 @@ export function chartOf(space: El): ChartTold {
   const read = readChart(space, 1, () => null, () => "#000000");
   const amount = (v: number | null, code: string): Cell => {
     const shape = shapeOf(code);
-    return v === null ? BLANK : { as: shape.as, n: v, shape: shape.as === "date" || shape.as === "time" ? { look: PLAIN, text: plainNumber } : shape };
+    if (v === null) return BLANK;
+    if (shape.as !== "date" && shape.as !== "time") return { as: shape.as, n: v, shape };
+    const epoch = get(space, "date1904");
+    const old = epoch && on(epoch.attr.val ?? "1");
+    // The date renderer cannot distinguish fractional seconds or Excel's fictitious leap day.
+    // Preserve the source number when rendering would erase those distinctions or overflow.
+    const invalidDate = shape.as === "date" && !old && v >= 60 && v < 61;
+    if (invalidDate || v < 0 || v >= (old ? 2957004 : 2958466) || /s\.[0#?]/i.test(code))
+      return { as: "number", n: v, shape: { look: PLAIN, text: String } };
+    if (shape.as === "time") return { as: "time", n: v, shape };
+    return { as: "date", n: old ? v - 24107 : v >= 61 ? v - 25569 : v - 25568, shape };
   };
   const cached = (s: Maybe, ...path: string[]) => get(s, ...path, "numRef", "numCache") ?? get(s, ...path, "numLit");
   const code = (s: Maybe, ...path: string[]) => get(cached(s, ...path), "formatCode")?.text || "General";
@@ -225,7 +235,7 @@ export function chartOf(space: El): ChartTold {
     const sized = sorted.some((s) => get(s, "bubbleSize"));
     const values = (s: El, name: string) => {
       const cache = cached(s, name);
-      const at = new Map(all(cache, "pt").map((p) => [num(p.attr.idx), +(get(p, "v")?.text ?? NaN)]));
+      const at = new Map(all(cache, "pt").map((p) => [num(p.attr.idx), +(get(p, "v")?.text.trim() || NaN)]));
       return (i: number) => amount(Number.isFinite(at.get(i)) ? at.get(i)! : null, code(s, name));
     };
     const rows = sorted.flatMap((s, i) => {
@@ -320,7 +330,7 @@ async function readSheet(xml: string, book: Book, pace: Pace): Promise<Sheet> {
   const rest = parseXml(xml.replace(data, ""));
   const cols = get(rest, "cols");
   const away = new Set<number>();
-  for (const c of all(cols, "col")) if (on(c.attr.hidden) || c.attr.width === "0") for (let i = num(c.attr.min); i <= Math.min(num(c.attr.max), 16384); i++) away.add(i);
+  for (const c of all(cols, "col")) if (on(c.attr.hidden) || num(c.attr.width, -1) === 0) for (let i = num(c.attr.min); i <= Math.min(num(c.attr.max), 16384); i++) away.add(i);
 
   const rows = new Map<number, Cell[]>();
   const gone = new Set<number>();
@@ -330,8 +340,8 @@ async function readSheet(xml: string, book: Book, pace: Pace): Promise<Sheet> {
   let r = 0;
   for (const [, attrs, inner] of body.matchAll(/<(?:\w+:)?row\b([^>]*?)(?:\/>|>([\s\S]*?)<\/(?:\w+:)?row>)/g)) {
     if (pace.due()) await pace.rest();
-    r = +(attrs.match(/\br=["'](\d+)/)?.[1] ?? r + 1);
-    if (/\bhidden=["'](1|true)/.test(attrs) || /\bht=["']0["']/.test(attrs)) gone.add(r);
+    r = +(attrs.match(/\br\s*=\s*["'](\d+)/)?.[1] ?? r + 1);
+    if (/\bhidden\s*=\s*["'](1|true)["']/.test(attrs) || /\bht\s*=\s*["']0+(?:\.0+)?["']/.test(attrs)) gone.add(r);
     if (!inner) continue;
     if (count > CELLS) {
       cutAt = r;
@@ -340,12 +350,12 @@ async function readSheet(xml: string, book: Book, pace: Pace): Promise<Sheet> {
     const cells: Cell[] = [];
     let c = 0;
     for (const [, a, value] of inner.matchAll(/<(?:\w+:)?c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/(?:\w+:)?c>)/g)) {
-      const ref = a.match(/\br=["']([A-Z]+)/)?.[1];
+      const ref = a.match(/\br\s*=\s*["']([A-Z]+)/)?.[1];
       c = ref ? column(ref) : c + 1;
       const read = value ? readCell(a, value, book) : null;
       if (read === "unsaved") unsaved++;
       // What somebody crossed out is no longer a number to add up.
-      const crossed = book.crossed.size && book.crossed.has(+(a.match(/\bs=["'](\d+)/)?.[1] ?? 0));
+      const crossed = book.crossed.size && book.crossed.has(+(a.match(/\bs\s*=\s*["'](\d+)/)?.[1] ?? 0));
       const cell: typeof read = read && read !== "unsaved" && crossed ? { as: "text", text: `~~${textOf(read)}~~` } : read;
       if (cell) (cells[c] = cell === "unsaved" ? { as: "error", text: "(계산 값 없음)" } : cell), count++;
     }
@@ -397,10 +407,10 @@ const range = (from: number, to: number) => Array.from({ length: Math.max(0, to 
 
 const VALUE = /<(?:\w+:)?v(?:\s[^>]*)?(?:\/>|>([\s\S]*?)<\/(?:\w+:)?v>)/;
 function readCell(attrs: string, inner: string, book: Book): Cell | "unsaved" | null {
-  const type = attrs.match(/\bt=["'](\w+)/)?.[1] ?? "n";
-  const style = +(attrs.match(/\bs=["'](\d+)/)?.[1] ?? 0);
+  const type = attrs.match(/\bt\s*=\s*["'](\w+)/)?.[1] ?? "n";
+  const style = +(attrs.match(/\bs\s*=\s*["'](\d+)/)?.[1] ?? 0);
   const vm = inner.match(VALUE);
-  const raw = vm ? (vm[1] ?? "") : undefined;
+  const raw = vm ? (vm[1] ?? "").trim() : undefined;
   const words = (s: string): Cell | null => (s.trim() ? { as: "text", text: (book.frames[style] ?? String)(s.trim()) } : null);
   if (type === "inlineStr") return words(unescaped(plain(parseXml(`<x>${inner}</x>`))));
   if (raw === undefined || (raw === "" && type !== "str")) return /<(?:\w+:)?f[\s>/]/.test(inner) ? "unsaved" : null;
@@ -414,6 +424,8 @@ function readCell(attrs: string, inner: string, book: Book): Cell | "unsaved" | 
       const [, y, mo, d, hh, mm, ss] = iso;
       const hasTime = hh !== undefined && (+hh > 0 || +mm > 0 || +(ss ?? 0) > 0);
       const t = Date.UTC(+y, +mo - 1, +d, +(hh ?? 0), +(mm ?? 0), +(ss ?? 0));
+      const date = new Date(t);
+      if (date.getUTCFullYear() !== +y || date.getUTCMonth() + 1 !== +mo || date.getUTCDate() !== +d) return words(raw);
       return { as: "date", n: t / 864e5, shape: shapeOf(hasTime ? (+(ss ?? 0) ? "yyyy-mm-dd h:mm:ss" : "yyyy-mm-dd h:mm") : "yyyy-mm-dd") };
     }
     const t = Date.parse(raw);

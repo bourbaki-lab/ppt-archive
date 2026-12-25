@@ -115,7 +115,7 @@ export function shorten(parts: string[], room: number, note: (kept: number) => s
     out.push(part);
     left -= sep + part.length;
   }
-  if (!out.length && parts.length) out.push(parts[0].slice(0, room));
+  if (!out.length && parts.length) out.push(parts[0].slice(0, room).replace(/[\ud800-\udbff]$/, ""));
   const kept = out.length;
   return { text: [...out, ...(kept < parts.length || (!cut.length && out[kept - 1] !== parts[kept - 1]) ? [note(kept)] : [])].join("\n\n"), kept, cut };
 }
@@ -149,7 +149,10 @@ export const sayPictures = ({ lost, over }: Omit<Taken, "pictures">): string[] =
 /** A long text in room for a model. What had to go is told by the headings it stood under. */
 export function bounded(whole: string): { text: string; missed: string[] } {
   const blocks = whole.split("\n\n");
-  const short = shorten(blocks, ROOM, () => "(여기서 끊었습니다. 뒤쪽은 글이 길어 넣지 않았습니다.)");
+  const note = "(여기서 끊었습니다. 뒤쪽은 글이 길어 넣지 않았습니다.)";
+  const short = shorten(blocks, ROOM, () => note);
+  // When even the first block has no break, shorten appends its notice beyond the text budget.
+  if (short.text.length > ROOM) short.text = short.text.slice(0, ROOM - note.length - 2).replace(/[\ud800-\udbff]$/, "") + "\n\n" + note;
   const titles = blocks.map((b) => b.match(/^#{1,6} (.+)/)?.[1].slice(0, 40) ?? "");
   const missed = sayCut(short, (at) => {
     const over = titles.slice(0, at).findLast(Boolean);
@@ -194,7 +197,7 @@ export function merged(grid: Spread): string {
       const again = seen.has(cell);
       seen.add(cell);
       if (!again || !text) return text;
-      const isAmount = /\d/.test(text) && !/[^\d\s.,%()+−\-₩$€¥£원만억조천백명건개회달러엔유로~]/.test(text);
+      const isAmount = /\d/.test(text) && !/[^\d\s.,%()+−\-₩$€¥£원만억조천백십명건개회달러엔유로~]/.test(text);
       return across ? "" : text.length > 60 || isAmount ? "〃" : text;
     });
   });

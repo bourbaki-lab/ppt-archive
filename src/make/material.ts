@@ -135,7 +135,9 @@ function cutUp(part: string, size: number): string[] {
     }
     const room = size - head.length;
     const line = part.lastIndexOf("\n", i + room - 1) + 1;
-    const end = part.length - i <= room ? part.length : line > i + room / 2 ? line : i + room;
+    let end = part.length - i <= room ? part.length : line > i + room / 2 ? line : i + room;
+    // Pieces travel separately. Never leave half a Unicode character in either request.
+    if (/[\uD800-\uDBFF]/.test(part.charAt(end - 1)) && /[\uDC00-\uDFFF]/.test(part.charAt(end))) end += end === i + 1 ? 1 : -1;
     out.push(head + part.slice(i, end));
     i = end;
   }

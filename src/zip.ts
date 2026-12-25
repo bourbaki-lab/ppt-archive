@@ -116,6 +116,8 @@ export function unzip(b: Buffer, maxTotal = MAX_UNPACKED): Map<string, Buffer> {
     if (!name.endsWith("/")) {
       const cap = Math.min(maxTotal - total, Math.max(1, rawSize));
       const unpacked = method ? inflateRawSync(data, { maxOutputLength: cap }) : Buffer.from(data);
+      if (unpacked.length !== rawSize) throw new Error("손상된 zip 파일입니다(크기 불일치).");
+      if ((crc32(unpacked) >>> 0) !== b.readUInt32LE(p + 16)) throw new Error("손상된 zip 파일입니다(CRC 불일치).");
       total += unpacked.length;
       if (total > maxTotal) throw new Error("압축을 푼 크기가 너무 큰 파일입니다.");
       out.set(name, unpacked);

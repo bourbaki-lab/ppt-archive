@@ -78,7 +78,8 @@ export const readDocx: Reader = (bytes, _browser, signal) =>
         case "r": {
           const look = get(k, "rPr");
           if (flag(get(look, "vanish")) && !get(k, "fldChar")) {
-            if (inline(k).trim()) lost.hidden++;
+            // Looking for hidden text must not publish the run's text boxes or notes.
+            if (inside(k, /^t$/).some((t) => t.text.trim())) lost.hidden++;
             return "";
           }
           const said = inline(k, attr(get(look, "rFonts"), "ascii") ?? "");
@@ -105,7 +106,7 @@ export const readDocx: Reader = (bytes, _browser, signal) =>
           return "";
         case "fldSimple":
           if (running && PAGES.test(attr(k, "instr") ?? "")) return say(PAGE);
-          return /^\s*TOC\b/.test(attr(k, "instr") ?? "") ? "" : inline(k, font);
+          return /^\s*TOC\b/i.test(attr(k, "instr") ?? "") ? "" : inline(k, font);
         case "pgNum":
           return running ? say(PAGE) : "";
         case "hyperlink":
@@ -156,7 +157,7 @@ export const readDocx: Reader = (bytes, _browser, signal) =>
       }
       // Outside headers a field keeps the number Word last worked out.
       const page = running && !!top?.code && PAGES.test(top.said);
-      if (type === "separate" && top) [top.code, top.contents] = [false, /^\s*TOC\b/.test(top.said) || page];
+      if (type === "separate" && top) [top.code, top.contents] = [false, /^\s*TOC\b/i.test(top.said) || page];
       if (type === "end") fields.pop();
       if (!page || (type !== "separate" && type !== "end")) return "";
       return fields.some((f) => f !== top && (f.code || f.contents)) ? "" : PAGE;
@@ -678,8 +679,12 @@ function math(el: Maybe): string {
     case "sSub": return `${held(part("e"))}_${held(part("sub"))}`;
     case "sSubSup": return `${held(part("e"))}_${held(part("sub"))}^${held(part("sup"))}`;
     case "sPre": return `_${held(part("sub"))}^${held(part("sup"))} ${part("e")}`;
-    case "rad": return `${part("deg")}√${held(part("e"))}`;
-    case "nary": return `${look("chr", "∫")}${part("sub") && "_" + held(part("sub"))}${part("sup") && "^" + held(part("sup"))} ${part("e")}`;
+    case "rad": return `${flag(get(el, "radPr", "degHide")) ? "" : part("deg")}√${held(part("e"))}`;
+    case "nary": {
+      const sub = flag(get(el, "naryPr", "subHide")) ? "" : part("sub");
+      const sup = flag(get(el, "naryPr", "supHide")) ? "" : part("sup");
+      return `${look("chr", "∫")}${sub && "_" + held(sub)}${sup && "^" + held(sup)} ${part("e")}`;
+    }
     case "d": return look("begChr", "(") + parts().join(look("sepChr", "|")) + look("endChr", ")");
     case "func": return `${part("fName")} ${part("e")}`;
     case "limLow": return `${part("e")}_${held(part("lim"))}`;

@@ -8,7 +8,7 @@ import type { DiagramSpec } from "./spec.ts";
 import { fishbone, mindmap, org, type Branch } from "./tree.ts";
 
 /** Goes up when the drawings themselves change, so that every deck asks for new ones. */
-const DRAWING = 3;
+const DRAWING = 4;
 /** The sizes a drawing may choose from: from what can be read at the back of a room up to what still leaves the title the largest words. */
 const SIZES = [22, 24, 26, 28, 30];
 

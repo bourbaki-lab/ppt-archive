@@ -314,14 +314,15 @@ export function cellOf(text: string): Cell {
   if (!/\d/.test(t)) return { as: "text", text: t };
   const day = dayIn(t);
   if (day !== null) return { as: "date", text: t, n: day };
-  const m = t.includes("\n") ? null : unnoted(t).match(NUMBER); // two lines are not one number
+  const m = t.includes("\n") ? null : unnoted(t).replace(/％$/, "%").match(NUMBER); // two lines are not one number
   if (!m || (m[6] && ORDINAL.test(m[6]))) return { as: "text", text: t };
   if (/^0\d/.test(m[4])) return { as: "code", text: t };
   const size = +(m[4].replace(/,/g, "") + (m[5] ?? ""));
   // Some programs write the minus behind: 1,234-. Behind money it closes the amount: ₩50,000-, 15,000원-.
   const sign = /[^+]/.test(m[1] + m[3] + (m[2] || m[6] ? "" : m[7])) ? -1 : 1;
-  const look: Look = { pre: m[2], post: m[6] ?? "", scale: m[6] === "%" ? 100 : 1, digits: (m[5]?.length ?? 1) - 1, comma: m[4].includes(",") };
-  return { as: m[6] === "%" ? "percent" : "number", text: t, n: clean((sign * size) / look.scale), shape: { look, text: () => t } };
+  const percent = m[6] === "%" || m[6] === "퍼센트";
+  const look: Look = { pre: m[2], post: m[6] ?? "", scale: percent ? 100 : 1, digits: (m[5]?.length ?? 1) - 1, comma: m[4].includes(",") };
+  return { as: percent ? "percent" : "number", text: t, n: clean((sign * size) / look.scale), shape: { look, text: () => t } };
 }
 
 /** A cell of Word. An area and a number with a note may be the heading of a column: 59m², 20대*. They stay words, and are still added up where they are the data. */
@@ -851,8 +852,8 @@ function columnOf(name: string, i: number, cells: Cell[]): Column {
   // "5만원" and "5,000원" do not add up, nor do "5만원" and "5,000". A number of Excel is what it is, except distinct currencies or %.
   const told = read.filter((c) => amount(c) && c.n);
   const unitKey = (c: Cell) => {
-    if (c.text !== undefined) return unitOf(c.shape!.look);
     if (c.as === "percent") return "%";
+    if (c.text !== undefined) return unitOf(c.shape!.look);
     const u = unitOf(c.shape?.look ?? PLAIN);
     return /^(?:원|₩|\$|€|¥|£|%|USD|KRW|EUR|JPY|GBP)$/.test(u) ? u : "";
   };

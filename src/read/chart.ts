@@ -21,11 +21,15 @@ const KINDS: Record<string, ChartType> = {
 /** c:chartSpace -> ChartSpec. `k`: pixels of the deck per pixel of the file. `paint` resolves a shape's colour, `accent` the theme's nth series colour. */
 export function readChart(space: El, k: number, paint: (spPr: Maybe) => string | null, accent: (i: number) => string): ReadChart {
   const chart = get(space, "chart");
+  // CT_Boolean defaults to true for a present element with no explicit val.
+  const enabled = (el: Maybe) => !!el && on(el.attr.val ?? "1");
   const area = get(chart, "plotArea");
   const groups = (area?.kids ?? []).filter((k) => /Chart$/.test(k.name));
   const axes = (area?.kids ?? []).filter((k) => /Ax$/.test(k.name));
   const words = (el: Maybe): string => (el ? el.kids.map(words).join("") + (el.name === "t" || el.name === "v" ? el.text : "") : "");
 
+  const date1904 = get(space, "date1904");
+  const dateOffset = date1904 && on(date1904.attr.val ?? "1") ? 1462 : 0;
   const isDateFormat = (fmt: string) => {
     if (!fmt || /^(?:General|Standard|@)$/i.test(fmt.trim())) return false;
     const bare = fmt.replace(/"[^"]*"|\[[^\]]*\]|\\.|_./g, "");
@@ -44,12 +48,13 @@ export function readChart(space: El, k: number, paint: (spPr: Maybe) => string |
     }
     for (let i = 0; i < out.length; i++) if (out[i] === undefined) out[i] = null;
     const format = get(cache, "formatCode")?.text ?? "";
-    return parseDates && isDateFormat(format) ? out.map((v) => (v ? excelDate(+v, format) : v)) : out;
+    return parseDates && isDateFormat(format) ? out.map((v) => (v ? excelDate(+v + dateOffset, format) : v)) : out;
   };
-  const numbers = (ref: Maybe) => points(ref, false).map((v) => (v === null || v === "" || !Number.isFinite(+v) ? null : +v));
+  const numbers = (ref: Maybe) => points(ref, false).map((v) => (v === null || !v.trim() || !Number.isFinite(+v) ? null : +v));
 
   const series: (Series & { kind: ChartType; order: number; dot?: number; hue?: string | null; place?: string })[] = [];
   let categories: string[] = [];
+  let inferredLength = 0;
   let why = "";
   let format: string | undefined;
   const labelSizes: number[] = [];
@@ -61,7 +66,7 @@ export function readChart(space: El, k: number, paint: (spPr: Maybe) => string |
       const values = numbers(get(s, "val") ?? get(s, "yVal"));
       const cats = points(get(s, "cat"));
       if (cats.length > categories.length) categories = cats.map((c) => c ?? "");
-      if (!cats.length && values.length > categories.length && kind !== "scatter") categories = values.map((_, n) => categories[n] ?? String(n + 1));
+      if (!cats.length && kind !== "scatter") inferredLength = Math.max(inferredLength, values.length);
       const spPr = get(s, "spPr");
       const clear = kind !== "line" && kind !== "scatter" && !!get(spPr, "noFill");
       const edge = [get(spPr, "ln"), ...all(s, "dPt").map((p) => get(p, "spPr", "ln"))].find((l) => l && !get(l, "noFill") && paint(l));
@@ -73,7 +78,7 @@ export function readChart(space: El, k: number, paint: (spPr: Maybe) => string |
       }
       if (kind === "pie" || kind === "doughnut") own.forEach((c, n) => (own[n] = c ?? accent(n)));
       const marker = get(s, "marker");
-      const shown = get(marker, "symbol")?.attr.val !== "none" && (marker || on(get(g, "marker")?.attr.val));
+      const shown = get(marker, "symbol")?.attr.val !== "none" && (marker || enabled(get(g, "marker")));
       const one: (typeof series)[number] = { name: words(get(s, "tx")) || `계열 ${series.length + 1}`, values, color: main ?? accent(i), kind: kind ?? "column", order: num(get(s, "order")?.attr.val, i) };
       if (own.some(Boolean)) one.colors = own;
       if (edge && !/line|scatter|area/.test(kind ?? "")) one.outline = { color: paint(edge)!, width: +((num(edge.attr.w, 9525) / 9525) * k).toFixed(1) };
@@ -95,7 +100,7 @@ export function readChart(space: El, k: number, paint: (spPr: Maybe) => string |
         }
       }
       const lbl = get(s, "dLbls") ?? get(g, "dLbls");
-      const wants = (e: Maybe) => on(get(e, "showVal")?.attr.val) || on(get(e, "showPercent")?.attr.val);
+      const wants = (e: Maybe) => enabled(get(e, "showVal")) || enabled(get(e, "showPercent"));
       if (kind === "line") {
         const pen = get(spPr, "ln");
         if (/dash/i.test(get(pen, "prstDash")?.attr.val ?? "") || get(pen, "custDash")) one.dash = true;
@@ -105,6 +110,10 @@ export function readChart(space: El, k: number, paint: (spPr: Maybe) => string |
       if (lbl) {
         const single = all(lbl, "dLbl").filter(wants).map((d) => num(get(d, "idx")?.attr.val));
         one.labels = wants(lbl) ? true : single.length ? pointsAt(single, values) : false;
+        if (one.labels === true && (kind === "pie" || kind === "doughnut")) {
+          const hidden = new Set(all(lbl, "dLbl").filter((d) => enabled(get(d, "delete"))).map((d) => num(get(d, "idx")?.attr.val, -1)));
+          if (hidden.size) one.labels = pointsAt(values.flatMap((v, i) => v !== null && !hidden.has(i) ? [i] : []), values);
+        }
         const model = wants(lbl) ? lbl : all(lbl, "dLbl").find((d) => wants(d) && !own[num(get(d, "idx")?.attr.val)]);
         one.hue = paint(findFirst(get(model, "txPr"), "defRPr"));
         one.place = get(model, "dLblPos")?.attr.val;
@@ -116,10 +125,11 @@ export function readChart(space: El, k: number, paint: (spPr: Maybe) => string |
       series.push(one);
     }
   }
+  while (categories.length < inferredLength) categories.push(String(categories.length + 1));
   series.sort((a, b) => a.order - b.order);
 
   const value = axes.filter((a) => a.name === "valAx");
-  const visible = value.filter((a) => !on(get(a, "delete")?.attr.val));
+  const visible = value.filter((a) => !enabled(get(a, "delete")));
   if (groups.length > 1 && value.length > 1 && !groups.some((g) => g.name === "scatterChart")) why ||= "세로축이 둘인 차트";
   const kinds = new Set(series.map((s) => s.kind));
   if (kinds.size > 1 && !(kinds.size === 2 && kinds.has("column") && kinds.has("line"))) why ||= "여러 종류를 겹친 차트";
@@ -127,7 +137,7 @@ export function readChart(space: El, k: number, paint: (spPr: Maybe) => string |
   if (value.some((a) => get(a, "scaling", "orientation")?.attr.val === "maxMin")) why ||= "거꾸로 된 눈금 차트";
 
   const rows = { categories, series: series.map(({ name, values }) => ({ name, values })) };
-  const title = on(get(chart, "autoTitleDeleted")?.attr.val) && !get(chart, "title") ? "" : words(get(chart, "title", "tx")) || (get(chart, "title") && series.length === 1 ? series[0].name : "");
+  const title = enabled(get(chart, "autoTitleDeleted")) && !get(chart, "title") ? "" : words(get(chart, "title", "tx")) || (get(chart, "title") && series.length === 1 ? series[0].name : "");
   const size = num(findFirst(get(space, "txPr"), "defRPr")?.attr.sz ?? findFirst(axes[0], "defRPr")?.attr.sz, 1000) / 75 * k;
   const usable = series.filter((s) => s.values.length === (s.kind === "scatter" ? s.x!.length : categories.length));
   if (!usable.length || usable.length < series.length) why ||= "숫자가 들어 있지 않은 차트";
@@ -179,16 +189,24 @@ export function readChart(space: El, k: number, paint: (spPr: Maybe) => string |
     const y = type === "scatter" ? value.find((a) => /[lr]/.test(get(a, "axPos")?.attr.val ?? "")) ?? value[1] : value[0];
     spec.axis = { ...axisOf(y), ...(visible.includes(y) ? {} : { hide: true }) };
     spec.grid = !!get(y, "majorGridlines");
-    if (type === "scatter") spec.xAxis = axisOf(value.find((a) => a !== y));
+    if (type === "scatter") {
+      const x = value.find((a) => a !== y);
+      spec.xAxis = axisOf(x);
+      if (x && (!visible.includes(x) || get(x, "tickLblPos")?.attr.val === "none")) spec.xAxis = { ...spec.xAxis, hide: true };
+      if (x && (!visible.includes(x) || get(x, "spPr", "ln", "noFill"))) spec.xAxis = { ...spec.xAxis, line: false };
+    }
     const names = axes.find((a) => a.name === "catAx" || a.name === "dateAx");
     const skip = num(get(names, "tickLblSkip")?.attr.val, 1);
-    const gone = !!names && on(get(names, "delete")?.attr.val);
+    const gone = enabled(get(names, "delete"));
     if (gone || get(names, "tickLblPos")?.attr.val === "none") spec.xAxis = { hide: true };
     else if (skip > 1) spec.xAxis = { step: skip };
     if (names && (gone || get(names, "spPr", "ln", "noFill"))) spec.xAxis = { ...spec.xAxis, line: false };
     const code = get(y, "numFmt")?.attr.formatCode;
     if (!format && code && code !== "General") format = code;
-    if (!format) format = findFirst(groups[0], "formatCode")?.text;
+    if (!format) {
+      const firstSeries = get(groups[0], "ser");
+      format = findFirst(get(firstSeries, "val") ?? get(firstSeries, "yVal"), "formatCode")?.text;
+    }
   }
   if (format && format !== "General" && (spec.stacked !== "percent" || format !== labelFormat(spec))) spec.format = format;
   for (const s of spec.series) if (codes.size < 2 || !s.format || s.format === format) delete s.format;
@@ -201,14 +219,17 @@ export function readChart(space: El, k: number, paint: (spPr: Maybe) => string |
   if (type === "bar" && get(axes.find((a) => a.name === "catAx" || a.name === "dateAx"), "scaling", "orientation")?.attr.val !== "maxMin") {
     // PowerPoint stacks bars from the bottom up unless told otherwise; the HTML side always reads top down.
     const count = categories.length;
-    const flipLabels = (lbl: Labels | undefined): Labels | undefined =>
-      Array.isArray(lbl) ? lbl.map((i) => count - 1 - i).sort((a, b) => a - b) : lbl === "last" && count > 0 ? [0] : lbl;
+    const flipLabels = (lbl: Labels | undefined, values: (number | null)[]): Labels | undefined =>
+      Array.isArray(lbl) ? lbl.map((i) => count - 1 - i).sort((a, b) => a - b) : lbl === "last" ? (lastPoint(values) < 0 ? [] : [count - 1 - lastPoint(values)]) : lbl;
     spec.categories = [...categories].reverse();
-    if (spec.labels !== undefined) spec.labels = flipLabels(spec.labels);
+    if (spec.labels === "last" && new Set(spec.series.map((s) => lastPoint(s.values))).size > 1) {
+      for (const s of spec.series) s.labels ??= "last";
+      delete spec.labels;
+    } else if (spec.labels !== undefined) spec.labels = flipLabels(spec.labels, spec.series[0].values);
     for (const s of spec.series) {
+      if (s.labels !== undefined) s.labels = flipLabels(s.labels, s.values);
       s.values = [...s.values].reverse();
       if (s.colors) s.colors = [...s.colors].reverse();
-      if (s.labels !== undefined) s.labels = flipLabels(s.labels);
     }
     if (!spec.stacked) spec.series.reverse();
   }
@@ -249,8 +270,10 @@ const findFirst = (el: Maybe, name: string): Maybe => {
 
 function excelDate(serial: number, format: string): string {
   if (!Number.isFinite(serial)) return "";
-  const d = new Date(Date.UTC(1899, 11, 30) + serial * 864e5);
-  const [y, m, day] = [d.getUTCFullYear(), d.getUTCMonth() + 1, d.getUTCDate()];
+  // Excel reserves serial 60 for the fictitious 1900 leap day.
+  const date = Math.floor(serial);
+  const d = new Date(Date.UTC(1899, 11, 30) + (date < 60 ? date + 1 : date) * 864e5);
+  const [y, m, day] = date === 60 ? [1900, 2, 29] : [d.getUTCFullYear(), d.getUTCMonth() + 1, d.getUTCDate()];
   const f = format.toLowerCase();
   return [f.includes("y") && y, /m/.test(f) && m, /d/.test(f) && day].filter(Boolean).join(".");
 }

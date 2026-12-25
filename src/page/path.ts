@@ -13,7 +13,10 @@ function tokens(d: string): { c: string; n: number[] }[] {
     while (rest.trim()) {
       const isFlag = /a/i.test(c) && (n.length % 7 === 3 || n.length % 7 === 4);
       const m = rest.match(isFlag ? FLAG : NUMBER);
-      if (!m) break;
+      if (!m || !Number.isFinite(+m[1])) {
+        out.push({ c, n });
+        return out;
+      }
       n.push(+m[1]);
       rest = rest.slice(m[0].length);
     }
@@ -32,7 +35,7 @@ export function parsePath(d: string): Seg[] {
   for (const { c, n } of tokens(d)) {
     const C = c.toUpperCase();
     const size = { M: 2, L: 2, H: 1, V: 1, C: 6, S: 4, Q: 4, T: 2, A: 7, Z: 0 }[C];
-    if (size === undefined) break;
+    if (size === undefined || (!seg.length && C !== "M")) break;
     if (C === "Z") {
       seg.push(["Z"]);
       x = sx;
@@ -95,6 +98,7 @@ export function parsePath(d: string): Seg[] {
       }
       prev = kind;
     }
+    if (!n.length || n.length % size !== 0) break;
   }
   return seg;
 }

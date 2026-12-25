@@ -74,14 +74,14 @@ export class Theme {
       for (let i = 0; i < d.length; i += 2) dash += `<a:ds d="${part(d[i])}" sp="${part(d[i + 1])}"/>`;
       dash += "</a:custDash>";
     }
-    const join = l.join === "round" || l.cap === "round" ? "<a:round/>" : '<a:miter lim="800000"/>';
+    const join = l.join === "bevel" ? "<a:bevel/>" : (l.join ?? l.cap) === "round" ? "<a:round/>" : '<a:miter lim="800000"/>';
     const end = (name: string, a: Line["head"]) => (a ? `<a:${name} type="${a.shape}" w="${a.size}" len="${a.size}"/>` : "");
     const ends = end("headEnd", l.head) + end("tailEnd", l.tail);
     return `<${tag} w="${within(1, 20_116_800, emu(l.w))}" cap="${cap}">${this.fill(l)}${dash}${join}${ends}</${tag}>`;
   }
 }
 
-export const angle = (deg: number) => (Number.isFinite(deg) ? Math.round((((deg % 360) + 360) % 360) * 60000) : 0);
+export const angle = (deg: number) => (Number.isFinite(deg) ? Math.round((((deg % 360) + 360) % 360) * 60000) % 21_600_000 : 0);
 
 export type RunStyle = Omit<Run, "t" | "w">;
 /** `link`: the relationship id of a hyperlink. */

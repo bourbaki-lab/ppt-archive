@@ -107,16 +107,28 @@ export function pyramid(b: Board, spec: { items: Item[]; down?: boolean }): numb
 export function timeOf(at: string): number | null {
   const [from] = at.split(/[~–—]|부터/);
   const clock = from.match(/(\d{1,2}):(\d{2})/) ?? from.match(/(\d{1,2})시(?!간)(?:\s*(\d{1,2})분)?/);
-  const hours = clock && Number(clock[1]) + (/오후|저녁|밤/.test(from) && Number(clock[1]) < 12 ? 12 : 0) + Number(clock[2] ?? 0) / 60;
+  if (clock) {
+    const h = Number(clock[1]);
+    const m = Number(clock[2] ?? 0);
+    if (m >= 60 || h >= 24 || (/오전|오후/.test(from) && (h < 1 || h > 12))) return null;
+  }
+  const hour = clock ? Number(clock[1]) : 0;
+  const local = hour === 12 && /오전|밤/.test(from) ? 0 : hour < 12 && /오후|저녁|밤/.test(from) ? hour + 12 : hour;
+  const hours = clock && local + Number(clock[2] ?? 0) / 60;
   const day = clock ? from.replace(clock[0], "") : from;
   const parts = day.match(/\d+/g)?.map(Number);
   if (!parts) return hours;
   if (/기원전|BC/i.test(day)) return -parts[0];
-  const date = (month = 1, of = 1) => (month - 1) / 12 + (of - 1 + (hours ?? 0) / 24) / 366;
+  const date = (month = 1, of = 1, year?: number) => {
+    const leap = year === undefined || (year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0));
+    const days = [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+    if (month < 1 || month > 12 || of < 1 || of > days[month - 1]) return null;
+    return (year ?? 0) + (month - 1) / 12 + (of - 1 + (hours ?? 0) / 24) / 366;
+  };
   if (parts[0] >= 1000) {
     if (/분기/.test(day)) return parts.length >= 2 && parts[1] >= 1 && parts[1] <= 4 ? parts[0] + (parts[1] - 1) / 4 : null;
     if (/반기/.test(day)) return parts[0] + (/하반기/.test(day) ? 0.5 : 0);
-    return parts[0] + date(parts[1], parts[2]);
+    return date(parts[1], parts[2], parts[0]);
   }
   if (/월/.test(day)) return date(parts[0], parts[1]);
   return Number(day.match(/-?\d+(?:\.\d+)?/)![0]) + (hours ?? 0) / 24;

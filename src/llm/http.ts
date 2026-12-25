@@ -102,8 +102,13 @@ export async function* events(service: string, response: Response): AsyncGenerat
     data = [];
     held = 0;
   };
+  let afterCR = false;
   for await (const chunk of response.body as unknown as AsyncIterable<Uint8Array>) {
-    const lines = decoder.decode(chunk, { stream: true }).split("\n");
+    let decoded = decoder.decode(chunk, { stream: true });
+    if (!decoded) continue;
+    if (afterCR && decoded.startsWith("\n")) decoded = decoded.slice(1);
+    afterCR = decoded.endsWith("\r");
+    const lines = decoded.split(/\r\n?|\n/);
     const last = lines.pop()!;
     for (const line of lines) yield* take(line);
     rest.push(last);

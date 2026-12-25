@@ -17,8 +17,8 @@ export function skill(title: string): string {
 /** Everything a plan may ask to be shown, and how each is written. */
 export const SHOWS = { words: "그림 없이 글을 크게", number: "숫자 하나를 크게", table: "표", scene: "svg로 직접 그린 장면", picture: "자료에 든 사진이나 그림" };
 export const drawn = () => charts().charts.filter((c) => c.chart || c.diagram || c.table);
-export const knowsShow = (id: string) => id in SHOWS || drawn().some((c) => c.id === id);
-export const showName = (id: string) => (SHOWS as Record<string, string>)[id] ?? drawn().find((c) => c.id === id)?.name ?? id;
+export const knowsShow = (id: string) => Object.hasOwn(SHOWS, id) || drawn().some((c) => c.id === id);
+export const showName = (id: string) => Object.hasOwn(SHOWS, id) ? (SHOWS as Record<string, string>)[id] : drawn().find((c) => c.id === id)?.name ?? id;
 
 /** How to write down the drawings these slides need, and no others. */
 export function drawingHelp(ids: string[]): string {
@@ -37,7 +37,8 @@ export function drawingHelp(ids: string[]): string {
 
 /** What a slide draws already, by its names in the guide, whatever the plan had in mind for it. */
 export function drawnIn(html: string): string[] {
-  return [...html.matchAll(/data-(chart|diagram)=(["'])([\s\S]*?)\2/g)].flatMap(([, kind, , spec]) => {
+  return [...html.matchAll(/\sdata-(chart|diagram)\s*=\s*(["'])([\s\S]*?)\2/gi)].flatMap(([, attribute, , spec]) => {
+    const kind = attribute.toLowerCase();
     const type = spec.replace(/&quot;/g, '"').match(/"type"\s*:\s*"([\w-]+)"/)?.[1];
     const like = drawn().filter((c) => (kind === "chart" ? c.chart : c.diagram));
     return (like.find((c) => (c.chart ?? c.diagram)!.type === type) ?? (kind === "chart" ? like[0] : undefined))?.id ?? [];

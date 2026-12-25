@@ -41,7 +41,8 @@ export class Package {
     if (!this.parsed.has(key)) {
       const raw = this.bytes(path);
       if (!raw) return undefined;
-      const text = raw[0] === 0xff && raw[1] === 0xfe ? raw.toString("utf16le") : raw.toString("utf8");
+      const text = raw[0] === 0xfe && raw[1] === 0xff ? new TextDecoder("utf-16be").decode(raw)
+        : raw[0] === 0xff && raw[1] === 0xfe ? raw.toString("utf16le") : raw.toString("utf8");
       this.parsed.set(key, parseXml(text.replace(/^\uFEFF/, "")));
     }
     return this.parsed.get(key);
@@ -58,11 +59,13 @@ export class Package {
         const { Id, Type, Target, TargetMode } = r.attr;
         if (!Id || !Type || !Target) continue;
         const external = TargetMode === "External";
-        const target = external ? Target : safeDecode(Target.replace(/\\/g, "/"));
+        const resolve = (target: string) => norm(target.startsWith("/") ? target : posix.join(dir, target));
+        const target = Target.replace(/\\/g, "/");
+        const encoded = resolve(target);
         known.set(Id, {
           type: Type.split("/").pop()!,
           external,
-          path: external ? target : target.startsWith("/") ? norm(target) : norm(posix.join(dir, target)),
+          path: external ? Target : this.bytes(encoded) ? encoded : resolve(safeDecode(target)),
         });
       }
       this.linked.set(key, known);

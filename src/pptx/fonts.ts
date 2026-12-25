@@ -54,11 +54,11 @@ type Faces = { latin: string; ea: string; size: number; bold: boolean };
 /** How wide words are in fonts that both systems have, without extra spacing. */
 function widthIn({ latin, ea, size, bold }: Faces, words: string): number {
   const korean = WIDE.test(words);
-  return [...words].reduce((n, c) => n + advance(korean && !/[A-Za-z0-9]/.test(c) ? ea : latin, bold, c), 0) * size;
+  return [...words.normalize("NFC")].reduce((n, c) => n + advance(korean && !/[A-Za-z0-9]/.test(c) ? ea : latin, bold, c), 0) * size;
 }
 
 /** How wide words are as written. */
-export const widthOf = (r: Run): number => widthIn(r, r.t) + r.spacing * [...r.t].length;
+export const widthOf = (r: Run): number => widthIn(r, r.t) + r.spacing * [...r.t.normalize("NFC")].length;
 
 /** Letters may move this far together or apart, as a share of their size. Digits are narrower than on the Mac. */
 const [TIGHTEST, LOOSEST] = [-0.12, 0.05];
@@ -74,7 +74,7 @@ export function shareRun(r: Run): Run {
   const bold = lead?.bold ?? r.weight >= 600;
   const out: Run = { ...r, latin: latin?.to ?? r.latin, ea: ea?.to ?? r.ea, bold, size: r.size * k, spacing: r.spacing * k };
   if (r.w && lead) {
-    const letters = [...r.t].length;
+    const letters = [...r.t.normalize("NFC")].length;
     const spacing = (r.w - widthIn(out, r.t)) / letters;
     out.spacing = Math.min(out.spacing + LOOSEST * out.size, Math.max(out.spacing + TIGHTEST * out.size, spacing));
     const taken = widthOf(out);
